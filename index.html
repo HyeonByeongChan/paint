@@ -116,8 +116,8 @@
           <span id="master-badge" class="hidden text-[10px] bg-amber-400 text-slate-900 font-extrabold px-1.5 py-0.5 rounded-md shrink-0">마스터</span>
         </div>
         <p class="text-[11px] text-slate-400 flex items-center gap-1">
-          <span class="w-2 h-2 rounded-full bg-emerald-400 inline-block animate-pulse"></span>
-          실시간 팀 공유 연결됨
+          <span id="sync-dot" class="w-2 h-2 rounded-full bg-emerald-400 inline-block animate-pulse"></span>
+          <span id="sync-label">실시간 팀 공유 연결됨</span>
         </p>
       </div>
     </div>
@@ -254,9 +254,8 @@
         <div class="space-y-2.5 pt-2 border-t border-slate-200">
           <label class="block text-xs font-bold text-slate-600">현장 주소 및 아파트 정보 <span class="text-rose-500">*</span></label>
           <div class="flex gap-2">
-            <input type="text" id="order-address" placeholder="주소 검색 버튼을 눌러주세요" readonly
-              onclick="execDaumPostcode()"
-              class="flex-1 px-3.5 py-2.5 bg-white border border-slate-300 rounded-xl text-sm font-semibold text-slate-800 cursor-pointer outline-none" />
+            <input type="text" id="order-address" placeholder="주소검색 버튼 또는 직접 입력"
+              class="flex-1 min-w-0 px-3.5 py-2.5 bg-white border border-slate-300 rounded-xl text-sm font-semibold text-slate-800 outline-none focus:border-blue-500" />
             <button type="button" onclick="execDaumPostcode()" class="px-4 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-900 text-white text-xs font-bold shrink-0 flex items-center gap-1.5">
               <i class="fa-solid fa-magnifying-glass"></i> 주소검색
             </button>
@@ -391,7 +390,7 @@
       <!-- 날짜별 저장 목록 & 검색 -->
       <div class="space-y-3 pt-2">
         <div class="flex items-center justify-between gap-2">
-          <h3 class="text-base font-black text-slate-800">날짜별 오더 저장 목록</h3>
+          <h3 class="text-base font-black text-slate-800">날짜별 오더 저장 목록 <span id="order-total-count" class="text-xs font-bold text-blue-600"></span></h3>
           <div class="flex items-center gap-1.5">
             <input type="date" id="order-list-filter-date" onchange="renderOrderList()" class="px-2.5 py-1.5 bg-white border border-slate-300 rounded-xl text-xs font-bold text-slate-700" />
             <button type="button" onclick="document.getElementById('order-list-filter-date').value=''; renderOrderList();" class="px-2.5 py-1.5 bg-slate-200 rounded-xl text-xs font-bold text-slate-700">전체</button>
@@ -723,10 +722,13 @@
   <div class="flex items-center justify-between text-white pb-3">
     <span id="preview-file-title" class="text-sm font-bold truncate pr-4">파일 미리보기</span>
     <div class="flex items-center gap-2">
+      <a id="preview-file-open" href="#" target="_blank" rel="noopener" class="px-3 py-1.5 rounded-xl bg-white/15 text-white text-xs font-bold">
+        <i class="fa-solid fa-up-right-from-square mr-1"></i>열기
+      </a>
       <a id="preview-file-download" href="#" download="file" class="px-3 py-1.5 rounded-xl bg-blue-600 text-white text-xs font-bold">
         <i class="fa-solid fa-download mr-1"></i>저장
       </a>
-      <button onclick="closeModal('modal-file-preview')" class="w-9 h-9 rounded-full bg-white/15 text-white flex items-center justify-center">
+      <button onclick="closeFilePreview()" class="w-9 h-9 rounded-full bg-white/15 text-white flex items-center justify-center">
         <i class="fa-solid fa-xmark"></i>
       </button>
     </div>
@@ -740,6 +742,15 @@
     <div class="bg-slate-900 text-white px-4 py-3 flex items-center justify-between">
       <span id="prev-modal-title" class="text-sm font-bold">견적서 양식 미리보기</span>
       <button onclick="closeModal('modal-estimate-preview')" class="w-8 h-8 rounded-full bg-white/10 text-white"><i class="fa-solid fa-xmark"></i></button>
+    </div>
+
+    <!-- 문자 발송 확인 바 (문자 발송 버튼으로 열었을 때만 표시) -->
+    <div id="est-send-bar" class="hidden px-4 py-3 bg-emerald-50 border-b border-emerald-200 space-y-2">
+      <p id="est-send-hint" class="text-[11px] font-bold text-emerald-800 leading-relaxed"></p>
+      <div class="grid grid-cols-2 gap-2">
+        <button type="button" onclick="closeModal('modal-estimate-preview')" class="py-2.5 rounded-xl bg-white border border-slate-300 text-slate-700 text-xs font-extrabold">닫기 (수정하러 가기)</button>
+        <button type="button" onclick="confirmEstimateSms()" class="py-2.5 rounded-xl bg-emerald-600 text-white text-xs font-extrabold"><i class="fa-solid fa-comment-sms mr-1"></i>이 내용으로 문자 보내기</button>
+      </div>
     </div>
 
     <!-- 실제 캡처 및 무선프린터 인쇄 대상 영역 -->
@@ -854,6 +865,9 @@
       <span class="text-sm font-bold"><i class="fa-solid fa-magnifying-glass mr-1.5"></i>주소 검색</span>
       <button type="button" onclick="closePostcodeModal()" class="w-8 h-8 rounded-full bg-slate-700 text-sm"><i class="fa-solid fa-xmark"></i></button>
     </div>
+    <div id="postcode-origin-note" class="hidden px-4 py-2 bg-amber-50 border-b border-amber-200 text-[11px] font-semibold text-amber-800">
+      이 화면은 파일로 직접 열렸거나 미리보기 안에 있어서, 주소를 눌러도 앱에 전달되지 않을 수 있어요. 그럴 땐 아래 &lsquo;직접 입력&rsquo;을 쓰거나, 앱을 https 주소(웹 호스팅)로 열어주세요.
+    </div>
     <div id="postcode-embed" class="flex-1 min-h-0"></div>
     <div class="px-4 py-2 bg-slate-50 border-t border-slate-200 text-[11px] text-slate-500 flex items-center justify-between gap-2">
       <span>검색이 계속 안 되면 직접 입력할 수 있어요.</span>
@@ -892,9 +906,190 @@
   import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
   import { getAuth, signInAnonymously, signInWithCustomToken } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
   import {
-    getFirestore, doc, getDoc, setDoc, updateDoc, deleteDoc,
-    collection, onSnapshot, addDoc
+    getFirestore, doc as fbDoc, getDoc as fbGetDoc, setDoc as fbSetDoc, updateDoc as fbUpdateDoc,
+    deleteDoc as fbDeleteDoc, collection as fbCollection, onSnapshot as fbOnSnapshot, addDoc as fbAddDoc
   } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+
+  // ==================== 로컬 저장소 (Firebase가 없을 때 이 기기에 저장) ====================
+  // Firebase 설정(__firebase_config)이 없는 환경(파일로 직접 열기 등)에서는 예전에는 저장이 조용히 무시됐습니다.
+  // 이제는 이 기기의 IndexedDB에 저장하고, Firestore와 같은 방식으로 화면에 실시간 반영합니다.
+  const LOCAL_DB = { __local: true, kind: 'db' };
+  const LocalStore = (() => {
+    const data = {};        // 컬렉션경로 -> { id: 문서 }
+    const listeners = {};   // 컬렉션경로 -> Set<{cb, prevIds}>
+    let idb = null;
+    let persistent = false;
+
+    function open() {
+      return new Promise((resolve, reject) => {
+        const r = indexedDB.open('smart_order_local', 1);
+        r.onupgradeneeded = () => r.result.createObjectStore('kv');
+        r.onsuccess = () => resolve(r.result);
+        r.onerror = () => reject(r.error);
+      });
+    }
+    const LS_PREFIX = 'smart_order_ls_';
+    let mode = 'memory'; // 'idb' | 'ls' | 'memory'
+    const withTimeout = (p, ms, fallback) => Promise.race([p, new Promise(r => setTimeout(() => r(fallback), ms))]);
+
+    function loadFromLocalStorage() {
+      try {
+        for (let i = 0; i < localStorage.length; i++) {
+          const k = localStorage.key(i);
+          if (k && k.startsWith(LS_PREFIX)) data[k.slice(LS_PREFIX.length)] = JSON.parse(localStorage.getItem(k));
+        }
+        return true;
+      } catch (e) { return false; }
+    }
+    async function load() {
+      let ok = false;
+      try {
+        idb = await withTimeout(open(), 3000, null);
+        if (idb) {
+          ok = await withTimeout(new Promise((resolve) => {
+            const rq = idb.transaction('kv', 'readonly').objectStore('kv').openCursor();
+            rq.onsuccess = () => {
+              const c = rq.result;
+              if (c) { data[c.key] = c.value; c.continue(); } else resolve(true);
+            };
+            rq.onerror = () => resolve(false);
+          }), 3000, false);
+        }
+      } catch (e) {
+        console.warn('IndexedDB unavailable:', e);
+      }
+      if (ok) { mode = 'idb'; persistent = true; return; }
+      idb = null;
+      // 대체: localStorage (용량 약 5MB, 사진이 많으면 가득 찰 수 있음)
+      if (loadFromLocalStorage()) { mode = 'ls'; persistent = true; }
+      else { mode = 'memory'; persistent = false; }
+    }
+    function persist(col) {
+      if (mode === 'memory') return Promise.resolve();
+      if (mode === 'ls') {
+        return new Promise((resolve, reject) => {
+          try { localStorage.setItem(LS_PREFIX + col, JSON.stringify(data[col] || {})); resolve(); }
+          catch (e) { reject(new Error('저장 공간이 부족합니다 (quota exceeded)')); }
+        });
+      }
+      return withTimeout(new Promise((resolve, reject) => {
+        try {
+          const tx = idb.transaction('kv', 'readwrite');
+          tx.objectStore('kv').put(data[col] || {}, col);
+          tx.oncomplete = () => resolve();
+          tx.onerror = () => reject(tx.error || new Error('persist failed'));
+          tx.onabort = () => reject(tx.error || new Error('persist aborted (quota?)'));
+        } catch (e) { reject(e); }
+      }), 5000, undefined);
+    }
+    const clone = (v) => (typeof structuredClone === 'function' ? structuredClone(v) : JSON.parse(JSON.stringify(v)));
+    const newId = () => 'l' + Date.now().toString(36) + Math.random().toString(36).slice(2, 8);
+
+    function makeColSnapshot(col, prevIds) {
+      const entries = Object.entries(data[col] || {});
+      const docs = entries.map(([id, d]) => ({ id, exists: () => true, data: () => clone(d) }));
+      return {
+        docs,
+        size: docs.length,
+        empty: docs.length === 0,
+        forEach: (fn) => docs.forEach(fn),
+        docChanges: () => docs.filter(d => !prevIds.has(d.id)).map(d => ({ type: 'added', doc: d }))
+      };
+    }
+    function notify(col) {
+      (listeners[col] || new Set()).forEach(l => {
+        const snap = makeColSnapshot(col, l.prevIds);
+        l.prevIds = new Set(snap.docs.map(d => d.id));
+        try { l.cb(snap); } catch (e) { console.error(e); }
+      });
+      // 문서 리스너(공급자 정보 등)
+      Object.keys(docListeners).forEach(k => {
+        if (k.startsWith(col + '|')) docListeners[k].forEach(cb => emitDoc(k, cb));
+      });
+    }
+    const docListeners = {};
+    function emitDoc(key, cb) {
+      const [col, id] = key.split('|');
+      const d = (data[col] || {})[id];
+      cb({ id, exists: () => d !== undefined, data: () => (d === undefined ? undefined : clone(d)) });
+    }
+
+    return {
+      load,
+      get persistent() { return persistent; },
+      get mode() { return mode; },
+      async add(col, obj) {
+        const id = newId();
+        (data[col] = data[col] || {})[id] = clone(obj);
+        try { await persist(col); } catch (e) { delete data[col][id]; throw e; }
+        notify(col);
+        return { id };
+      },
+      async set(col, id, obj, merge) {
+        data[col] = data[col] || {};
+        const prev = data[col][id];
+        data[col][id] = merge && prev ? { ...prev, ...clone(obj) } : clone(obj);
+        try { await persist(col); } catch (e) { if (prev === undefined) delete data[col][id]; else data[col][id] = prev; throw e; }
+        notify(col);
+      },
+      async update(col, id, obj) {
+        const prev = (data[col] || {})[id];
+        if (prev === undefined) throw new Error('document not found');
+        data[col][id] = { ...prev, ...clone(obj) };
+        try { await persist(col); } catch (e) { data[col][id] = prev; throw e; }
+        notify(col);
+      },
+      async remove(col, id) {
+        const prev = (data[col] || {})[id];
+        if (prev === undefined) return;
+        delete data[col][id];
+        try { await persist(col); } catch (e) { data[col][id] = prev; throw e; }
+        notify(col);
+      },
+      getDoc(col, id) {
+        const d = (data[col] || {})[id];
+        return { id, exists: () => d !== undefined, data: () => (d === undefined ? undefined : clone(d)) };
+      },
+      listenCol(col, cb) {
+        const l = { cb, prevIds: new Set() };
+        (listeners[col] = listeners[col] || new Set()).add(l);
+        Promise.resolve().then(() => {
+          const snap = makeColSnapshot(col, l.prevIds);
+          l.prevIds = new Set(snap.docs.map(d => d.id));
+          cb(snap);
+        });
+        return () => listeners[col].delete(l);
+      },
+      listenDoc(col, id, cb) {
+        const key = col + '|' + id;
+        (docListeners[key] = docListeners[key] || new Set()).add(cb);
+        Promise.resolve().then(() => emitDoc(key, cb));
+        return () => docListeners[key].delete(cb);
+      }
+    };
+  })();
+
+  const isLocal = (x) => x && x.__local === true;
+  const collection = (d, ...segs) => (isLocal(d) ? { __local: true, kind: 'col', path: segs.join('/') } : fbCollection(d, ...segs));
+  const doc = (a, ...segs) => {
+    if (!isLocal(a)) return fbDoc(a, ...segs);
+    if (a.kind === 'col') return { __local: true, kind: 'doc', col: a.path, id: segs[0] };
+    return { __local: true, kind: 'doc', col: segs.slice(0, -1).join('/'), id: segs[segs.length - 1] };
+  };
+  const addDoc = (ref, obj) => (isLocal(ref) ? LocalStore.add(ref.path, obj) : fbAddDoc(ref, obj));
+  const setDoc = (ref, obj, opts) => (isLocal(ref) ? LocalStore.set(ref.col, ref.id, obj, !!(opts && opts.merge)) : fbSetDoc(ref, obj, opts));
+  const updateDoc = (ref, obj) => (isLocal(ref) ? LocalStore.update(ref.col, ref.id, obj) : fbUpdateDoc(ref, obj));
+  const deleteDoc = (ref) => (isLocal(ref) ? LocalStore.remove(ref.col, ref.id) : fbDeleteDoc(ref));
+  const getDoc = async (ref) => (isLocal(ref) ? LocalStore.getDoc(ref.col, ref.id) : fbGetDoc(ref));
+  const onSnapshot = (ref, cb, errCb) => {
+    if (!isLocal(ref)) return fbOnSnapshot(ref, cb, errCb);
+    return ref.kind === 'col' ? LocalStore.listenCol(ref.path, cb) : LocalStore.listenDoc(ref.col, ref.id, cb);
+  };
+
+  const todayStr = () => {
+    const d = new Date();
+    return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+  };
 
   // ==================== 전역 상태 및 Firebase 초기화 ====================
   const appId = typeof __app_id !== 'undefined' ? __app_id : 'order-smart-app-default';
@@ -944,13 +1139,23 @@
     // 달력 상태
     calYear: new Date().getFullYear(),
     calMonth: new Date().getMonth(),
-    calSelectedDate: new Date().toISOString().slice(0, 10)
+    calSelectedDate: todayStr()
   };
 
   // Firebase Auth 선행 실행
+  async function enableLocalMode(reason) {
+    console.warn('Local mode:', reason);
+    await LocalStore.load();
+    db = LOCAL_DB;
+    currentUser = { uid: 'local_' + (localStorage.getItem('smart_order_local_uid') || (() => {
+      const u = crypto.randomUUID(); try { localStorage.setItem('smart_order_local_uid', u); } catch (e) {} return u;
+    })()) };
+    state.localMode = true;
+  }
+
   async function initFirebase() {
     if (!firebaseConfig) {
-      console.warn('Firebase config not found. Running in fallback mode.');
+      await enableLocalMode('no firebase config');
       return;
     }
     try {
@@ -966,6 +1171,8 @@
       }
     } catch (err) {
       console.error('Firebase init error:', err);
+      db = null; currentUser = null;
+      await enableLocalMode('firebase init failed');
     }
   }
   const firebaseReadyPromise = initFirebase();
@@ -1051,6 +1258,9 @@
       reader.readAsDataURL(file);
     });
   }
+
+  // Firebase는 문서 1개가 1MB 제한이라 700KB, 이 기기 저장 모드는 훨씬 크게 허용
+  const maxDocBytes = () => (state.localMode ? 8 * 1024 * 1024 : 700 * 1024);
 
   function readFileAsDataURL(file) {
     return new Promise((resolve, reject) => {
@@ -1150,6 +1360,12 @@
       document.getElementById('master-badge').classList.remove('hidden');
     } else {
       document.getElementById('master-badge').classList.add('hidden');
+    }
+
+    if (state.localMode) {
+      document.getElementById('sync-dot').className = 'w-2 h-2 rounded-full bg-amber-400 inline-block';
+      document.getElementById('sync-label').textContent = LocalStore.persistent ? '이 기기에만 저장 중 (팀 공유 안 됨)' + (LocalStore.mode === 'ls' ? ' · 보조저장소' : '') : '⚠ 브라우저 저장소 사용 불가 (닫으면 사라짐)';
+      setTimeout(() => showToast('Firebase 미연결: 이 기기(브라우저)에만 저장됩니다. 팀원과 자동 공유는 되지 않아요.', 'error'), 700);
     }
 
     initFormDefaults();
@@ -1304,7 +1520,7 @@
 
   // ==================== 2. 오더등록 폼 초기화 & 인터랙션 ====================
   function initFormDefaults() {
-    const today = new Date().toISOString().slice(0, 10);
+    const today = todayStr();
     document.getElementById('order-date').value = today;
     document.getElementById('est-date').value = today;
     if (!document.getElementById('sup-company').value) {
@@ -1406,10 +1622,7 @@
   window.enableManualAddress = () => {
     closePostcodeModal();
     const input = document.getElementById('order-address');
-    input.removeAttribute('readonly');
-    input.removeAttribute('onclick');
     input.placeholder = '주소를 직접 입력해주세요';
-    input.classList.remove('cursor-pointer');
     input.focus();
   };
 
@@ -1424,17 +1637,23 @@
     const modal = document.getElementById('postcode-modal');
     const box = document.getElementById('postcode-embed');
     box.innerHTML = '';
+    const originOk = /^https?:$/.test(location.protocol) && window.origin !== 'null';
+    document.getElementById('postcode-origin-note').classList.toggle('hidden', originOk);
     modal.classList.remove('hidden');
     new daum.Postcode({
       width: '100%',
       height: '100%',
       oncomplete: function (data) {
         const fullAddr = data.roadAddress || data.jibunAddress || data.address;
-        document.getElementById('order-address').value = fullAddr;
-        if (data.buildingName && (data.apartment === 'Y' || !document.getElementById('order-apt').value)) {
-          document.getElementById('order-apt').value = data.buildingName;
+        const addrEl = document.getElementById('order-address');
+        addrEl.value = fullAddr;
+        addrEl.dispatchEvent(new Event('input', { bubbles: true }));
+        const aptEl = document.getElementById('order-apt');
+        if (data.buildingName && (data.apartment === 'Y' || !aptEl.value)) {
+          aptEl.value = data.buildingName;
+          aptEl.dispatchEvent(new Event('input', { bubbles: true }));
         }
-        closePostcodeModal();
+        setTimeout(closePostcodeModal, 0);
         showToast('주소가 입력되었습니다. 평면도 자동 첨부를 눌러보세요.');
       }
     }).embed(box);
@@ -1582,8 +1801,8 @@
         if (isImg) {
           dataUrl = await compressImageFile(file, 800, 0.7);
         } else {
-          if (file.size > 700 * 1024) {
-            showToast(`${file.name}: 용량이 큰 문서는 700KB 이하로 첨부해주세요.`, 'error');
+          if (file.size > maxDocBytes()) {
+            showToast(`${file.name}: ${Math.round(maxDocBytes() / 1024 / 1024 * 10) / 10 >= 1 ? Math.round(maxDocBytes() / 1024 / 1024) + 'MB' : '700KB'} 이하 문서만 첨부 가능합니다.`, 'error');
             continue;
           }
           dataUrl = await readFileAsDataURL(file);
@@ -1639,29 +1858,166 @@
     renderOrderAlbum();
   };
 
-  // 통합 파일 미리보기 모달
-  window.openFilePreview = (dataUrl, title, mimeType) => {
+  // ==================== 통합 파일 미리보기 (이미지/PDF/워드/엑셀/텍스트) ====================
+  let previewObjectUrl = null;
+  let previewToken = 0;
+  const scriptCache = {};
+  function loadScriptOnce(url) {
+    if (!scriptCache[url]) {
+      scriptCache[url] = new Promise((resolve, reject) => {
+        const sc = document.createElement('script');
+        sc.src = url;
+        const timer = setTimeout(() => { delete scriptCache[url]; reject(new Error('timeout: ' + url)); }, 8000);
+        sc.onload = () => { clearTimeout(timer); resolve(); };
+        sc.onerror = () => { clearTimeout(timer); delete scriptCache[url]; reject(new Error('load failed: ' + url)); };
+        document.head.appendChild(sc);
+      });
+    }
+    return scriptCache[url];
+  }
+  const escHtml = (t) => String(t == null ? '' : t).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+
+  function dataUrlToBlob(dataUrl) {
+    const idx = dataUrl.indexOf(',');
+    const head = dataUrl.slice(0, idx);
+    const mime = (head.match(/^data:([^;,]+)/) || [])[1] || 'application/octet-stream';
+    const bin = head.includes(';base64') ? atob(dataUrl.slice(idx + 1)) : decodeURIComponent(dataUrl.slice(idx + 1));
+    const arr = new Uint8Array(bin.length);
+    for (let i = 0; i < bin.length; i++) arr[i] = bin.charCodeAt(i);
+    return new Blob([arr], { type: mime });
+  }
+
+  function detectKind(name, mime) {
+    const ext = ((name || '').split('.').pop() || '').toLowerCase();
+    const m = (mime || '').toLowerCase();
+    if (m.startsWith('image/') || ['png', 'jpg', 'jpeg', 'gif', 'webp', 'bmp', 'svg', 'heic'].includes(ext)) return 'image';
+    if (m === 'application/pdf' || ext === 'pdf') return 'pdf';
+    if (ext === 'docx' || m.includes('wordprocessingml')) return 'docx';
+    if (['xlsx', 'xls', 'csv'].includes(ext) || m.includes('spreadsheetml') || m === 'application/vnd.ms-excel' || m === 'text/csv') return 'sheet';
+    if (['txt', 'md', 'json', 'log', 'xml'].includes(ext) || m.startsWith('text/')) return 'text';
+    return 'other';
+  }
+
+  function previewFallbackHtml(title, msg) {
+    return `<div class="text-center p-6 space-y-3 max-w-sm">
+      <i class="fa-solid fa-file-circle-exclamation text-5xl text-slate-400"></i>
+      <p class="text-sm font-black text-slate-800 break-all">${escHtml(title)}</p>
+      <p class="text-xs text-slate-500 leading-relaxed">${msg}</p>
+      <p class="text-[11px] text-slate-400">위쪽 &lsquo;열기&rsquo; 버튼은 기기의 기본 뷰어(새 탭)로, &lsquo;저장&rsquo;은 파일로 내려받습니다.</p>
+    </div>`;
+  }
+
+  window.closeFilePreview = () => {
+    previewToken++;
+    document.getElementById('modal-file-preview').classList.add('hidden');
+    document.getElementById('preview-file-body').innerHTML = '';
+    if (previewObjectUrl) { URL.revokeObjectURL(previewObjectUrl); previewObjectUrl = null; }
+  };
+
+  async function renderPdfPages(buffer, body, token) {
+    await loadScriptOnce('https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js');
+    const lib = window.pdfjsLib;
+    lib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
+    const pdf = await lib.getDocument({ data: new Uint8Array(buffer) }).promise;
+    if (token !== previewToken) return;
+    body.innerHTML = '<div id="pdf-pages" class="w-full space-y-3"></div>';
+    const holder = body.querySelector('#pdf-pages');
+    const maxPages = Math.min(pdf.numPages, 40);
+    const width = Math.max(240, body.clientWidth - 16);
+    for (let i = 1; i <= maxPages; i++) {
+      if (token !== previewToken) return;
+      const page = await pdf.getPage(i);
+      const base = page.getViewport({ scale: 1 });
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      const vp = page.getViewport({ scale: (width / base.width) * dpr });
+      const canvas = document.createElement('canvas');
+      canvas.width = vp.width; canvas.height = vp.height;
+      canvas.style.width = '100%';
+      canvas.className = 'border border-slate-200 rounded-lg bg-white';
+      holder.appendChild(canvas);
+      await page.render({ canvasContext: canvas.getContext('2d'), viewport: vp }).promise;
+    }
+    if (pdf.numPages > maxPages) holder.insertAdjacentHTML('beforeend', `<p class="text-center text-[11px] text-slate-400">앞 ${maxPages}쪽만 표시했습니다. 전체는 &lsquo;열기&rsquo;로 확인하세요.</p>`);
+  }
+
+  window.openFilePreview = async (dataUrl, title, mimeType) => {
     const modal = document.getElementById('modal-file-preview');
     const body = document.getElementById('preview-file-body');
     const titleEl = document.getElementById('preview-file-title');
     const dlBtn = document.getElementById('preview-file-download');
+    const openBtn = document.getElementById('preview-file-open');
+    const token = ++previewToken;
 
+    if (previewObjectUrl) { URL.revokeObjectURL(previewObjectUrl); previewObjectUrl = null; }
     titleEl.textContent = title || '파일 미리보기';
-    dlBtn.href = dataUrl;
-    dlBtn.download = title || 'document';
+    const kind = detectKind(title, mimeType || (dataUrl.match(/^data:([^;,]+)/) || [])[1]);
+    const setBody = (html, center) => {
+      body.className = 'flex-1 bg-white rounded-2xl overflow-auto p-2 ' + (center ? 'flex items-center justify-center' : '');
+      body.innerHTML = html;
+    };
 
-    if ((mimeType && mimeType.startsWith('image/')) || dataUrl.startsWith('data:image/')) {
-      body.innerHTML = `<img src="${dataUrl}" alt="${title}" class="max-w-full max-h-[78vh] object-contain rounded-xl" />`;
-    } else if ((mimeType && mimeType === 'application/pdf') || dataUrl.startsWith('data:application/pdf')) {
-      body.innerHTML = `<iframe src="${dataUrl}" class="w-full h-[78vh] rounded-xl border-0"></iframe>`;
-    } else {
-      body.innerHTML = `<div class="text-center p-6 space-y-3">
-        <i class="fa-solid fa-file-circle-check text-5xl text-blue-600"></i>
-        <p class="text-sm font-black text-slate-800">${title}</p>
-        <p class="text-xs text-slate-500">문서 파일이 정상 로드되었습니다. 상단 [저장] 버튼을 눌러 기기 뷰어로 열 수 있습니다.</p>
-      </div>`;
+    let blob;
+    try {
+      blob = dataUrlToBlob(dataUrl);
+      previewObjectUrl = URL.createObjectURL(blob);
+    } catch (e) {
+      setBody(previewFallbackHtml(title, '파일 데이터를 읽지 못했습니다. 파일을 다시 첨부해주세요.'), true);
+      modal.classList.remove('hidden');
+      return;
     }
+    const ext = ((title || '').split('.').pop() || '').toLowerCase();
+    const hasExt = /\.[a-z0-9]{2,5}$/i.test(title || '');
+    dlBtn.href = previewObjectUrl;
+    dlBtn.download = hasExt ? title : (title || 'file') + (kind === 'image' ? '.jpg' : kind === 'pdf' ? '.pdf' : '');
+    openBtn.href = previewObjectUrl;
     modal.classList.remove('hidden');
+
+    if (kind === 'image') {
+      setBody(`<img src="${previewObjectUrl}" alt="${escHtml(title)}" class="max-w-full max-h-[78vh] object-contain rounded-xl" />`, true);
+      return;
+    }
+
+    setBody('<div class="text-center text-slate-500 text-xs"><i class="fa-solid fa-spinner fa-spin text-xl mb-2"></i><br>미리보기를 불러오는 중...</div>', true);
+    try {
+      const buffer = await blob.arrayBuffer();
+      if (token !== previewToken) return;
+
+      if (kind === 'pdf') {
+        try {
+          body.className = 'flex-1 bg-slate-100 rounded-2xl overflow-auto p-2';
+          await renderPdfPages(buffer, body, token);
+        } catch (e) {
+          console.warn('pdf.js failed, fallback to iframe', e);
+          if (token !== previewToken) return;
+          setBody(`<iframe src="${previewObjectUrl}" class="w-full h-[78vh] rounded-xl border-0"></iframe>`, false);
+        }
+      } else if (kind === 'docx') {
+        await loadScriptOnce('https://cdnjs.cloudflare.com/ajax/libs/mammoth/1.6.0/mammoth.browser.min.js');
+        const result = await window.mammoth.convertToHtml({ arrayBuffer: buffer });
+        if (token !== previewToken) return;
+        setBody(`<div class="w-full p-3 text-sm leading-relaxed text-slate-800 [&_p]:mb-2 [&_h1]:text-xl [&_h1]:font-black [&_h2]:text-lg [&_h2]:font-bold [&_table]:border-collapse [&_td]:border [&_td]:border-slate-300 [&_td]:px-2 [&_td]:py-1 [&_img]:max-w-full">${result.value || '(내용 없음)'}</div>`, false);
+      } else if (kind === 'sheet') {
+        await loadScriptOnce('https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js');
+        const wb = window.XLSX.read(buffer, { type: 'array' });
+        if (token !== previewToken) return;
+        const parts = wb.SheetNames.slice(0, 6).map(n => `<div class="mb-4"><div class="text-xs font-black text-slate-700 mb-1">${escHtml(n)}</div><div class="overflow-x-auto text-[11px] [&_table]:border-collapse [&_td]:border [&_td]:border-slate-300 [&_td]:px-1.5 [&_td]:py-1 [&_td]:whitespace-nowrap">${window.XLSX.utils.sheet_to_html(wb.Sheets[n])}</div></div>`);
+        setBody(`<div class="w-full p-2">${parts.join('')}</div>`, false);
+      } else if (kind === 'text') {
+        let text;
+        try { text = new TextDecoder('utf-8', { fatal: true }).decode(buffer); }
+        catch (e) { text = new TextDecoder('euc-kr').decode(buffer); }
+        setBody(`<pre class="w-full p-3 text-xs text-slate-800 whitespace-pre-wrap break-words">${escHtml(text)}</pre>`, false);
+      } else {
+        const hint = ext === 'hwp' || ext === 'hwpx'
+          ? '한글(HWP) 파일은 앱 안에서 미리볼 수 없습니다.'
+          : '이 형식은 앱 안에서 미리볼 수 없습니다.';
+        setBody(previewFallbackHtml(title, hint), true);
+      }
+    } catch (e) {
+      console.warn('preview failed', e);
+      if (token !== previewToken) return;
+      setBody(previewFallbackHtml(title, '미리보기를 불러오지 못했습니다. (인터넷 연결이 필요하거나 파일 형식을 읽을 수 없습니다.)'), true);
+    }
   };
 
   // 연락처 검색 (Contact Picker API 지원 및 폴백 안내)
@@ -1774,22 +2130,29 @@
       updatedAt: Date.now()
     };
 
+    if (!db || !currentUser) {
+      showToast('저장소에 연결되지 않았습니다. 새로고침 후 다시 로그인해주세요.', 'error');
+      return;
+    }
+    const saveBtn = document.getElementById('btn-save-order');
+    if (saveBtn) saveBtn.disabled = true;
     try {
-      if (db && currentUser) {
-        const colRef = collection(db, 'artifacts', appId, 'public', 'data', `orders_${state.companyKey}`);
-        if (editId) {
-          await updateDoc(doc(colRef, editId), payload);
-          showToast('오더가 수정되어 팀원들과 실시간 동기화되었습니다.');
-        } else {
-          payload.createdAt = Date.now();
-          await addDoc(colRef, payload);
-          showToast('새 오더가 등록되어 팀원들과 공유되었습니다.');
-        }
+      const colRef = collection(db, 'artifacts', appId, 'public', 'data', `orders_${state.companyKey}`);
+      if (editId) {
+        await updateDoc(doc(colRef, editId), payload);
+        showToast(state.localMode ? '오더가 수정되었습니다.' : '오더가 수정되어 팀원들과 실시간 동기화되었습니다.');
+      } else {
+        payload.createdAt = Date.now();
+        await addDoc(colRef, payload);
+        showToast(state.localMode ? '새 오더가 저장되었습니다. (일정표에서 확인)' : '새 오더가 등록되어 팀원들과 공유되었습니다.');
       }
       resetOrderForm();
     } catch (err) {
       console.error(err);
-      showToast('저장 중 오류가 발생했습니다. 첨부파일 용량을 줄여 다시 시도해주세요.', 'error');
+      const big = /size|large|bytes|exceed|quota|1048576/i.test(String(err && (err.message || err)));
+      showToast(big ? '첨부 이미지 용량이 너무 큽니다. 사진 수를 줄이고 다시 저장해주세요.' : '저장 중 오류가 발생했습니다: ' + (err && err.message ? err.message : '알 수 없는 오류'), 'error');
+    } finally {
+      if (saveBtn) saveBtn.disabled = false;
     }
   };
 
@@ -1863,10 +2226,11 @@
     const container = document.getElementById('order-saved-list');
     const filterDate = document.getElementById('order-list-filter-date').value;
     const filtered = filterDate ? state.orders.filter(o => o.date === filterDate) : state.orders;
+    document.getElementById('order-total-count').textContent = `(전체 ${state.orders.length}건)`;
 
     if (filtered.length === 0) {
       container.innerHTML = `<div class="text-center py-8 bg-slate-50 rounded-2xl border border-dashed border-slate-300 text-xs text-slate-400">
-        등록된 오더가 없습니다.
+        ${filterDate && state.orders.length > 0 ? `${filterDate} 날짜의 오더가 없습니다. 위의 '전체' 버튼을 눌러 전체 목록을 보세요.` : '등록된 오더가 없습니다.'}
       </div>`;
       return;
     }
@@ -1940,7 +2304,7 @@
 
   // ==================== 3. 오더일정표 렌더링 ====================
   window.setTodaySchedule = () => {
-    document.getElementById('schedule-search-date').value = new Date().toISOString().slice(0, 10);
+    document.getElementById('schedule-search-date').value = todayStr();
     renderScheduleList();
   };
 
@@ -2237,6 +2601,7 @@
 
   window.openEstimatePreviewModal = () => {
     populateEstimatePreviewDOM();
+    document.getElementById('est-send-bar').classList.add('hidden');
     document.getElementById('modal-estimate-preview').classList.remove('hidden');
   };
 
@@ -2261,11 +2626,23 @@
     showToast(`${docName()} 양식이 이미지(PNG)로 저장되었습니다.`);
   };
 
-  window.sendEstimateImageSMS = async () => {
+  // 1단계: 문자 발송 버튼 -> 견적서(계약서) 폼 미리보기를 먼저 보여준다
+  window.sendEstimateImageSMS = () => {
+    const phone = document.getElementById('est-client-phone').value.trim();
+    populateEstimatePreviewDOM();
+    document.getElementById('est-send-hint').textContent =
+      `${docName()} 내용을 확인하세요. ${phone ? `수신번호: ${phone}` : '수신번호가 비어 있습니다. 문자앱에서 직접 입력해주세요.'} 아래 버튼을 누르면 ${docName()} 이미지가 저장되고 문자앱이 열립니다.`;
+    document.getElementById('est-send-bar').classList.remove('hidden');
+    document.getElementById('modal-estimate-preview').classList.remove('hidden');
+  };
+
+  // 2단계: 확인 후 이미지 저장 + 문자앱 열기
+  window.confirmEstimateSms = async () => {
     const phone = document.getElementById('est-client-phone').value.replace(/[^0-9]/g, '');
     const client = document.getElementById('est-client-name').value || '고객';
     const { total } = recalcEstimateTotal();
     await downloadEstimateAsImage();
+    closeModal('modal-estimate-preview');
     const body = `[${state.company} 전자${docName()}]\n${client}님, 요청하신 ${docName()}(총 ${total.toLocaleString()}원)를 보내드립니다. 저장된 ${docName()} 이미지를 첨부하여 발송해주세요.`;
     const sep = /iPhone|iPad|iPod/i.test(navigator.userAgent) ? '&' : '?';
     setTimeout(() => {
@@ -2295,6 +2672,7 @@
 
   window.printEstimateSheet = () => {
     populateEstimatePreviewDOM();
+    document.getElementById('est-send-bar').classList.add('hidden');
     document.getElementById('modal-estimate-preview').classList.remove('hidden');
     setTimeout(() => window.print(), 250);
   };
@@ -2414,8 +2792,8 @@
       if (isImg) {
         dataUrl = await compressImageFile(file, 850, 0.72);
       } else {
-        if (file.size > 700 * 1024) {
-          showToast(`${file.name}: 700KB 이하 문서만 첨부 가능합니다.`, 'error');
+        if (file.size > maxDocBytes()) {
+          showToast(`${file.name}: ${maxDocBytes() >= 1024 * 1024 ? Math.round(maxDocBytes() / 1024 / 1024) + 'MB' : '700KB'} 이하 문서만 첨부 가능합니다.`, 'error');
           continue;
         }
         dataUrl = await readFileAsDataURL(file);
@@ -2431,13 +2809,22 @@
     renderNoticeDraftFiles();
   };
 
+  window.removeNoticeDraftFile = (i) => {
+    state.noticeDraftFiles.splice(i, 1);
+    renderNoticeDraftFiles();
+  };
+  window.previewNoticeDraft = (i) => {
+    const f = state.noticeDraftFiles[i];
+    if (f) openFilePreview(f.dataUrl, f.name, f.type);
+  };
+
   function renderNoticeDraftFiles() {
     const box = document.getElementById('notice-draft-files');
     box.innerHTML = state.noticeDraftFiles.map((f, i) => `
       <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-white border border-slate-300 text-xs font-bold text-slate-700">
         <i class="fa-solid ${f.isImage ? 'fa-image text-blue-500' : 'fa-file text-rose-500'}"></i>
-        <span class="max-w-[120px] truncate">${f.name}</span>
-        <button type="button" onclick="state.noticeDraftFiles.splice(${i},1); renderNoticeDraftFiles();" class="text-rose-500"><i class="fa-solid fa-xmark"></i></button>
+        <button type="button" onclick="previewNoticeDraft(${i})" class="max-w-[120px] truncate underline decoration-dotted">${f.name}</button>
+        <button type="button" onclick="removeNoticeDraftFile(${i})" class="text-rose-500"><i class="fa-solid fa-xmark"></i></button>
       </span>
     `).join('');
   }
@@ -2578,7 +2965,7 @@
           content,
           files: state.noticeDraftFiles,
           authorId: currentUser.uid,
-          date: new Date().toISOString().slice(0, 10),
+          date: todayStr(),
           createdAt: Date.now()
         });
       }
