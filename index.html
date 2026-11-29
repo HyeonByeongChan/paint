@@ -1,0 +1,2654 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>오더관리 스마트앱</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Font Awesome -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
+  <!-- Google Fonts: Noto Sans KR & Inter -->
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&family=Noto+Sans+KR:wght@400;500;700;900&display=swap" rel="stylesheet" />
+  <!-- Daum Postcode API -->
+  <script>
+    // 주소검색(카카오/다음 우편번호) 스크립트: https 고정 + 백업 주소로 재시도
+    window.__loadPostcode = function () {
+      if (window.daum && window.daum.Postcode) return Promise.resolve();
+      if (window.__postcodePromise) return window.__postcodePromise;
+      var urls = [
+        'https://t1.kakaocdn.net/mapjsapi/bundle/postcode/prod/postcode.v2.js',
+        'https://t1.daumcdn.net/mapjsapi/bundle/postcode/prod/postcode.v2.js'
+      ];
+      window.__postcodePromise = new Promise(function (resolve, reject) {
+        (function tryNext(i) {
+          if (i >= urls.length) { window.__postcodePromise = null; reject(new Error('postcode load failed')); return; }
+          var sc = document.createElement('script');
+          sc.src = urls[i];
+          sc.onload = function () { (window.daum && window.daum.Postcode) ? resolve() : tryNext(i + 1); };
+          sc.onerror = function () { sc.remove(); tryNext(i + 1); };
+          document.head.appendChild(sc);
+        })(0);
+      });
+      return window.__postcodePromise;
+    };
+    window.__loadPostcode().catch(function () {});
+  </script>
+  <!-- html2canvas for 견적서 이미지 변환 -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+
+  <style>
+    body {
+      font-family: 'Noto Sans KR', 'Inter', sans-serif;
+      background-color: #f1f5f9;
+      -webkit-tap-highlight-color: transparent;
+      overscroll-behavior-y: none;
+    }
+
+    /* 스마트폰 세로 컨테이너 */
+    .mobile-shell {
+      max-width: 480px;
+      margin: 0 auto;
+      min-height: 100dvh;
+      background-color: #ffffff;
+      box-shadow: 0 0 30px rgba(15, 23, 42, 0.08);
+      display: flex;
+      flex-direction: column;
+      position: relative;
+    }
+
+    /* 스크롤바 숨김 */
+    .no-scrollbar::-webkit-scrollbar {
+      display: none;
+    }
+    .no-scrollbar {
+      -ms-overflow-style: none;
+      scrollbar-width: none;
+    }
+
+    /* 선택형 칩 버튼 스타일 */
+    .chip-btn {
+      transition: all 0.15s ease;
+      user-select: none;
+    }
+    .chip-btn:active {
+      transform: scale(0.96);
+    }
+
+    /* 달력 그리드 */
+    .cal-grid {
+      display: grid;
+      grid-template-columns: repeat(7, minmax(0, 1fr));
+    }
+
+    /* 인쇄(무선 프린터) 전용 스타일 */
+    @media print {
+      body * {
+        visibility: hidden !important;
+      }
+      #print-estimate-area, #print-estimate-area * {
+        visibility: visible !important;
+      }
+      #print-estimate-area {
+        position: fixed !important;
+        left: 0 !important;
+        top: 0 !important;
+        width: 100% !important;
+        background: white !important;
+        padding: 15mm !important;
+        z-index: 99999 !important;
+      }
+    }
+  </style>
+</head>
+<body class="bg-slate-200 text-slate-800">
+
+<div class="mobile-shell" id="app-root">
+  <!-- 상단 헤더 (로그인 후 노출) -->
+  <header id="app-header" class="hidden sticky top-0 z-30 bg-slate-900 text-white px-4 py-3 flex items-center justify-between shadow-md">
+    <div class="flex items-center gap-2 min-w-0">
+      <div class="w-8 h-8 rounded-xl bg-blue-500 flex items-center justify-center font-black text-white shrink-0">
+        <i class="fa-solid fa-clipboard-check"></i>
+      </div>
+      <div class="truncate">
+        <div class="flex items-center gap-1.5">
+          <span id="header-company-name" class="font-bold text-base truncate">상호명</span>
+          <span id="master-badge" class="hidden text-[10px] bg-amber-400 text-slate-900 font-extrabold px-1.5 py-0.5 rounded-md shrink-0">마스터</span>
+        </div>
+        <p class="text-[11px] text-slate-400 flex items-center gap-1">
+          <span class="w-2 h-2 rounded-full bg-emerald-400 inline-block animate-pulse"></span>
+          실시간 팀 공유 연결됨
+        </p>
+      </div>
+    </div>
+    <div class="flex items-center gap-1.5 shrink-0">
+      <button onclick="openSettingsModal()" class="p-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs font-semibold flex items-center gap-1" title="계정 및 비밀번호 설정">
+        <i class="fa-solid fa-gear"></i>
+        <span>설정</span>
+      </button>
+      <button onclick="logoutApp()" class="p-2.5 rounded-xl bg-rose-600/90 hover:bg-rose-600 text-white text-xs font-semibold" title="로그아웃">
+        <i class="fa-solid fa-right-from-bracket"></i>
+      </button>
+    </div>
+  </header>
+
+  <!-- ==================== 1. 오더관리 메인 화면 (로그인 및 보안) ==================== -->
+  <main id="page-login" class="flex-1 flex flex-col justify-between p-6 bg-gradient-to-b from-slate-900 via-slate-800 to-slate-900 text-white">
+    <div class="mt-6">
+      <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-blue-500/20 border border-blue-400/30 text-blue-300 text-xs font-semibold mb-4">
+        <i class="fa-solid fa-shield-halved"></i> 현장 오더 · 일정 · 견적 통합 공유 시스템
+      </div>
+      <h1 class="text-3xl font-black tracking-tight leading-tight">
+        오더관리<br />
+        <span class="text-blue-400">스마트앱</span>
+      </h1>
+      <p class="text-slate-300 text-sm mt-2 leading-relaxed">
+        동일한 <strong class="text-white">상호</strong>와 <strong class="text-white">비밀번호</strong>를 입력한 팀원끼리 모든 오더와 일정, 견적이 실시간 공유됩니다.
+      </p>
+    </div>
+
+    <div class="bg-white text-slate-800 rounded-3xl p-6 shadow-2xl my-6 space-y-5">
+      <div>
+        <label class="block text-xs font-bold text-slate-500 uppercase tracking-wider mb-1.5">
+          상호 입력 <span class="text-rose-500">*</span>
+        </label>
+        <div class="relative">
+          <i class="fa-solid fa-building absolute left-4 top-1/2 -translate-y-1/2 text-slate-400"></i>
+          <input id="login-company" type="text" placeholder="예: (주)한국설비단열"
+            class="w-full pl-11 pr-4 py-3.5 bg-slate-100 border-2 border-transparent focus:border-blue-500 focus:bg-white rounded-2xl text-base font-bold outline-none transition" />
+        </div>
+      </div>
+
+      <div>
+        <div class="flex items-center justify-between mb-1.5">
+          <label class="text-xs font-bold text-slate-500 uppercase tracking-wider">
+            비밀번호 (5자리) <span class="text-rose-500">*</span>
+          </label>
+          <span class="text-[11px] font-semibold text-blue-600">숫자/영문 4자 + 특수문자 1개</span>
+        </div>
+        <div class="relative">
+          <i class="fa-solid fa-lock absolute left-4 top-1/2 -translate-y-1/2 text-slate-400"></i>
+          <input id="login-password" type="password" maxlength="5" placeholder="예: 1234! 또는 ab12@"
+            class="w-full pl-11 pr-12 py-3.5 bg-slate-100 border-2 border-transparent focus:border-blue-500 focus:bg-white rounded-2xl text-base font-bold tracking-widest outline-none transition" />
+          <button type="button" onclick="togglePasswordVisibility('login-password', this)" class="absolute right-4 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600 p-1">
+            <i class="fa-solid fa-eye"></i>
+          </button>
+        </div>
+        <p id="pw-format-hint" class="text-[11px] text-slate-400 mt-1.5">
+          ※ 영문 또는 숫자 4자리와 특수문자 1개 조합 (총 5자리)
+        </p>
+      </div>
+
+      <!-- 오류/차단 경고 박스 -->
+      <div id="login-error-box" class="hidden p-3.5 rounded-2xl bg-rose-50 border border-rose-200 text-rose-700 text-xs font-semibold flex items-start gap-2.5">
+        <i class="fa-solid fa-circle-exclamation text-base mt-0.5 shrink-0"></i>
+        <span id="login-error-text">상호 또는 비밀번호가 일치하지 않아 접근이 차단되었습니다.</span>
+      </div>
+
+      <button id="btn-login-submit" onclick="handleLogin()"
+        class="w-full py-4 rounded-2xl bg-blue-600 hover:bg-blue-700 active:bg-blue-800 text-white font-extrabold text-base shadow-lg shadow-blue-600/30 transition flex items-center justify-center gap-2">
+        <i class="fa-solid fa-right-to-bracket"></i>
+        <span>접속 및 공유방 입장</span>
+      </button>
+
+      <div class="pt-2 border-t border-slate-100 text-[11px] text-slate-500 space-y-1">
+        <p>• <strong>최초 등록 안내:</strong> 등록되지 않은 상호로 첫 접속 시 자동으로 개설되며, 최초 등록자(마스터)만 비밀번호 변경이 가능합니다.</p>
+        <p>• <strong>보안 차단:</strong> 상호나 비밀번호가 1자리라도 틀리면 입장이 차단됩니다.</p>
+      </div>
+    </div>
+
+    <div class="text-center text-[11px] text-slate-400 pb-2">
+      Device ID: <span id="device-id-preview" class="font-mono text-slate-300">초기화 중...</span>
+    </div>
+  </main>
+
+  <!-- ==================== 로그인 후 메인 콘텐츠 영역 ==================== -->
+  <div id="app-main-wrapper" class="hidden flex-1 flex flex-col pb-24 overflow-y-auto">
+
+    <!-- ==================== 2. 오더등록 페이지 ==================== -->
+    <section id="page-order-reg" class="p-4 space-y-5">
+      <div class="flex items-center justify-between">
+        <div>
+          <h2 class="text-xl font-black text-slate-900 flex items-center gap-2">
+            <span class="w-7 h-7 rounded-lg bg-blue-600 text-white text-sm flex items-center justify-center">2</span>
+            오더 등록
+          </h2>
+          <p class="text-xs text-slate-500 mt-0.5">현장 작업 정보와 사진, 평면도를 등록하고 공유합니다.</p>
+        </div>
+        <button type="button" onclick="resetOrderForm()" class="px-3 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-600 text-xs font-bold">
+          <i class="fa-solid fa-rotate-left mr-1"></i>초기화
+        </button>
+      </div>
+
+      <!-- 오더 등록 입력 카드 -->
+      <div class="bg-slate-50 border border-slate-200/80 rounded-3xl p-4 space-y-4 shadow-sm">
+        <input type="hidden" id="edit-order-id" value="" />
+
+        <!-- 작업 날짜 & 구분(오전/오후) -->
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-bold text-slate-600 mb-1.5">작업 날짜 <span class="text-rose-500">*</span></label>
+            <input type="date" id="order-date" class="w-full px-3 py-2.5 bg-white border border-slate-300 rounded-xl text-sm font-bold text-slate-800 outline-none focus:border-blue-500" />
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-slate-600 mb-1.5">구분 (오전/오후) <span class="text-rose-500">*</span></label>
+            <div class="grid grid-cols-2 gap-1.5 bg-slate-200/70 p-1 rounded-xl">
+              <button type="button" id="btn-ampm-am" onclick="selectAmPm('오전')" class="py-2 rounded-lg text-sm font-extrabold bg-blue-600 text-white shadow-sm transition">오전</button>
+              <button type="button" id="btn-ampm-pm" onclick="selectAmPm('오후')" class="py-2 rounded-lg text-sm font-extrabold text-slate-600 transition">오후</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- 오더 담당자 선택 -->
+        <div>
+          <div class="flex items-center justify-between mb-1.5">
+            <label class="text-xs font-bold text-slate-600">오더 담당자 선택 <span class="text-rose-500">*</span></label>
+            <button type="button" onclick="addCustomWorker()" class="text-[11px] font-bold text-blue-600 hover:underline">+ 담당자 추가</button>
+          </div>
+          <div id="worker-chip-container" class="flex flex-wrap gap-2">
+            <!-- JS에서 현용섭, 현병찬 등 렌더링 -->
+          </div>
+        </div>
+
+        <!-- 주소 검색 및 아파트/동/호수 -->
+        <div class="space-y-2.5 pt-2 border-t border-slate-200">
+          <label class="block text-xs font-bold text-slate-600">현장 주소 및 아파트 정보 <span class="text-rose-500">*</span></label>
+          <div class="flex gap-2">
+            <input type="text" id="order-address" placeholder="주소 검색 버튼을 눌러주세요" readonly
+              onclick="execDaumPostcode()"
+              class="flex-1 px-3.5 py-2.5 bg-white border border-slate-300 rounded-xl text-sm font-semibold text-slate-800 cursor-pointer outline-none" />
+            <button type="button" onclick="execDaumPostcode()" class="px-4 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-900 text-white text-xs font-bold shrink-0 flex items-center gap-1.5">
+              <i class="fa-solid fa-magnifying-glass"></i> 주소검색
+            </button>
+          </div>
+          <div class="grid grid-cols-3 gap-2">
+            <input type="text" id="order-apt" placeholder="아파트 이름" class="col-span-3 sm:col-span-1 px-3 py-2.5 bg-white border border-slate-300 rounded-xl text-sm font-semibold outline-none focus:border-blue-500" />
+            <div class="col-span-3 grid grid-cols-2 gap-2">
+              <input type="text" id="order-dong" placeholder="동 (예: 101동)" class="px-3 py-2.5 bg-white border border-slate-300 rounded-xl text-sm font-semibold outline-none focus:border-blue-500" />
+              <input type="text" id="order-ho" placeholder="호수 (예: 1204호)" class="px-3 py-2.5 bg-white border border-slate-300 rounded-xl text-sm font-semibold outline-none focus:border-blue-500" />
+            </div>
+          </div>
+        </div>
+
+        <!-- 현관/세대 비밀번호 & 문서 미리보기 -->
+        <div class="pt-2 border-t border-slate-200 space-y-2">
+          <label class="block text-xs font-bold text-slate-600">현관 / 세대 비밀번호</label>
+          <div class="relative">
+            <i class="fa-solid fa-key absolute left-3.5 top-1/2 -translate-y-1/2 text-amber-500"></i>
+            <input type="text" id="order-door-pw" placeholder="예: 공동현관 #1234* / 세대 0987*"
+              class="w-full pl-10 pr-4 py-2.5 bg-amber-50/70 border border-amber-300 rounded-xl text-sm font-extrabold text-slate-900 outline-none focus:border-amber-500" />
+          </div>
+        </div>
+
+        <!-- 평면도 네이버 자동 검색 & 이미지 등록 -->
+        <div class="pt-2 border-t border-slate-200 space-y-2.5">
+          <div class="flex items-center justify-between">
+            <label class="text-xs font-bold text-slate-600">평면도 (주소 입력 후 자동 첨부)</label>
+            <button type="button" onclick="autoAttachFloorplan()" class="px-3 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold flex items-center gap-1.5 shadow-sm">
+              <i class="fa-solid fa-wand-magic-sparkles"></i> 평면도 자동 첨부
+            </button>
+          </div>
+          <div class="bg-white border-2 border-dashed border-slate-300 rounded-2xl p-3 text-center">
+            <div id="floorplan-preview-box" class="hidden mb-2 relative">
+              <img id="floorplan-img" src="" alt="평면도 미리보기" class="w-full max-h-48 object-contain rounded-xl border border-slate-200 bg-slate-50 cursor-pointer" onclick="openFilePreview(this.src, '평면도 이미지', 'image/png')" />
+              <button type="button" onclick="clearFloorplan()" class="absolute top-2 right-2 w-7 h-7 rounded-full bg-rose-600 text-white text-xs shadow">
+                <i class="fa-solid fa-xmark"></i>
+              </button>
+            </div>
+            <label class="cursor-pointer inline-flex items-center justify-center gap-2 px-4 py-2 rounded-xl bg-emerald-50 text-emerald-700 border border-emerald-200 text-xs font-bold hover:bg-emerald-100 transition">
+              <i class="fa-solid fa-map"></i>
+              <span>평면도 이미지 불러오기 / 캡처 첨부</span>
+              <input type="file" accept="image/*" class="hidden" onchange="handleFloorplanUpload(event)" />
+            </label>
+            <button type="button" onclick="pasteFloorplanFromClipboard()" class="mt-2 inline-flex items-center justify-center gap-2 px-4 py-2 rounded-xl bg-slate-100 text-slate-700 border border-slate-200 text-xs font-bold hover:bg-slate-200 transition">
+              <i class="fa-solid fa-paste"></i> 복사한 이미지 붙여넣기
+            </button>
+            <p class="text-[11px] text-slate-400 mt-1">이전에 등록한 같은 아파트 평면도가 있으면 자동 첨부됩니다. 없으면 네이버 이미지검색이 열리고, 이미지를 복사한 뒤 &lsquo;붙여넣기&rsquo;를 누르면 등록되며 다음부터는 자동 첨부됩니다.</p>
+          </div>
+        </div>
+
+        <!-- 평수 선택 (20평~60평) -->
+        <div class="pt-2 border-t border-slate-200">
+          <label class="block text-xs font-bold text-slate-600 mb-2">평수 선택</label>
+          <div id="pyeong-chips" class="grid grid-cols-5 gap-1.5"></div>
+        </div>
+
+        <!-- 개소 선택 (1구멍~8구멍) -->
+        <div class="pt-2 border-t border-slate-200">
+          <label class="block text-xs font-bold text-slate-600 mb-2">개소 선택</label>
+          <div id="hole-chips" class="grid grid-cols-4 gap-1.5"></div>
+        </div>
+
+        <!-- 단열시공 선택 (1평~8평, 천장, 사용자 직접입력) -->
+        <div class="pt-2 border-t border-slate-200 space-y-2">
+          <label class="block text-xs font-bold text-slate-600">단열시공 선택 (중복/직접 입력 가능)</label>
+          <div id="insulation-chips" class="grid grid-cols-5 gap-1.5"></div>
+          <input type="text" id="order-insulation-custom" placeholder="단열시공 추가 사용자 입력 (예: 베란다 확장부, 안방 외벽 등)"
+            class="w-full px-3.5 py-2 bg-white border border-slate-300 rounded-xl text-xs font-semibold outline-none focus:border-blue-500" />
+        </div>
+
+        <!-- 카메라 촬영 / 갤러리 앨범 / 모든 문서 파일 첨부 & 공유 -->
+        <div class="pt-2 border-t border-slate-200 space-y-3">
+          <div class="flex items-center justify-between">
+            <label class="text-xs font-bold text-slate-600">현장 앨범 & 모든 문서 파일 첨부</label>
+            <span id="album-count-badge" class="text-[11px] font-bold text-blue-600 bg-blue-50 px-2 py-0.5 rounded-full">0개 첨부됨</span>
+          </div>
+
+          <div class="grid grid-cols-3 gap-2">
+            <!-- 카메라 직접 촬영 -->
+            <label class="cursor-pointer flex flex-col items-center justify-center p-3 rounded-2xl bg-blue-600 text-white font-bold text-xs shadow-sm active:scale-95 transition">
+              <i class="fa-solid fa-camera text-lg mb-1"></i>
+              <span>카메라 촬영</span>
+              <input type="file" accept="image/*" capture="environment" class="hidden" onchange="handleOrderFilesUpload(event, true)" />
+            </label>
+            <!-- 갤러리 이미지 선택 -->
+            <label class="cursor-pointer flex flex-col items-center justify-center p-3 rounded-2xl bg-indigo-600 text-white font-bold text-xs shadow-sm active:scale-95 transition">
+              <i class="fa-solid fa-images text-lg mb-1"></i>
+              <span>갤러리 앨범</span>
+              <input type="file" accept="image/*" multiple class="hidden" onchange="handleOrderFilesUpload(event, true)" />
+            </label>
+            <!-- 모든 문서 파일 -->
+            <label class="cursor-pointer flex flex-col items-center justify-center p-3 rounded-2xl bg-slate-700 text-white font-bold text-xs shadow-sm active:scale-95 transition">
+              <i class="fa-solid fa-file-lines text-lg mb-1"></i>
+              <span>모든 문서파일</span>
+              <input type="file" accept="*/*" multiple class="hidden" onchange="handleOrderFilesUpload(event, false)" />
+            </label>
+          </div>
+
+          <!-- 현장 앨범 & 문서 미리보기 그리드 -->
+          <div id="order-album-grid" class="grid grid-cols-3 gap-2"></div>
+
+          <!-- 연락처 검색 & SMS 문자 / 카카오톡 공유 바 -->
+          <div class="bg-white border border-slate-200 rounded-2xl p-3 space-y-2.5">
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-extrabold text-slate-700"><i class="fa-solid fa-share-nodes text-blue-600 mr-1"></i>선택 사진/문서 & 오더 즉시 발송</span>
+              <button type="button" onclick="pickPhoneContact('order-recipient-phone', 'order-recipient-name')" class="text-[11px] font-bold text-blue-600 bg-blue-50 px-2.5 py-1 rounded-lg hover:bg-blue-100">
+                <i class="fa-solid fa-address-book mr-1"></i>연락처 검색
+              </button>
+            </div>
+            <div class="grid grid-cols-2 gap-2">
+              <input type="text" id="order-recipient-name" placeholder="고객/담당자명" class="px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs font-semibold outline-none" />
+              <input type="tel" id="order-recipient-phone" placeholder="010-0000-0000" class="px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs font-semibold outline-none" />
+            </div>
+            <div class="grid grid-cols-2 gap-2">
+              <button type="button" onclick="sendOrderViaSMS()" class="py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-extrabold flex items-center justify-center gap-1.5 shadow-sm">
+                <i class="fa-solid fa-comment-sms text-sm"></i> 문자(SMS) 보내기
+              </button>
+              <button type="button" onclick="shareOrderViaKakao()" class="py-2.5 rounded-xl bg-[#FEE500] hover:bg-[#f5dc00] text-[#191919] text-xs font-extrabold flex items-center justify-center gap-1.5 shadow-sm">
+                <i class="fa-solid fa-comment text-sm"></i> 카카오톡 공유
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- 저장 버튼 -->
+        <button type="button" id="btn-save-order" onclick="saveOrder()" class="w-full py-4 rounded-2xl bg-blue-600 hover:bg-blue-700 text-white font-extrabold text-base shadow-lg shadow-blue-600/25 transition flex items-center justify-center gap-2">
+          <i class="fa-solid fa-cloud-arrow-up"></i>
+          <span id="btn-save-order-text">오더 저장 및 팀 공유</span>
+        </button>
+      </div>
+
+      <!-- 날짜별 저장 목록 & 검색 -->
+      <div class="space-y-3 pt-2">
+        <div class="flex items-center justify-between gap-2">
+          <h3 class="text-base font-black text-slate-800">날짜별 오더 저장 목록</h3>
+          <div class="flex items-center gap-1.5">
+            <input type="date" id="order-list-filter-date" onchange="renderOrderList()" class="px-2.5 py-1.5 bg-white border border-slate-300 rounded-xl text-xs font-bold text-slate-700" />
+            <button type="button" onclick="document.getElementById('order-list-filter-date').value=''; renderOrderList();" class="px-2.5 py-1.5 bg-slate-200 rounded-xl text-xs font-bold text-slate-700">전체</button>
+          </div>
+        </div>
+        <div id="order-saved-list" class="space-y-3">
+          <!-- 날짜별 그룹 오더 리스트 렌더링 -->
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== 3. 오더일정표 페이지 ==================== -->
+    <section id="page-schedule" class="hidden p-4 space-y-4">
+      <div>
+        <h2 class="text-xl font-black text-slate-900 flex items-center gap-2">
+          <span class="w-7 h-7 rounded-lg bg-indigo-600 text-white text-sm flex items-center justify-center">3</span>
+          오더 일정표
+        </h2>
+        <p class="text-xs text-slate-500 mt-0.5">날짜별 오더 담당자, 구분, 현장 주소 및 현관 비밀번호를 한눈에 확인합니다.</p>
+      </div>
+
+      <!-- 날짜 검색 바 -->
+      <div class="bg-indigo-50 border border-indigo-100 rounded-2xl p-3 flex items-center gap-2">
+        <i class="fa-solid fa-calendar-day text-indigo-600 ml-1"></i>
+        <input type="date" id="schedule-search-date" onchange="renderScheduleList()" class="flex-1 px-3 py-2 bg-white border border-indigo-200 rounded-xl text-sm font-bold text-slate-800 outline-none" />
+        <button type="button" onclick="setTodaySchedule()" class="px-3 py-2 rounded-xl bg-indigo-600 text-white text-xs font-bold">오늘</button>
+        <button type="button" onclick="document.getElementById('schedule-search-date').value=''; renderScheduleList();" class="px-3 py-2 rounded-xl bg-white border border-indigo-200 text-indigo-700 text-xs font-bold">전체</button>
+      </div>
+
+      <!-- 일정표 카드/테이블 리스트 -->
+      <div id="schedule-list-container" class="space-y-3"></div>
+    </section>
+
+    <!-- ==================== 4. 오더 달력 페이지 ==================== -->
+    <section id="page-calendar" class="hidden p-4 space-y-4">
+      <div class="flex items-center justify-between">
+        <div>
+          <h2 class="text-xl font-black text-slate-900 flex items-center gap-2">
+            <span class="w-7 h-7 rounded-lg bg-emerald-600 text-white text-sm flex items-center justify-center">4</span>
+            오더 달력
+          </h2>
+          <p class="text-xs text-slate-500 mt-0.5">날짜별 오더 담당자(오전/오후) 일정을 달력으로 확인합니다.</p>
+        </div>
+      </div>
+
+      <!-- 월 이동 컨트롤 -->
+      <div class="bg-white border border-slate-200 rounded-3xl p-4 shadow-sm">
+        <div class="flex items-center justify-between mb-4">
+          <button type="button" onclick="changeCalendarMonth(-1)" class="w-10 h-10 rounded-xl bg-slate-100 hover:bg-slate-200 flex items-center justify-center text-slate-700 font-bold">
+            <i class="fa-solid fa-chevron-left"></i>
+          </button>
+          <h3 id="calendar-month-label" class="text-lg font-black text-slate-900">2026년 11월</h3>
+          <button type="button" onclick="changeCalendarMonth(1)" class="w-10 h-10 rounded-xl bg-slate-100 hover:bg-slate-200 flex items-center justify-center text-slate-700 font-bold">
+            <i class="fa-solid fa-chevron-right"></i>
+          </button>
+        </div>
+
+        <!-- 요일 헤더 -->
+        <div class="cal-grid text-center text-xs font-extrabold pb-2 border-b border-slate-100">
+          <div class="text-rose-500">일</div>
+          <div class="text-slate-600">월</div>
+          <div class="text-slate-600">화</div>
+          <div class="text-slate-600">수</div>
+          <div class="text-slate-600">목</div>
+          <div class="text-slate-600">금</div>
+          <div class="text-blue-600">토</div>
+        </div>
+
+        <!-- 달력 날짜 셀 -->
+        <div id="calendar-days-grid" class="cal-grid gap-1 pt-2"></div>
+      </div>
+
+      <!-- 선택 날짜 상세 오더 -->
+      <div class="bg-slate-50 border border-slate-200 rounded-2xl p-4 space-y-2.5">
+        <div class="flex items-center justify-between">
+          <h4 id="calendar-selected-date-title" class="text-sm font-black text-slate-800">선택된 날짜 일정</h4>
+          <span id="calendar-selected-count" class="text-xs font-bold text-emerald-700 bg-emerald-100 px-2 py-0.5 rounded-full">0건</span>
+        </div>
+        <div id="calendar-selected-details" class="space-y-2"></div>
+      </div>
+    </section>
+
+    <!-- ==================== 5. 견적서 페이지 ==================== -->
+    <section id="page-estimate" class="hidden p-4 space-y-5">
+      <div class="flex items-center justify-between">
+        <div>
+          <h2 class="text-xl font-black text-slate-900 flex items-center gap-2">
+            <span class="w-7 h-7 rounded-lg bg-amber-500 text-white text-sm flex items-center justify-center">5</span>
+            전자 견적서 · 계약서
+          </h2>
+          <p class="text-xs text-slate-500 mt-0.5">공급자 직인 등록, 견적서/계약서 작성·이미지 문자·카톡 공유 및 무선 프린터 출력</p>
+        </div>
+        <button type="button" onclick="toggleSupplierBox()" class="px-3 py-1.5 rounded-xl bg-slate-800 text-white text-xs font-bold">
+          <i class="fa-solid fa-stamp mr-1"></i>공급자/도장
+        </button>
+      </div>
+
+      <!-- 공급자 정보 및 도장 이미지 설정 (접이식) -->
+      <div id="supplier-info-box" class="bg-amber-50/70 border border-amber-200 rounded-3xl p-4 space-y-3">
+        <div class="flex items-center justify-between">
+          <h3 class="text-sm font-black text-amber-900"><i class="fa-solid fa-building-shield mr-1"></i>공급자 정보 및 대표자 도장(인) 설정</h3>
+          <span class="text-[10px] font-bold text-amber-700 bg-amber-200/70 px-2 py-0.5 rounded-full">팀 자동저장</span>
+        </div>
+        <div class="grid grid-cols-2 gap-2">
+          <input type="text" id="sup-biz-no" placeholder="사업자번호 (000-00-00000)" class="px-3 py-2 bg-white border border-amber-200 rounded-xl text-xs font-bold" />
+          <input type="text" id="sup-company" placeholder="공급자 상호" class="px-3 py-2 bg-white border border-amber-200 rounded-xl text-xs font-bold" />
+          <input type="text" id="sup-ceo" placeholder="대표성명" class="px-3 py-2 bg-white border border-amber-200 rounded-xl text-xs font-bold" />
+          <input type="text" id="sup-phone" placeholder="대표전화" class="px-3 py-2 bg-white border border-amber-200 rounded-xl text-xs font-bold" />
+          <input type="text" id="sup-type" placeholder="업태 (예: 건설업)" class="px-3 py-2 bg-white border border-amber-200 rounded-xl text-xs font-bold" />
+          <input type="text" id="sup-item" placeholder="종목 (예: 단열·방수공사)" class="px-3 py-2 bg-white border border-amber-200 rounded-xl text-xs font-bold" />
+          <input type="text" id="sup-address" placeholder="사업장 주소" class="col-span-2 px-3 py-2 bg-white border border-amber-200 rounded-xl text-xs font-bold" />
+        </div>
+        <div class="flex items-center justify-between bg-white p-2.5 rounded-2xl border border-amber-200">
+          <div class="flex items-center gap-2.5">
+            <div class="w-12 h-12 rounded-xl border border-dashed border-rose-300 flex items-center justify-center bg-rose-50/40 overflow-hidden">
+              <img id="sup-stamp-preview" src="" alt="도장" class="hidden w-full h-full object-contain" />
+              <span id="sup-stamp-placeholder" class="text-[10px] font-bold text-rose-400">(인)</span>
+            </div>
+            <div>
+              <p class="text-xs font-bold text-slate-800">대표성명 (인) 도장 이미지</p>
+              <p class="text-[10px] text-slate-400">투명 PNG 또는 도장 사진 업로드</p>
+            </div>
+          </div>
+          <label class="cursor-pointer px-3 py-2 rounded-xl bg-rose-600 text-white text-xs font-bold hover:bg-rose-700">
+            도장 삽입
+            <input type="file" accept="image/*" class="hidden" onchange="handleStampUpload(event)" />
+          </label>
+        </div>
+        <button type="button" onclick="saveSupplierInfo()" class="w-full py-2.5 rounded-xl bg-amber-600 hover:bg-amber-700 text-white text-xs font-extrabold">
+          공급자 정보 및 도장 저장
+        </button>
+      </div>
+
+      <!-- 견적서 작성 폼 -->
+      <div class="bg-slate-50 border border-slate-200 rounded-3xl p-4 space-y-3">
+        <input type="hidden" id="edit-estimate-id" value="" />
+        <div class="flex items-center justify-between">
+          <h3 id="est-form-title" class="text-sm font-black text-slate-800">견적서 작성 폼</h3>
+          <button type="button" onclick="resetEstimateForm()" class="text-xs font-bold text-slate-500 hover:underline">새 문서</button>
+        </div>
+
+        <!-- 문서 제목 전환: 견적서 / 계약서 -->
+        <div class="grid grid-cols-2 gap-1 p-1 bg-slate-200 rounded-2xl">
+          <button type="button" id="doc-type-estimate" onclick="setDocType('estimate')" class="py-2 rounded-xl text-xs font-extrabold transition">견적서</button>
+          <button type="button" id="doc-type-contract" onclick="setDocType('contract')" class="py-2 rounded-xl text-xs font-extrabold transition">계약서</button>
+        </div>
+
+        <div class="grid grid-cols-2 gap-2">
+          <div>
+            <label class="block text-[11px] font-bold text-slate-500 mb-1">견적 날짜</label>
+            <input type="date" id="est-date" class="w-full px-3 py-2 bg-white border border-slate-300 rounded-xl text-xs font-bold" />
+          </div>
+          <div>
+            <label class="block text-[11px] font-bold text-slate-500 mb-1">수신 (고객/거래처명)</label>
+            <input type="text" id="est-client-name" placeholder="예: 래미안 101동 홍길동님" class="w-full px-3 py-2 bg-white border border-slate-300 rounded-xl text-xs font-bold" />
+          </div>
+        </div>
+
+        <!-- 품목 리스트 -->
+        <div class="space-y-2">
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-bold text-slate-700">견적 품목 내역</span>
+            <button type="button" onclick="addEstimateRow()" class="px-2.5 py-1 rounded-lg bg-blue-600 text-white text-[11px] font-bold">+ 품목 추가</button>
+          </div>
+          <div id="est-items-container" class="space-y-2"></div>
+        </div>
+
+        <div class="flex items-center justify-between bg-white px-3.5 py-2.5 rounded-xl border border-slate-200">
+          <label class="flex items-center gap-2 text-xs font-bold text-slate-700 cursor-pointer">
+            <input type="checkbox" id="est-include-vat" checked onchange="recalcEstimateTotal()" class="w-4 h-4 rounded text-blue-600" />
+            <span>부가세(10%) 별도 합산</span>
+          </label>
+          <div class="text-right">
+            <span class="text-[11px] text-slate-500">총 합계금액: </span>
+            <span id="est-total-display" class="text-base font-black text-blue-600">0원</span>
+          </div>
+        </div>
+
+        <input type="text" id="est-memo" placeholder="특이사항 / 시공 안내 메모 입력" class="w-full px-3 py-2 bg-white border border-slate-300 rounded-xl text-xs font-semibold" />
+
+        <!-- 연락처 선택 & 미리보기/문자/카톡/무선프린터 액션 -->
+        <div class="bg-white border border-slate-200 rounded-2xl p-3 space-y-2.5">
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-extrabold text-slate-700">발송 연락처 및 출력</span>
+            <button type="button" onclick="pickPhoneContact('est-client-phone', 'est-client-name')" class="text-[11px] font-bold text-blue-600 bg-blue-50 px-2.5 py-1 rounded-lg">
+              <i class="fa-solid fa-address-book mr-1"></i>주소록 선택
+            </button>
+          </div>
+          <input type="tel" id="est-client-phone" placeholder="수신자 휴대폰 번호 (010-0000-0000)" class="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs font-bold" />
+
+          <div class="grid grid-cols-2 gap-2">
+            <button type="button" onclick="openEstimatePreviewModal()" class="py-2.5 rounded-xl bg-slate-800 text-white text-xs font-extrabold flex items-center justify-center gap-1.5">
+              <i class="fa-solid fa-eye"></i> 견적서 폼 미리보기
+            </button>
+            <button type="button" onclick="printEstimateSheet()" class="py-2.5 rounded-xl bg-indigo-600 text-white text-xs font-extrabold flex items-center justify-center gap-1.5">
+              <i class="fa-solid fa-print"></i> 무선 프린터 출력
+            </button>
+            <button type="button" onclick="sendEstimateImageSMS()" class="py-2.5 rounded-xl bg-emerald-600 text-white text-xs font-extrabold flex items-center justify-center gap-1.5">
+              <i class="fa-solid fa-comment-sms"></i> 이미지 문자 발송
+            </button>
+            <button type="button" onclick="shareEstimateKakao()" class="py-2.5 rounded-xl bg-[#FEE500] text-[#191919] text-xs font-extrabold flex items-center justify-center gap-1.5">
+              <i class="fa-solid fa-comment"></i> 카톡 이미지/파일 공유
+            </button>
+          </div>
+        </div>
+
+        <button type="button" onclick="saveEstimate()" class="w-full py-3.5 rounded-2xl bg-amber-500 hover:bg-amber-600 text-white font-extrabold text-sm shadow-md">
+          <i class="fa-solid fa-floppy-disk mr-1"></i> <span id="btn-save-estimate-text">견적서 저장하기</span>
+        </button>
+      </div>
+
+      <!-- 날짜별 저장된 견적서 목록 -->
+      <div class="space-y-2.5">
+        <div class="flex items-center justify-between">
+          <h3 class="text-base font-black text-slate-800">저장된 문서 목록</h3>
+          <div class="flex items-center gap-1">
+            <select id="est-filter-type" onchange="renderEstimateList()" class="px-2 py-1.5 bg-white border border-slate-300 rounded-xl text-xs font-bold">
+              <option value="">전체</option>
+              <option value="estimate">견적서</option>
+              <option value="contract">계약서</option>
+            </select>
+            <input type="date" id="est-filter-date" onchange="renderEstimateList()" class="px-2.5 py-1.5 bg-white border border-slate-300 rounded-xl text-xs font-bold" />
+            <button type="button" onclick="document.getElementById('est-filter-date').value=''; document.getElementById('est-filter-type').value=''; renderEstimateList();" class="px-2.5 py-1.5 bg-slate-200 rounded-xl text-xs font-bold">초기화</button>
+          </div>
+        </div>
+        <div id="estimate-saved-list" class="space-y-2.5"></div>
+      </div>
+    </section>
+
+    <!-- ==================== 6. 공지사항 페이지 ==================== -->
+    <section id="page-notice" class="hidden p-4 space-y-4">
+      <div>
+        <h2 class="text-xl font-black text-slate-900 flex items-center gap-2">
+          <span class="w-7 h-7 rounded-lg bg-rose-600 text-white text-sm flex items-center justify-center">6</span>
+          팀 공지사항 & 자료실
+        </h2>
+        <p class="text-xs text-slate-500 mt-0.5">공지사항과 이미지, 모든 문서 파일을 등록하고 클릭하여 미리보기합니다.</p>
+        <button type="button" id="btn-notice-permission" onclick="requestNoticePermission()" class="hidden mt-2 px-3 py-1.5 rounded-xl bg-rose-50 border border-rose-200 text-rose-700 text-xs font-bold items-center gap-1.5">
+          <i class="fa-solid fa-bell"></i> <span id="btn-notice-permission-text">이 기기 공지 알림 켜기</span>
+        </button>
+      </div>
+
+      <!-- 공지사항 작성 카드 -->
+      <div class="bg-slate-50 border border-slate-200 rounded-3xl p-4 space-y-3">
+        <input type="text" id="notice-title" placeholder="공지사항 제목 입력" class="w-full px-3.5 py-2.5 bg-white border border-slate-300 rounded-xl text-sm font-bold outline-none focus:border-rose-500" />
+        <textarea id="notice-content" rows="3" placeholder="팀원들과 공유할 공지 내용이나 작업 지침을 입력하세요..." class="w-full px-3.5 py-2.5 bg-white border border-slate-300 rounded-xl text-sm outline-none focus:border-rose-500"></textarea>
+
+        <div class="flex items-center justify-between gap-2">
+          <label class="flex-1 cursor-pointer py-2.5 px-3 rounded-xl bg-white border border-dashed border-slate-400 text-slate-700 text-xs font-bold flex items-center justify-center gap-2 hover:bg-slate-100">
+            <i class="fa-solid fa-paperclip text-rose-500"></i>
+            <span>이미지 / 모든 문서 파일 첨부</span>
+            <input type="file" accept="*/*" multiple class="hidden" onchange="handleNoticeFilesUpload(event)" />
+          </label>
+          <button type="button" onclick="saveNotice()" class="px-5 py-2.5 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs font-extrabold shrink-0">
+            공지 등록
+          </button>
+        </div>
+
+        <div id="notice-draft-files" class="flex flex-wrap gap-2"></div>
+
+        <label class="flex items-start gap-2 text-[11px] font-bold text-slate-600 cursor-pointer">
+          <input type="checkbox" id="notice-share-after" checked class="mt-0.5 w-4 h-4 rounded text-rose-600" />
+          <span>등록 후 카톡/문자 공유창도 열기 <span class="font-normal text-slate-400">(앱을 꺼둔 팀원에게도 알리려면 켜두세요)</span></span>
+        </label>
+      </div>
+
+      <!-- 공지사항 목록 -->
+      <div id="notice-list-container" class="space-y-3"></div>
+    </section>
+
+  </div>
+
+  <!-- ==================== 하단 고정 내비게이션 바 (2,3,4,5,6 페이지) ==================== -->
+  <nav id="app-bottom-nav" class="hidden fixed bottom-0 left-1/2 -translate-x-1/2 w-full max-w-[480px] bg-white/95 backdrop-blur-md border-t border-slate-200 z-30 px-1 py-1.5 shadow-[0_-4px_20px_rgba(0,0,0,0.06)]">
+    <div class="grid grid-cols-5 gap-1">
+      <button onclick="switchTab('page-order-reg', this)" class="nav-tab-btn active flex flex-col items-center justify-center py-1.5 rounded-xl text-blue-600 bg-blue-50 font-extrabold">
+        <i class="fa-solid fa-file-circle-plus text-base mb-0.5"></i>
+        <span class="text-[11px]">2.오더등록</span>
+      </button>
+      <button onclick="switchTab('page-schedule', this)" class="nav-tab-btn flex flex-col items-center justify-center py-1.5 rounded-xl text-slate-500 font-bold">
+        <i class="fa-solid fa-list-check text-base mb-0.5"></i>
+        <span class="text-[11px]">3.일정표</span>
+      </button>
+      <button onclick="switchTab('page-calendar', this)" class="nav-tab-btn flex flex-col items-center justify-center py-1.5 rounded-xl text-slate-500 font-bold">
+        <i class="fa-solid fa-calendar-days text-base mb-0.5"></i>
+        <span class="text-[11px]">4.달력</span>
+      </button>
+      <button onclick="switchTab('page-estimate', this)" class="nav-tab-btn flex flex-col items-center justify-center py-1.5 rounded-xl text-slate-500 font-bold">
+        <i class="fa-solid fa-file-invoice-dollar text-base mb-0.5"></i>
+        <span class="text-[11px]">5.견적서</span>
+      </button>
+      <button onclick="switchTab('page-notice', this)" class="nav-tab-btn relative flex flex-col items-center justify-center py-1.5 rounded-xl text-slate-500 font-bold">
+        <span id="notice-badge" class="hidden absolute top-0 right-2 min-w-[16px] h-4 px-1 rounded-full bg-rose-600 text-white text-[10px] font-black flex items-center justify-center">0</span>
+        <i class="fa-solid fa-bullhorn text-base mb-0.5"></i>
+        <span class="text-[11px]">6.공지사항</span>
+      </button>
+    </div>
+  </nav>
+</div>
+
+<!-- ==================== 모달 1: 계정 설정 및 마스터 전용 비밀번호 변경 ==================== -->
+<div id="modal-settings" class="hidden fixed inset-0 z-50 bg-slate-900/70 backdrop-blur-xs flex items-center justify-center p-4">
+  <div class="bg-white w-full max-w-sm rounded-3xl p-6 space-y-4 shadow-2xl">
+    <div class="flex items-center justify-between">
+      <h3 class="text-lg font-black text-slate-900">상호 보안 및 비밀번호 관리</h3>
+      <button onclick="closeModal('modal-settings')" class="w-8 h-8 rounded-full bg-slate-100 text-slate-500"><i class="fa-solid fa-xmark"></i></button>
+    </div>
+    <div class="p-3.5 rounded-2xl bg-slate-50 border border-slate-200 text-xs space-y-1">
+      <p><strong>현재 상호:</strong> <span id="set-company-name" class="text-blue-600 font-bold"></span></p>
+      <p><strong>내 권한:</strong> <span id="set-role-label" class="font-bold"></span></p>
+    </div>
+
+    <div id="master-pw-change-section" class="space-y-3">
+      <label class="block text-xs font-bold text-slate-600">새 비밀번호 설정 (숫자/영문 4자 + 특수문자 1개)</label>
+      <input type="text" id="new-master-password" maxlength="5" placeholder="예: 5678@" class="w-full px-4 py-3 bg-slate-100 rounded-xl text-base font-extrabold tracking-widest outline-none focus:ring-2 focus:ring-blue-500" />
+      <button onclick="changeMasterPassword()" class="w-full py-3 rounded-xl bg-blue-600 text-white text-sm font-extrabold">
+        비밀번호 변경 적용
+      </button>
+    </div>
+
+    <div id="non-master-notice" class="hidden p-3.5 rounded-2xl bg-amber-50 border border-amber-200 text-amber-800 text-xs font-semibold">
+      <i class="fa-solid fa-lock mr-1"></i> 최초로 상호와 비밀번호를 등록한 마스터 회원만 비밀번호를 변경할 수 있습니다.
+    </div>
+  </div>
+</div>
+
+<!-- ==================== 모달 2: 모든 문서/이미지 통합 미리보기 ==================== -->
+<div id="modal-file-preview" class="hidden fixed inset-0 z-50 bg-slate-950/85 flex flex-col p-4">
+  <div class="flex items-center justify-between text-white pb-3">
+    <span id="preview-file-title" class="text-sm font-bold truncate pr-4">파일 미리보기</span>
+    <div class="flex items-center gap-2">
+      <a id="preview-file-download" href="#" download="file" class="px-3 py-1.5 rounded-xl bg-blue-600 text-white text-xs font-bold">
+        <i class="fa-solid fa-download mr-1"></i>저장
+      </a>
+      <button onclick="closeModal('modal-file-preview')" class="w-9 h-9 rounded-full bg-white/15 text-white flex items-center justify-center">
+        <i class="fa-solid fa-xmark"></i>
+      </button>
+    </div>
+  </div>
+  <div id="preview-file-body" class="flex-1 bg-white rounded-2xl overflow-auto flex items-center justify-center p-2"></div>
+</div>
+
+<!-- ==================== 모달 3: 견적서 폼 미리보기 & 이미지 변환/공유 ==================== -->
+<div id="modal-estimate-preview" class="hidden fixed inset-0 z-50 bg-slate-900/80 flex flex-col p-3 overflow-y-auto">
+  <div class="max-w-[460px] w-full mx-auto bg-white rounded-3xl overflow-hidden shadow-2xl my-auto">
+    <div class="bg-slate-900 text-white px-4 py-3 flex items-center justify-between">
+      <span id="prev-modal-title" class="text-sm font-bold">견적서 양식 미리보기</span>
+      <button onclick="closeModal('modal-estimate-preview')" class="w-8 h-8 rounded-full bg-white/10 text-white"><i class="fa-solid fa-xmark"></i></button>
+    </div>
+
+    <!-- 실제 캡처 및 무선프린터 인쇄 대상 영역 -->
+    <div id="print-estimate-area" class="p-5 bg-white text-slate-900 text-xs">
+      <div class="border-2 border-slate-900 p-4 space-y-3">
+        <h2 id="prev-doc-title" class="text-center text-2xl font-black tracking-[0.35em] border-b-2 border-slate-900 pb-2">견 적 서</h2>
+
+        <div class="grid grid-cols-2 gap-3 pt-1">
+          <!-- 수신자 정보 -->
+          <div class="space-y-1.5 border-r border-slate-300 pr-2">
+            <p class="text-[11px] text-slate-500"><span id="prev-doc-date-label">견적일자</span>: <strong id="prev-est-date" class="text-slate-900"></strong></p>
+            <p class="text-sm font-black border-b border-slate-800 pb-1">
+              <span id="prev-est-client">거래처</span> <span class="font-normal text-xs">귀하</span>
+            </p>
+            <p id="prev-doc-phrase" class="text-[11px] text-slate-600 pt-1">아래와 같이 견적합니다.</p>
+            <div class="bg-slate-100 p-2 rounded font-bold text-xs">
+              합계금액: <span id="prev-est-grand-total" class="text-blue-700 font-black">0원</span>
+            </div>
+          </div>
+
+          <!-- 공급자 정보 + 직인 -->
+          <div class="relative text-[10px] space-y-1">
+            <div class="font-black text-xs text-slate-800 border-b border-slate-400 pb-0.5">공 급 자</div>
+            <p>등록번호: <strong id="prev-sup-bizno">-</strong></p>
+            <p>상호: <strong id="prev-sup-company">-</strong></p>
+            <div class="flex items-center justify-between pr-6">
+              <span>성명: <strong id="prev-sup-ceo">-</strong></span>
+              <span class="text-slate-400 font-bold">(인)</span>
+            </div>
+            <!-- 도장 오버레이 -->
+            <img id="prev-sup-stamp" src="" alt="직인" class="hidden w-12 h-12 object-contain absolute right-0 top-7 opacity-90 pointer-events-none" />
+            <p>주소: <span id="prev-sup-addr">-</span></p>
+            <p>업태/종목: <span id="prev-sup-type">-</span></p>
+            <p>전화: <span id="prev-sup-phone">-</span></p>
+          </div>
+        </div>
+
+        <!-- 품목 테이블 -->
+        <table class="w-full border-collapse border border-slate-800 text-[11px] mt-2">
+          <thead>
+            <tr class="bg-slate-100 border-b border-slate-800">
+              <th class="border border-slate-400 p-1.5 text-left">품명 / 규격</th>
+              <th class="border border-slate-400 p-1.5 text-center w-12">수량</th>
+              <th class="border border-slate-400 p-1.5 text-right w-20">단가</th>
+              <th class="border border-slate-400 p-1.5 text-right w-20">금액</th>
+            </tr>
+          </thead>
+          <tbody id="prev-est-tbody"></tbody>
+          <tfoot>
+            <tr class="bg-slate-50 font-bold">
+              <td colspan="3" class="border border-slate-400 p-1.5 text-right">공급가액</td>
+              <td id="prev-est-supply" class="border border-slate-400 p-1.5 text-right">0</td>
+            </tr>
+            <tr class="bg-slate-50 font-bold">
+              <td colspan="3" class="border border-slate-400 p-1.5 text-right">부가세(VAT)</td>
+              <td id="prev-est-vat" class="border border-slate-400 p-1.5 text-right">0</td>
+            </tr>
+            <tr class="bg-slate-200 font-black">
+              <td colspan="3" class="border border-slate-400 p-1.5 text-right">총 합 계</td>
+              <td id="prev-est-total" class="border border-slate-400 p-1.5 text-right text-blue-800">0원</td>
+            </tr>
+          </tfoot>
+        </table>
+
+        <div class="border border-slate-300 p-2 rounded text-[11px] min-h-[42px]">
+          <span class="font-bold text-slate-600">[특이사항] </span>
+          <span id="prev-est-memo"></span>
+        </div>
+      </div>
+    </div>
+
+    <div class="p-4 bg-slate-50 border-t border-slate-200 grid grid-cols-3 gap-2">
+      <button type="button" onclick="downloadEstimateAsImage()" class="py-2.5 rounded-xl bg-slate-800 text-white text-xs font-bold">
+        <i class="fa-solid fa-image mr-1"></i>이미지저장
+      </button>
+      <button type="button" onclick="sendEstimateImageSMS()" class="py-2.5 rounded-xl bg-emerald-600 text-white text-xs font-bold">
+        <i class="fa-solid fa-comment-sms mr-1"></i>문자발송
+      </button>
+      <button type="button" onclick="printEstimateSheet()" class="py-2.5 rounded-xl bg-indigo-600 text-white text-xs font-bold">
+        <i class="fa-solid fa-print mr-1"></i>프린터인쇄
+      </button>
+    </div>
+  </div>
+</div>
+
+<!-- 커스텀 토스트 메시지 박스 (alert 대체) -->
+<div id="toast-box" class="hidden fixed top-16 left-1/2 -translate-x-1/2 z-[100] bg-slate-900/95 text-white px-4 py-3 rounded-2xl shadow-xl text-xs font-bold flex items-center gap-2 max-w-[90vw]">
+  <i id="toast-icon" class="fa-solid fa-circle-info text-blue-400"></i>
+  <span id="toast-msg">알림 메시지</span>
+</div>
+
+<!-- 커스텀 확인 모달 (confirm 대체) -->
+<div id="modal-confirm" class="hidden fixed inset-0 z-[90] bg-slate-900/70 flex items-center justify-center p-4">
+  <div class="bg-white w-full max-w-xs rounded-3xl p-5 space-y-4 shadow-2xl text-center">
+    <div class="w-12 h-12 rounded-full bg-rose-100 text-rose-600 flex items-center justify-center mx-auto text-xl">
+      <i class="fa-solid fa-triangle-exclamation"></i>
+    </div>
+    <p id="confirm-message" class="text-sm font-bold text-slate-800">정말 삭제하시겠습니까?</p>
+    <div class="grid grid-cols-2 gap-2">
+      <button id="confirm-cancel-btn" class="py-2.5 rounded-xl bg-slate-100 text-slate-600 text-xs font-bold">취소</button>
+      <button id="confirm-ok-btn" class="py-2.5 rounded-xl bg-rose-600 text-white text-xs font-bold">확인</button>
+    </div>
+  </div>
+</div>
+
+<!-- Firebase SDK & 애플리케이션 로직 -->
+
+<!-- 주소검색 모달 -->
+<div id="postcode-modal" class="hidden fixed inset-0 z-[90] bg-slate-900/60 flex items-end sm:items-center justify-center">
+  <div class="bg-white w-full max-w-[480px] rounded-t-3xl sm:rounded-3xl overflow-hidden shadow-2xl flex flex-col" style="height:80dvh;max-height:640px;">
+    <div class="flex items-center justify-between px-4 py-3 bg-slate-900 text-white">
+      <span class="text-sm font-bold"><i class="fa-solid fa-magnifying-glass mr-1.5"></i>주소 검색</span>
+      <button type="button" onclick="closePostcodeModal()" class="w-8 h-8 rounded-full bg-slate-700 text-sm"><i class="fa-solid fa-xmark"></i></button>
+    </div>
+    <div id="postcode-embed" class="flex-1 min-h-0"></div>
+    <div class="px-4 py-2 bg-slate-50 border-t border-slate-200 text-[11px] text-slate-500 flex items-center justify-between gap-2">
+      <span>검색이 계속 안 되면 직접 입력할 수 있어요.</span>
+      <button type="button" onclick="enableManualAddress()" class="px-2.5 py-1 rounded-lg bg-white border border-slate-300 font-bold text-slate-700 shrink-0">직접 입력</button>
+    </div>
+  </div>
+</div>
+
+<!-- 평면도 선택 모달 -->
+<div id="floorplan-pick-modal" class="hidden fixed inset-0 z-[90] bg-slate-900/60 flex items-end sm:items-center justify-center">
+  <div class="bg-white w-full max-w-[480px] rounded-t-3xl sm:rounded-3xl overflow-hidden shadow-2xl flex flex-col" style="max-height:85dvh;">
+    <div class="flex items-center justify-between px-4 py-3 bg-emerald-700 text-white">
+      <span class="text-sm font-bold"><i class="fa-solid fa-map mr-1.5"></i>저장된 평면도 선택</span>
+      <button type="button" onclick="closeFloorplanPick()" class="w-8 h-8 rounded-full bg-emerald-800 text-sm"><i class="fa-solid fa-xmark"></i></button>
+    </div>
+    <div class="px-4 pt-3 text-[11px] text-slate-500">선택한 평수와 일치하는 평면도가 없어 같은 아파트의 다른 평면도를 보여드려요.</div>
+    <div id="floorplan-pick-list" class="p-4 grid grid-cols-2 gap-3 overflow-y-auto"></div>
+    <div class="px-4 pb-4">
+      <button type="button" onclick="closeFloorplanPick(); openNaverFloorplanSearch();" class="w-full py-2.5 rounded-xl bg-slate-800 text-white text-xs font-bold"><span class="font-black">N</span> 새 평면도 검색하기</button>
+    </div>
+  </div>
+</div>
+
+
+<!-- 새 공지 알림 배너 -->
+<div id="notice-alert-banner" onclick="openNoticesFromAlert()" class="hidden fixed top-2 left-1/2 -translate-x-1/2 z-[95] w-[92vw] max-w-[460px] bg-rose-600 text-white px-4 py-3 rounded-2xl shadow-2xl cursor-pointer flex items-start gap-3">
+  <i class="fa-solid fa-bullhorn mt-0.5"></i>
+  <div class="min-w-0 flex-1">
+    <div id="notice-alert-title" class="text-xs font-black truncate">새 공지</div>
+    <div id="notice-alert-body" class="text-[11px] font-semibold text-rose-100 truncate"></div>
+  </div>
+  <span class="text-[11px] font-extrabold shrink-0 underline">보기</span>
+</div>
+
+<script type="module">
+  import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+  import { getAuth, signInAnonymously, signInWithCustomToken } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+  import {
+    getFirestore, doc, getDoc, setDoc, updateDoc, deleteDoc,
+    collection, onSnapshot, addDoc
+  } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+
+  // ==================== 전역 상태 및 Firebase 초기화 ====================
+  const appId = typeof __app_id !== 'undefined' ? __app_id : 'order-smart-app-default';
+  const firebaseConfig = typeof __firebase_config !== 'undefined' ? JSON.parse(__firebase_config) : null;
+
+  let app = null;
+  let db = null;
+  let auth = null;
+  let currentUser = null;
+
+  // 기기 고유 식별자 (최초 마스터 등록자 판별용, 메모리 + 세션 유지)
+  const DEVICE_ID = (() => {
+    let id = sessionStorage.getItem('smart_order_device_id');
+    if (!id) {
+      id = 'dev_' + crypto.randomUUID();
+      sessionStorage.setItem('smart_order_device_id', id);
+    }
+    return id;
+  })();
+  document.getElementById('device-id-preview').textContent = DEVICE_ID.slice(0, 14) + '...';
+
+  // 앱 런타임 상태
+  const state = {
+    company: '',
+    companyKey: '',
+    password: '',
+    isMaster: false,
+    unsubscribers: [],
+    // 데이터 컬렉션
+    orders: [],
+    estimates: [],
+    notices: [],
+    supplier: {
+      bizNo: '', company: '', ceo: '', address: '', phone: '', type: '', item: '', stampImg: ''
+    },
+    // 오더 입력 폼 상태
+    workers: ['현용섭', '현병찬'],
+    selectedWorker: '현용섭',
+    selectedAmPm: '오전',
+    selectedPyeong: '30평',
+    selectedHole: '2구멍',
+    selectedInsulations: ['2평'],
+    floorplanDataUrl: '',
+    docType: 'estimate', // 'estimate' | 'contract'
+    orderAttachments: [], // { name, type, dataUrl, isImage }
+    noticeDraftFiles: [],
+    // 달력 상태
+    calYear: new Date().getFullYear(),
+    calMonth: new Date().getMonth(),
+    calSelectedDate: new Date().toISOString().slice(0, 10)
+  };
+
+  // Firebase Auth 선행 실행
+  async function initFirebase() {
+    if (!firebaseConfig) {
+      console.warn('Firebase config not found. Running in fallback mode.');
+      return;
+    }
+    try {
+      app = initializeApp(firebaseConfig);
+      db = getFirestore(app);
+      auth = getAuth(app);
+      if (typeof __initial_auth_token !== 'undefined' && __initial_auth_token) {
+        const cred = await signInWithCustomToken(auth, __initial_auth_token);
+        currentUser = cred.user;
+      } else {
+        const cred = await signInAnonymously(auth);
+        currentUser = cred.user;
+      }
+    } catch (err) {
+      console.error('Firebase init error:', err);
+    }
+  }
+  const firebaseReadyPromise = initFirebase();
+
+  // ==================== 유틸리티 함수 ====================
+  function showToast(msg, type = 'info') {
+    const box = document.getElementById('toast-box');
+    const icon = document.getElementById('toast-icon');
+    const text = document.getElementById('toast-msg');
+    text.textContent = msg;
+    icon.className = type === 'error'
+      ? 'fa-solid fa-circle-exclamation text-rose-400'
+      : 'fa-solid fa-circle-check text-emerald-400';
+    box.classList.remove('hidden');
+    clearTimeout(window._toastTimer);
+    window._toastTimer = setTimeout(() => box.classList.add('hidden'), 2800);
+  }
+
+  function showConfirm(message) {
+    return new Promise((resolve) => {
+      const modal = document.getElementById('modal-confirm');
+      document.getElementById('confirm-message').textContent = message;
+      modal.classList.remove('hidden');
+      const okBtn = document.getElementById('confirm-ok-btn');
+      const cancelBtn = document.getElementById('confirm-cancel-btn');
+      const cleanup = (res) => {
+        modal.classList.add('hidden');
+        okBtn.onclick = null;
+        cancelBtn.onclick = null;
+        resolve(res);
+      };
+      okBtn.onclick = () => cleanup(true);
+      cancelBtn.onclick = () => cleanup(false);
+    });
+  }
+
+  window.closeModal = (id) => document.getElementById(id).classList.add('hidden');
+
+  window.togglePasswordVisibility = (inputId, btn) => {
+    const inp = document.getElementById(inputId);
+    const isPw = inp.type === 'password';
+    inp.type = isPw ? 'text' : 'password';
+    btn.innerHTML = isPw ? '<i class="fa-solid fa-eye-slash"></i>' : '<i class="fa-solid fa-eye"></i>';
+  };
+
+  // 비밀번호 형식 검증: 영문/숫자 4자리 + 특수문자 1개 (총 5자리)
+  function validatePasswordFormat(pw) {
+    if (!pw || pw.length !== 5) return false;
+    const alnumCount = (pw.match(/[a-zA-Z0-9]/g) || []).length;
+    const specialCount = (pw.match(/[^a-zA-Z0-9\s]/g) || []).length;
+    return alnumCount === 4 && specialCount === 1;
+  }
+
+  // 상호명을 안전한 Firestore 문서 키로 변환
+  function makeCompanyKey(companyName) {
+    return encodeURIComponent(companyName.trim().toLowerCase()).replace(/%/g, '_');
+  }
+
+  // 이미지 리사이징 압축 (Firestore 1MB 문서 한도 보호)
+  function compressImageFile(file, maxWidth = 900, quality = 0.72) {
+    return new Promise((resolve, reject) => {
+      const reader = new FileReader();
+      reader.onload = (e) => {
+        const img = new Image();
+        img.onload = () => {
+          const canvas = document.createElement('canvas');
+          let w = img.width;
+          let h = img.height;
+          if (w > maxWidth) {
+            h = Math.round((h * maxWidth) / w);
+            w = maxWidth;
+          }
+          canvas.width = w;
+          canvas.height = h;
+          const ctx = canvas.getContext('2d');
+          ctx.drawImage(img, 0, 0, w, h);
+          resolve(canvas.toDataURL('image/jpeg', quality));
+        };
+        img.onerror = reject;
+        img.src = e.target.result;
+      };
+      reader.onerror = reject;
+      reader.readAsDataURL(file);
+    });
+  }
+
+  function readFileAsDataURL(file) {
+    return new Promise((resolve, reject) => {
+      const reader = new FileReader();
+      reader.onload = (e) => resolve(e.target.result);
+      reader.onerror = reject;
+      reader.readAsDataURL(file);
+    });
+  }
+
+  // ==================== 1. 로그인 및 상호/비밀번호 인증 ====================
+  window.handleLogin = async () => {
+    const companyInput = document.getElementById('login-company').value.trim();
+    const pwInput = document.getElementById('login-password').value.trim();
+    const errBox = document.getElementById('login-error-box');
+    const errText = document.getElementById('login-error-text');
+
+    errBox.classList.add('hidden');
+
+    if (!companyInput) {
+      errText.textContent = '상호를 입력해주세요.';
+      errBox.classList.remove('hidden');
+      return;
+    }
+
+    if (!validatePasswordFormat(pwInput)) {
+      errText.textContent = '비밀번호는 영문/숫자 4자리 + 특수문자 1개 (총 5자리)로 입력해야 합니다. (예: 1234!)';
+      errBox.classList.remove('hidden');
+      return;
+    }
+
+    const btn = document.getElementById('btn-login-submit');
+    btn.disabled = true;
+    btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> <span>인증 및 공유방 확인 중...</span>';
+
+    try {
+      await firebaseReadyPromise;
+      const cKey = makeCompanyKey(companyInput);
+
+      if (db && currentUser) {
+        // RULE 1: /artifacts/{appId}/public/data/{collectionName}
+        const companyDocRef = doc(db, 'artifacts', appId, 'public', 'data', 'companies', cKey);
+        const snap = await getDoc(companyDocRef);
+
+        if (!snap.exists()) {
+          // 최초 상호 등록 -> 현재 기기를 최초 마스터 관리자로 등록
+          await setDoc(companyDocRef, {
+            companyName: companyInput,
+            password: pwInput,
+            masterDeviceId: DEVICE_ID,
+            masterUid: currentUser.uid,
+            createdAt: Date.now()
+          });
+          state.isMaster = true;
+          showToast('신규 상호가 등록되었습니다. 최초 마스터 관리자 권한이 부여됩니다.');
+        } else {
+          const data = snap.data();
+          // 상호 또는 비밀번호 불일치 시 즉시 차단
+          if (data.companyName !== companyInput || data.password !== pwInput) {
+            errText.textContent = '접근 차단: 등록된 상호 또는 비밀번호가 일치하지 않습니다.';
+            errBox.classList.remove('hidden');
+            btn.disabled = false;
+            btn.innerHTML = '<i class="fa-solid fa-right-to-bracket"></i> <span>접속 및 공유방 입장</span>';
+            return;
+          }
+          state.isMaster = (data.masterDeviceId === DEVICE_ID);
+          showToast(`'${companyInput}' 팀 공유방에 입장했습니다.`);
+        }
+      } else {
+        // 오프라인 폴백
+        state.isMaster = true;
+      }
+
+      state.company = companyInput;
+      state.companyKey = cKey;
+      state.password = pwInput;
+
+      enterWorkspace();
+    } catch (err) {
+      console.error(err);
+      errText.textContent = '인증 처리 중 오류가 발생했습니다. 다시 시도해주세요.';
+      errBox.classList.remove('hidden');
+    } finally {
+      btn.disabled = false;
+      btn.innerHTML = '<i class="fa-solid fa-right-to-bracket"></i> <span>접속 및 공유방 입장</span>';
+    }
+  };
+
+  function enterWorkspace() {
+    document.getElementById('page-login').classList.add('hidden');
+    document.getElementById('app-header').classList.remove('hidden');
+    document.getElementById('app-main-wrapper').classList.remove('hidden');
+    document.getElementById('app-bottom-nav').classList.remove('hidden');
+
+    document.getElementById('header-company-name').textContent = state.company;
+    if (state.isMaster) {
+      document.getElementById('master-badge').classList.remove('hidden');
+    } else {
+      document.getElementById('master-badge').classList.add('hidden');
+    }
+
+    initFormDefaults();
+    subscribeRealtimeData();
+  }
+
+  window.logoutApp = () => {
+    state.unsubscribers.forEach(unsub => unsub && unsub());
+    state.unsubscribers = [];
+    state.company = '';
+    state.password = '';
+    document.getElementById('app-header').classList.add('hidden');
+    document.getElementById('app-main-wrapper').classList.add('hidden');
+    document.getElementById('app-bottom-nav').classList.add('hidden');
+    document.getElementById('page-login').classList.remove('hidden');
+  };
+
+  // 설정 모달 & 마스터 전용 비밀번호 변경
+  window.openSettingsModal = () => {
+    document.getElementById('set-company-name').textContent = state.company;
+    document.getElementById('set-role-label').textContent = state.isMaster
+      ? '최초 등록 마스터 회원 (비밀번호 변경 가능)'
+      : '일반 공유 회원 (열람 및 등록 가능)';
+    document.getElementById('set-role-label').className = state.isMaster ? 'font-bold text-amber-600' : 'font-bold text-slate-600';
+
+    if (state.isMaster) {
+      document.getElementById('master-pw-change-section').classList.remove('hidden');
+      document.getElementById('non-master-notice').classList.add('hidden');
+    } else {
+      document.getElementById('master-pw-change-section').classList.add('hidden');
+      document.getElementById('non-master-notice').classList.remove('hidden');
+    }
+    document.getElementById('modal-settings').classList.remove('hidden');
+  };
+
+  window.changeMasterPassword = async () => {
+    if (!state.isMaster) {
+      showToast('최초 등록한 마스터 회원만 비밀번호를 변경할 수 있습니다.', 'error');
+      return;
+    }
+    const newPw = document.getElementById('new-master-password').value.trim();
+    if (!validatePasswordFormat(newPw)) {
+      showToast('영문/숫자 4자 + 특수문자 1개(총 5자리) 형식으로 입력하세요.', 'error');
+      return;
+    }
+    try {
+      if (db && currentUser) {
+        const companyDocRef = doc(db, 'artifacts', appId, 'public', 'data', 'companies', state.companyKey);
+        await updateDoc(companyDocRef, { password: newPw });
+      }
+      state.password = newPw;
+      document.getElementById('new-master-password').value = '';
+      closeModal('modal-settings');
+      showToast('비밀번호가 성공적으로 변경되었습니다. 팀원에게 새 비밀번호를 안내하세요.');
+    } catch (e) {
+      console.error(e);
+      showToast('비밀번호 변경 중 오류가 발생했습니다.', 'error');
+    }
+  };
+
+  // ==================== 실시간 Firestore 구독 (RULE 1, 2, 3 준수) ====================
+  function subscribeRealtimeData() {
+    if (!db || !currentUser) return;
+    const prefix = state.companyKey;
+
+    // 1) 오더 컬렉션 실시간 구독
+    const ordersCol = collection(db, 'artifacts', appId, 'public', 'data', `orders_${prefix}`);
+    const unsubOrders = onSnapshot(ordersCol, (snapshot) => {
+      const list = [];
+      snapshot.forEach(d => list.push({ id: d.id, ...d.data() }));
+      list.sort((a, b) => (b.date || '').localeCompare(a.date || '') || (b.createdAt || 0) - (a.createdAt || 0));
+      state.orders = list;
+      renderOrderList();
+      renderScheduleList();
+      renderCalendar();
+    }, (err) => console.error('Orders snapshot error:', err));
+
+    // 2) 견적서 컬렉션 실시간 구독
+    const estCol = collection(db, 'artifacts', appId, 'public', 'data', `estimates_${prefix}`);
+    const unsubEst = onSnapshot(estCol, (snapshot) => {
+      const list = [];
+      snapshot.forEach(d => list.push({ id: d.id, ...d.data() }));
+      list.sort((a, b) => (b.date || '').localeCompare(a.date || '') || (b.createdAt || 0) - (a.createdAt || 0));
+      state.estimates = list;
+      renderEstimateList();
+    }, (err) => console.error('Estimates snapshot error:', err));
+
+    // 3) 공급자 정보 실시간 구독
+    const supDocRef = doc(db, 'artifacts', appId, 'public', 'data', 'suppliers', prefix);
+    const unsubSup = onSnapshot(supDocRef, (snap) => {
+      if (snap.exists()) {
+        state.supplier = { ...state.supplier, ...snap.data() };
+        fillSupplierInputs();
+      }
+    }, (err) => console.error('Supplier snapshot error:', err));
+
+    // 4) 공지사항 실시간 구독
+    const noticeCol = collection(db, 'artifacts', appId, 'public', 'data', `notices_${prefix}`);
+    let noticeFirstLoad = true;
+    const unsubNotice = onSnapshot(noticeCol, (snapshot) => {
+      const list = [];
+      snapshot.forEach(d => list.push({ id: d.id, ...d.data() }));
+      list.sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
+      state.notices = list;
+      renderNoticeList();
+
+      if (noticeFirstLoad) {
+        // 접속 시: 안 읽은 공지가 있으면 한 번만 알림
+        noticeFirstLoad = false;
+        initNoticeSeenBaseline();
+        const unseen = countUnseenNotices();
+        if (unseen > 0 && !isNoticePageOpen()) {
+          showNoticeAlert({ title: `확인하지 않은 새 공지 ${unseen}건`, content: list[0] ? list[0].title : '' }, false);
+        }
+        updateNoticeBadge();
+        return;
+      }
+      // 실시간: 새로 추가된 공지
+      snapshot.docChanges().forEach(ch => {
+        if (ch.type !== 'added') return;
+        const n = { id: ch.doc.id, ...ch.doc.data() };
+        if (n.authorId && currentUser && n.authorId === currentUser.uid) return; // 내가 쓴 공지는 제외
+        if (isNoticePageOpen()) { markNoticesSeen(); return; }
+        showNoticeAlert(n, true);
+      });
+      updateNoticeBadge();
+    }, (err) => console.error('Notice snapshot error:', err));
+
+    state.unsubscribers.push(unsubOrders, unsubEst, unsubSup, unsubNotice);
+  }
+
+  // ==================== 하단 탭 전환 ====================
+  window.switchTab = (pageId, btnEl) => {
+    const pages = ['page-order-reg', 'page-schedule', 'page-calendar', 'page-estimate', 'page-notice'];
+    pages.forEach(p => document.getElementById(p).classList.add('hidden'));
+    document.getElementById(pageId).classList.remove('hidden');
+
+    document.querySelectorAll('.nav-tab-btn').forEach(b => {
+      b.classList.remove('text-blue-600', 'bg-blue-50', 'font-extrabold');
+      b.classList.add('text-slate-500', 'font-bold');
+    });
+    if (btnEl) {
+      btnEl.classList.remove('text-slate-500', 'font-bold');
+      btnEl.classList.add('text-blue-600', 'bg-blue-50', 'font-extrabold');
+    }
+
+    if (pageId === 'page-calendar') renderCalendar();
+    if (pageId === 'page-schedule') renderScheduleList();
+    if (pageId === 'page-notice') { markNoticesSeen(); hideNoticeAlert(); }
+    document.getElementById('app-main-wrapper').scrollTop = 0;
+  };
+
+  // ==================== 2. 오더등록 폼 초기화 & 인터랙션 ====================
+  function initFormDefaults() {
+    const today = new Date().toISOString().slice(0, 10);
+    document.getElementById('order-date').value = today;
+    document.getElementById('est-date').value = today;
+    if (!document.getElementById('sup-company').value) {
+      document.getElementById('sup-company').value = state.company;
+    }
+
+    applyDocLabels();
+    renderWorkerChips();
+    renderPyeongChips();
+    renderHoleChips();
+    renderInsulationChips();
+    if (document.getElementById('est-items-container').children.length === 0) {
+      addEstimateRow('단열시공 공사', '1', '350000');
+    }
+  }
+
+  function renderWorkerChips() {
+    const container = document.getElementById('worker-chip-container');
+    container.innerHTML = state.workers.map(w => {
+      const active = state.selectedWorker === w;
+      return `<button type="button" onclick="selectWorker('${w}')"
+        class="chip-btn px-4 py-2.5 rounded-xl text-sm font-extrabold border ${active ? 'bg-blue-600 text-white border-blue-600 shadow-sm' : 'bg-white text-slate-700 border-slate-300'}">
+        <i class="fa-solid fa-user-helmet-safety mr-1 text-xs"></i>${w}
+      </button>`;
+    }).join('');
+  }
+
+  window.selectWorker = (name) => {
+    state.selectedWorker = name;
+    renderWorkerChips();
+  };
+
+  window.addCustomWorker = () => {
+    const name = prompt('추가할 오더 담당자 이름을 입력하세요:');
+    if (name && name.trim()) {
+      const trimmed = name.trim();
+      if (!state.workers.includes(trimmed)) state.workers.push(trimmed);
+      state.selectedWorker = trimmed;
+      renderWorkerChips();
+    }
+  };
+
+  window.selectAmPm = (val) => {
+    state.selectedAmPm = val;
+    const amBtn = document.getElementById('btn-ampm-am');
+    const pmBtn = document.getElementById('btn-ampm-pm');
+    if (val === '오전') {
+      amBtn.className = 'py-2 rounded-lg text-sm font-extrabold bg-blue-600 text-white shadow-sm transition';
+      pmBtn.className = 'py-2 rounded-lg text-sm font-extrabold text-slate-600 transition';
+    } else {
+      pmBtn.className = 'py-2 rounded-lg text-sm font-extrabold bg-amber-500 text-white shadow-sm transition';
+      amBtn.className = 'py-2 rounded-lg text-sm font-extrabold text-slate-600 transition';
+    }
+  };
+
+  function renderPyeongChips() {
+    const list = ['20평', '24평', '30평', '35평', '40평', '45평', '50평', '55평', '60평'];
+    document.getElementById('pyeong-chips').innerHTML = list.map(p => {
+      const active = state.selectedPyeong === p;
+      return `<button type="button" onclick="selectPyeong('${p}')"
+        class="chip-btn py-2 rounded-xl text-xs font-extrabold border ${active ? 'bg-slate-900 text-white border-slate-900' : 'bg-white text-slate-700 border-slate-300'}">${p}</button>`;
+    }).join('');
+  }
+  window.selectPyeong = (p) => { state.selectedPyeong = p; renderPyeongChips(); };
+
+  function renderHoleChips() {
+    const list = ['1구멍', '2구멍', '3구멍', '4구멍', '5구멍', '6구멍', '7구멍', '8구멍'];
+    document.getElementById('hole-chips').innerHTML = list.map(h => {
+      const active = state.selectedHole === h;
+      return `<button type="button" onclick="selectHole('${h}')"
+        class="chip-btn py-2 rounded-xl text-xs font-extrabold border ${active ? 'bg-indigo-600 text-white border-indigo-600' : 'bg-white text-slate-700 border-slate-300'}">${h}</button>`;
+    }).join('');
+  }
+  window.selectHole = (h) => { state.selectedHole = h; renderHoleChips(); };
+
+  function renderInsulationChips() {
+    const list = ['1평', '2평', '3평', '4평', '5평', '6평', '7평', '8평', '천장'];
+    document.getElementById('insulation-chips').innerHTML = list.map(item => {
+      const active = state.selectedInsulations.includes(item);
+      return `<button type="button" onclick="toggleInsulation('${item}')"
+        class="chip-btn py-2 rounded-xl text-xs font-extrabold border ${active ? 'bg-emerald-600 text-white border-emerald-600' : 'bg-white text-slate-700 border-slate-300'}">${item}</button>`;
+    }).join('');
+  }
+  window.toggleInsulation = (item) => {
+    if (state.selectedInsulations.includes(item)) {
+      state.selectedInsulations = state.selectedInsulations.filter(x => x !== item);
+    } else {
+      state.selectedInsulations.push(item);
+    }
+    renderInsulationChips();
+  };
+
+  // 주소 검색 (카카오/다음 우편번호) - 팝업이 아닌 화면 내 모달(embed)로 열어 차단/iframe 문제 방지
+  window.closePostcodeModal = () => {
+    document.getElementById('postcode-modal').classList.add('hidden');
+    document.getElementById('postcode-embed').innerHTML = '';
+  };
+
+  window.enableManualAddress = () => {
+    closePostcodeModal();
+    const input = document.getElementById('order-address');
+    input.removeAttribute('readonly');
+    input.removeAttribute('onclick');
+    input.placeholder = '주소를 직접 입력해주세요';
+    input.classList.remove('cursor-pointer');
+    input.focus();
+  };
+
+  window.execDaumPostcode = async () => {
+    try {
+      await window.__loadPostcode();
+    } catch (e) {
+      showToast('주소검색 서버에 연결하지 못했습니다. 인터넷 연결을 확인하거나 직접 입력해주세요.', 'error');
+      enableManualAddress();
+      return;
+    }
+    const modal = document.getElementById('postcode-modal');
+    const box = document.getElementById('postcode-embed');
+    box.innerHTML = '';
+    modal.classList.remove('hidden');
+    new daum.Postcode({
+      width: '100%',
+      height: '100%',
+      oncomplete: function (data) {
+        const fullAddr = data.roadAddress || data.jibunAddress || data.address;
+        document.getElementById('order-address').value = fullAddr;
+        if (data.buildingName && (data.apartment === 'Y' || !document.getElementById('order-apt').value)) {
+          document.getElementById('order-apt').value = data.buildingName;
+        }
+        closePostcodeModal();
+        showToast('주소가 입력되었습니다. 평면도 자동 첨부를 눌러보세요.');
+      }
+    }).embed(box);
+  };
+
+  // ---------- 평면도 ----------
+  const normKey = (t) => (t || '').replace(/\s+/g, '').toLowerCase();
+
+  // 과거 오더 중 같은 아파트(또는 같은 주소)에 평면도가 있는 것 찾기 (평수 일치 우선, 최신 우선)
+  function findFloorplanCandidates() {
+    const apt = normKey(document.getElementById('order-apt').value);
+    const addr = normKey(document.getElementById('order-address').value);
+    const editId = document.getElementById('edit-order-id').value;
+    const list = state.orders.filter(o => {
+      if (!o.floorplan || o.id === editId) return false;
+      const oApt = normKey(o.apt);
+      const oAddr = normKey(o.address);
+      if (apt && oApt && (oApt === apt || oApt.includes(apt) || apt.includes(oApt))) return true;
+      if (addr && oAddr && oAddr === addr) return true;
+      return false;
+    });
+    list.sort((a, b) => {
+      const pa = a.pyeong === state.selectedPyeong ? 1 : 0;
+      const pb = b.pyeong === state.selectedPyeong ? 1 : 0;
+      if (pa !== pb) return pb - pa;
+      return (b.updatedAt || b.createdAt || 0) - (a.updatedAt || a.createdAt || 0);
+    });
+    // 같은 평수/같은 이미지 중복 제거
+    const seen = new Set();
+    return list.filter(o => {
+      const k = (o.pyeong || '') + '|' + o.floorplan.length;
+      if (seen.has(k)) return false;
+      seen.add(k);
+      return true;
+    });
+  }
+
+  function applyFloorplan(dataUrl) {
+    state.floorplanDataUrl = dataUrl;
+    document.getElementById('floorplan-img').src = dataUrl;
+    document.getElementById('floorplan-preview-box').classList.remove('hidden');
+  }
+
+  window.closeFloorplanPick = () => {
+    document.getElementById('floorplan-pick-modal').classList.add('hidden');
+  };
+
+  window.pickFloorplan = (orderId) => {
+    const o = state.orders.find(x => x.id === orderId);
+    if (!o || !o.floorplan) return;
+    applyFloorplan(o.floorplan);
+    closeFloorplanPick();
+    showToast(`${o.apt || '같은 아파트'} ${o.pyeong || ''} 평면도를 첨부했습니다.`);
+  };
+
+  window.openNaverFloorplanSearch = () => {
+    const addr = document.getElementById('order-address').value.trim();
+    const apt = document.getElementById('order-apt').value.trim();
+    const base = apt || addr;
+    const keyword = `${base} ${state.selectedPyeong || ''} 평면도`.replace(/\s+/g, ' ').trim();
+    const url = `https://search.naver.com/search.naver?where=image&sm=tab_jum&query=${encodeURIComponent(keyword)}`;
+    window.open(url, '_blank', 'noopener');
+    showToast(`'${keyword}' 검색창을 열었습니다. 이미지를 길게 눌러 복사한 뒤 돌아와 '붙여넣기'를 누르세요.`);
+  };
+
+  // 평면도 자동 첨부 버튼
+  window.autoAttachFloorplan = () => {
+    const addr = document.getElementById('order-address').value.trim();
+    const apt = document.getElementById('order-apt').value.trim();
+    if (!addr && !apt) {
+      showToast('먼저 주소검색으로 주소를 입력해주세요.', 'error');
+      return;
+    }
+    const cands = findFloorplanCandidates();
+    if (cands.length === 0) {
+      openNaverFloorplanSearch();
+      return;
+    }
+    const best = cands[0];
+    if (best.pyeong === state.selectedPyeong) {
+      applyFloorplan(best.floorplan);
+      showToast(`${best.apt || '같은 아파트'} ${best.pyeong} 평면도를 자동 첨부했습니다.`);
+      return;
+    }
+    // 평수가 다른 평면도만 있는 경우 -> 선택 모달
+    document.getElementById('floorplan-pick-list').innerHTML = cands.map(o => `
+      <button type="button" onclick="pickFloorplan('${o.id}')" class="text-left bg-slate-50 border border-slate-200 rounded-xl p-2 active:scale-95 transition">
+        <img src="${o.floorplan}" class="w-full h-28 object-contain bg-white rounded-lg border border-slate-100" alt="평면도" />
+        <div class="mt-1.5 text-[11px] font-bold text-slate-700 truncate">${o.apt || '아파트'} ${o.dong || ''}</div>
+        <div class="text-[11px] text-emerald-700 font-bold">${o.pyeong || '평수 미상'}</div>
+      </button>`).join('');
+    document.getElementById('floorplan-pick-modal').classList.remove('hidden');
+  };
+
+  async function setFloorplanFromFile(file) {
+    const compressed = await compressImageFile(file, 950, 0.78);
+    applyFloorplan(compressed);
+    showToast('평면도가 등록되었습니다. 오더를 저장하면 다음부터 자동 첨부됩니다.');
+  }
+
+  window.handleFloorplanUpload = async (e) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    try {
+      await setFloorplanFromFile(file);
+    } catch (err) {
+      showToast('평면도 이미지 처리 중 오류가 발생했습니다.', 'error');
+    }
+    e.target.value = '';
+  };
+
+  window.pasteFloorplanFromClipboard = async () => {
+    try {
+      if (!navigator.clipboard || !navigator.clipboard.read) throw new Error('unsupported');
+      const items = await navigator.clipboard.read();
+      for (const item of items) {
+        const type = item.types.find(t => t.startsWith('image/'));
+        if (type) {
+          const blob = await item.getType(type);
+          await setFloorplanFromFile(new File([blob], 'floorplan.png', { type }));
+          return;
+        }
+      }
+      showToast('클립보드에 이미지가 없습니다. 이미지를 먼저 복사해주세요.', 'error');
+    } catch (err) {
+      showToast('붙여넣기를 쓸 수 없는 환경입니다. \'이미지 불러오기\'로 선택해주세요.', 'error');
+    }
+  };
+
+  window.clearFloorplan = () => {
+    state.floorplanDataUrl = '';
+    document.getElementById('floorplan-img').src = '';
+    document.getElementById('floorplan-preview-box').classList.add('hidden');
+  };
+
+  // 카메라 촬영 / 갤러리 앨범 / 모든 문서 파일 업로드
+  window.handleOrderFilesUpload = async (e, forceImage) => {
+    const files = Array.from(e.target.files || []);
+    if (!files.length) return;
+
+    for (const file of files) {
+      const isImg = file.type.startsWith('image/') || forceImage;
+      try {
+        let dataUrl = '';
+        if (isImg) {
+          dataUrl = await compressImageFile(file, 800, 0.7);
+        } else {
+          if (file.size > 700 * 1024) {
+            showToast(`${file.name}: 용량이 큰 문서는 700KB 이하로 첨부해주세요.`, 'error');
+            continue;
+          }
+          dataUrl = await readFileAsDataURL(file);
+        }
+        state.orderAttachments.push({
+          name: file.name,
+          type: file.type || (isImg ? 'image/jpeg' : 'application/octet-stream'),
+          dataUrl,
+          isImage: isImg
+        });
+      } catch (err) {
+        console.error(err);
+      }
+    }
+    e.target.value = '';
+    renderOrderAlbum();
+    showToast(`${files.length}개 파일이 현장 앨범/문서함에 추가되었습니다.`);
+  };
+
+  function renderOrderAlbum() {
+    const grid = document.getElementById('order-album-grid');
+    document.getElementById('album-count-badge').textContent = `${state.orderAttachments.length}개 첨부됨`;
+
+    grid.innerHTML = state.orderAttachments.map((att, idx) => {
+      if (att.isImage) {
+        return `<div class="relative aspect-square rounded-2xl overflow-hidden border border-slate-200 bg-slate-100 group">
+          <img src="${att.dataUrl}" alt="${att.name}" class="w-full h-full object-cover cursor-pointer"
+            onclick="openFilePreviewByOrderIdx(${idx})" />
+          <button type="button" onclick="removeOrderAttachment(${idx})" class="absolute top-1 right-1 w-6 h-6 rounded-full bg-rose-600/90 text-white text-[10px] flex items-center justify-center">
+            <i class="fa-solid fa-xmark"></i>
+          </button>
+        </div>`;
+      } else {
+        return `<div class="relative aspect-square rounded-2xl border border-slate-300 bg-white p-2 flex flex-col items-center justify-center text-center cursor-pointer"
+          onclick="openFilePreviewByOrderIdx(${idx})">
+          <i class="fa-solid fa-file-lines text-2xl text-blue-600 mb-1"></i>
+          <span class="text-[10px] font-bold text-slate-700 line-clamp-2 break-all">${att.name}</span>
+          <button type="button" onclick="event.stopPropagation(); removeOrderAttachment(${idx})" class="absolute top-1 right-1 w-6 h-6 rounded-full bg-rose-600/90 text-white text-[10px] flex items-center justify-center">
+            <i class="fa-solid fa-xmark"></i>
+          </button>
+        </div>`;
+      }
+    }).join('');
+  }
+
+  window.openFilePreviewByOrderIdx = (idx) => {
+    const att = state.orderAttachments[idx];
+    if (att) openFilePreview(att.dataUrl, att.name, att.type);
+  };
+
+  window.removeOrderAttachment = (idx) => {
+    state.orderAttachments.splice(idx, 1);
+    renderOrderAlbum();
+  };
+
+  // 통합 파일 미리보기 모달
+  window.openFilePreview = (dataUrl, title, mimeType) => {
+    const modal = document.getElementById('modal-file-preview');
+    const body = document.getElementById('preview-file-body');
+    const titleEl = document.getElementById('preview-file-title');
+    const dlBtn = document.getElementById('preview-file-download');
+
+    titleEl.textContent = title || '파일 미리보기';
+    dlBtn.href = dataUrl;
+    dlBtn.download = title || 'document';
+
+    if ((mimeType && mimeType.startsWith('image/')) || dataUrl.startsWith('data:image/')) {
+      body.innerHTML = `<img src="${dataUrl}" alt="${title}" class="max-w-full max-h-[78vh] object-contain rounded-xl" />`;
+    } else if ((mimeType && mimeType === 'application/pdf') || dataUrl.startsWith('data:application/pdf')) {
+      body.innerHTML = `<iframe src="${dataUrl}" class="w-full h-[78vh] rounded-xl border-0"></iframe>`;
+    } else {
+      body.innerHTML = `<div class="text-center p-6 space-y-3">
+        <i class="fa-solid fa-file-circle-check text-5xl text-blue-600"></i>
+        <p class="text-sm font-black text-slate-800">${title}</p>
+        <p class="text-xs text-slate-500">문서 파일이 정상 로드되었습니다. 상단 [저장] 버튼을 눌러 기기 뷰어로 열 수 있습니다.</p>
+      </div>`;
+    }
+    modal.classList.remove('hidden');
+  };
+
+  // 연락처 검색 (Contact Picker API 지원 및 폴백 안내)
+  window.pickPhoneContact = async (phoneInputId, nameInputId) => {
+    try {
+      if ('contacts' in navigator && 'ContactsManager' in window) {
+        const contacts = await navigator.contacts.select(['name', 'tel'], { multiple: false });
+        if (contacts && contacts.length > 0) {
+          const c = contacts[0];
+          if (c.name && c.name[0] && nameInputId) document.getElementById(nameInputId).value = c.name[0];
+          if (c.tel && c.tel[0]) document.getElementById(phoneInputId).value = c.tel[0];
+          showToast('연락처가 선택되었습니다.');
+          return;
+        }
+      }
+      showToast('브라우저 보안 정책상 직접 전화번호를 입력하거나 모바일 크롬에서 연락처를 선택할 수 있습니다.');
+      document.getElementById(phoneInputId).focus();
+    } catch (e) {
+      document.getElementById(phoneInputId).focus();
+    }
+  };
+
+  function buildOrderShareSummary() {
+    const date = document.getElementById('order-date').value;
+    const addr = document.getElementById('order-address').value;
+    const apt = document.getElementById('order-apt').value;
+    const dong = document.getElementById('order-dong').value;
+    const ho = document.getElementById('order-ho').value;
+    const pw = document.getElementById('order-door-pw').value;
+    const insul = [...state.selectedInsulations, document.getElementById('order-insulation-custom').value].filter(Boolean).join(', ');
+
+    return `[${state.company} 오더안내]\n` +
+      `• 일시: ${date} (${state.selectedAmPm})\n` +
+      `• 담당: ${state.selectedWorker}\n` +
+      `• 현장: ${addr} ${apt} ${dong} ${ho}\n` +
+      `• 비번: ${pw || '없음'}\n` +
+      `• 시공: ${state.selectedPyeong} / ${state.selectedHole} / 단열(${insul || '-'})`;
+  }
+
+  // SMS 문자 발송
+  window.sendOrderViaSMS = () => {
+    const phone = document.getElementById('order-recipient-phone').value.replace(/[^0-9]/g, '');
+    const msg = buildOrderShareSummary();
+    const sep = /iPhone|iPad|iPod/i.test(navigator.userAgent) ? '&' : '?';
+    window.location.href = `sms:${phone}${sep}body=${encodeURIComponent(msg)}`;
+  };
+
+  // 카카오톡 / Web Share API 공유 (첨부 이미지 파일 포함 공유 지원)
+  window.shareOrderViaKakao = async () => {
+    const msg = buildOrderShareSummary();
+    try {
+      const filesToShare = [];
+      for (const att of state.orderAttachments.slice(0, 3)) {
+        const res = await fetch(att.dataUrl);
+        const blob = await res.blob();
+        filesToShare.push(new File([blob], att.name || 'site.jpg', { type: blob.type }));
+      }
+      if (navigator.share) {
+        const shareData = { title: `${state.company} 오더 공유`, text: msg };
+        if (filesToShare.length > 0 && navigator.canShare && navigator.canShare({ files: filesToShare })) {
+          shareData.files = filesToShare;
+        }
+        await navigator.share(shareData);
+        return;
+      }
+    } catch (err) {
+      console.log('Share cancelled or fallback:', err);
+    }
+    // 폴백: 클립보드 복사
+    const ta = document.createElement('textarea');
+    ta.value = msg;
+    document.body.appendChild(ta);
+    ta.select();
+    document.execCommand('copy');
+    document.body.removeChild(ta);
+    showToast('오더 내용과 이미지 정보가 복사되었습니다. 카카오톡 대화창에 붙여넣기 하세요.');
+  };
+
+  // 오더 저장 (신규 등록 및 수정)
+  window.saveOrder = async () => {
+    const date = document.getElementById('order-date').value;
+    const address = document.getElementById('order-address').value.trim();
+    const apt = document.getElementById('order-apt').value.trim();
+    const dong = document.getElementById('order-dong').value.trim();
+    const ho = document.getElementById('order-ho').value.trim();
+    const doorPw = document.getElementById('order-door-pw').value.trim();
+    const customInsul = document.getElementById('order-insulation-custom').value.trim();
+    const editId = document.getElementById('edit-order-id').value;
+
+    if (!date || (!address && !apt)) {
+      showToast('작업 날짜와 현장 주소(또는 아파트명)를 입력해주세요.', 'error');
+      return;
+    }
+
+    const payload = {
+      date,
+      worker: state.selectedWorker,
+      ampm: state.selectedAmPm,
+      address,
+      apt,
+      dong,
+      ho,
+      doorPw,
+      pyeong: state.selectedPyeong,
+      hole: state.selectedHole,
+      insulations: state.selectedInsulations,
+      customInsulation: customInsul,
+      floorplan: state.floorplanDataUrl,
+      attachments: state.orderAttachments,
+      updatedAt: Date.now()
+    };
+
+    try {
+      if (db && currentUser) {
+        const colRef = collection(db, 'artifacts', appId, 'public', 'data', `orders_${state.companyKey}`);
+        if (editId) {
+          await updateDoc(doc(colRef, editId), payload);
+          showToast('오더가 수정되어 팀원들과 실시간 동기화되었습니다.');
+        } else {
+          payload.createdAt = Date.now();
+          await addDoc(colRef, payload);
+          showToast('새 오더가 등록되어 팀원들과 공유되었습니다.');
+        }
+      }
+      resetOrderForm();
+    } catch (err) {
+      console.error(err);
+      showToast('저장 중 오류가 발생했습니다. 첨부파일 용량을 줄여 다시 시도해주세요.', 'error');
+    }
+  };
+
+  window.resetOrderForm = () => {
+    document.getElementById('edit-order-id').value = '';
+    document.getElementById('btn-save-order-text').textContent = '오더 저장 및 팀 공유';
+    document.getElementById('order-address').value = '';
+    document.getElementById('order-apt').value = '';
+    document.getElementById('order-dong').value = '';
+    document.getElementById('order-ho').value = '';
+    document.getElementById('order-door-pw').value = '';
+    document.getElementById('order-insulation-custom').value = '';
+    state.orderAttachments = [];
+    renderOrderAlbum();
+    clearFloorplan();
+  };
+
+  window.editOrder = (orderId) => {
+    const item = state.orders.find(o => o.id === orderId);
+    if (!item) return;
+
+    document.getElementById('edit-order-id').value = item.id;
+    document.getElementById('btn-save-order-text').textContent = '오더 수정 완료하기';
+    document.getElementById('order-date').value = item.date || '';
+    selectAmPm(item.ampm || '오전');
+    if (item.worker && !state.workers.includes(item.worker)) state.workers.push(item.worker);
+    selectWorker(item.worker || '현용섭');
+
+    document.getElementById('order-address').value = item.address || '';
+    document.getElementById('order-apt').value = item.apt || '';
+    document.getElementById('order-dong').value = item.dong || '';
+    document.getElementById('order-ho').value = item.ho || '';
+    document.getElementById('order-door-pw').value = item.doorPw || '';
+
+    selectPyeong(item.pyeong || '30평');
+    selectHole(item.hole || '2구멍');
+    state.selectedInsulations = Array.isArray(item.insulations) ? [...item.insulations] : [];
+    renderInsulationChips();
+    document.getElementById('order-insulation-custom').value = item.customInsulation || '';
+
+    if (item.floorplan) {
+      state.floorplanDataUrl = item.floorplan;
+      document.getElementById('floorplan-img').src = item.floorplan;
+      document.getElementById('floorplan-preview-box').classList.remove('hidden');
+    } else {
+      clearFloorplan();
+    }
+
+    state.orderAttachments = Array.isArray(item.attachments) ? [...item.attachments] : [];
+    renderOrderAlbum();
+
+    document.getElementById('app-main-wrapper').scrollTop = 0;
+    showToast('수정 모드로 불러왔습니다. 수정 후 하단 저장 버튼을 눌러주세요.');
+  };
+
+  window.deleteOrder = async (orderId) => {
+    const ok = await showConfirm('이 오더 내역을 삭제하시겠습니까? 팀원 화면에서도 함께 삭제됩니다.');
+    if (!ok) return;
+    try {
+      if (db && currentUser) {
+        await deleteDoc(doc(db, 'artifacts', appId, 'public', 'data', `orders_${state.companyKey}`, orderId));
+        showToast('오더가 삭제되었습니다.');
+      }
+    } catch (err) {
+      showToast('삭제 중 오류가 발생했습니다.', 'error');
+    }
+  };
+
+  // 날짜별 그룹화된 오더 목록 렌더링
+  window.renderOrderList = () => {
+    const container = document.getElementById('order-saved-list');
+    const filterDate = document.getElementById('order-list-filter-date').value;
+    const filtered = filterDate ? state.orders.filter(o => o.date === filterDate) : state.orders;
+
+    if (filtered.length === 0) {
+      container.innerHTML = `<div class="text-center py-8 bg-slate-50 rounded-2xl border border-dashed border-slate-300 text-xs text-slate-400">
+        등록된 오더가 없습니다.
+      </div>`;
+      return;
+    }
+
+    // 날짜별 그룹핑
+    const grouped = {};
+    filtered.forEach(o => {
+      const d = o.date || '날짜미지정';
+      if (!grouped[d]) grouped[d] = [];
+      grouped[d].push(o);
+    });
+
+    container.innerHTML = Object.keys(grouped).sort((a, b) => b.localeCompare(a)).map(dateKey => {
+      const itemsHtml = grouped[dateKey].map(o => {
+        const insulText = [...(o.insulations || []), o.customInsulation].filter(Boolean).join(', ');
+        return `<div class="bg-white border border-slate-200 rounded-2xl p-3.5 shadow-xs space-y-2">
+          <div class="flex items-center justify-between">
+            <div class="flex items-center gap-1.5">
+              <span class="px-2.5 py-0.5 rounded-lg text-xs font-black ${o.ampm === '오전' ? 'bg-blue-100 text-blue-700' : 'bg-amber-100 text-amber-800'}">
+                ${o.worker} (${o.ampm})
+              </span>
+              <span class="text-xs font-bold text-slate-500">${o.pyeong || ''} · ${o.hole || ''}</span>
+            </div>
+            <div class="flex items-center gap-1">
+              <button type="button" onclick="editOrder('${o.id}')" class="px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-blue-100 text-slate-700 hover:text-blue-700 text-xs font-bold">수정</button>
+              <button type="button" onclick="deleteOrder('${o.id}')" class="px-2.5 py-1 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-600 text-xs font-bold">삭제</button>
+            </div>
+          </div>
+          <div class="text-sm font-extrabold text-slate-900">
+            ${o.apt || ''} ${o.dong || ''} ${o.ho || ''}
+          </div>
+          <p class="text-xs text-slate-500">${o.address || ''}</p>
+          <div class="flex flex-wrap items-center justify-between gap-2 pt-1 border-t border-slate-100 text-xs">
+            <span class="font-bold text-amber-700"><i class="fa-solid fa-key mr-1"></i>비번: ${o.doorPw || '-'}</span>
+            <span class="text-emerald-700 font-semibold">단열: ${insulText || '-'}</span>
+          </div>
+          ${(o.floorplan || (o.attachments && o.attachments.length)) ? `
+            <div class="flex items-center gap-1.5 pt-1 overflow-x-auto">
+              ${o.floorplan ? `<button type="button" onclick="previewSavedFloorplan('${o.id}')" class="px-2 py-1 rounded-lg bg-emerald-50 text-emerald-700 text-[11px] font-bold shrink-0"><i class="fa-solid fa-map mr-1"></i>평면도</button>` : ''}
+              ${(o.attachments || []).map((att, i) => `
+                <button type="button" onclick="previewSavedAttachment('${o.id}', ${i})" class="px-2 py-1 rounded-lg bg-blue-50 text-blue-700 text-[11px] font-bold shrink-0">
+                  <i class="fa-solid ${att.isImage ? 'fa-image' : 'fa-file'} mr-1"></i>${att.name.slice(0, 10)}
+                </button>
+              `).join('')}
+            </div>` : ''}
+        </div>`;
+      }).join('');
+
+      return `<div class="space-y-2">
+        <div class="flex items-center gap-2">
+          <span class="px-3 py-1 rounded-full bg-slate-800 text-white text-xs font-extrabold">${dateKey}</span>
+          <span class="text-xs font-bold text-slate-400">${grouped[dateKey].length}건</span>
+        </div>
+        ${itemsHtml}
+      </div>`;
+    }).join('');
+  };
+
+  window.previewSavedFloorplan = (orderId) => {
+    const o = state.orders.find(x => x.id === orderId);
+    if (o && o.floorplan) openFilePreview(o.floorplan, `${o.apt || '현장'} 평면도`, 'image/jpeg');
+  };
+
+  window.previewSavedAttachment = (orderId, idx) => {
+    const o = state.orders.find(x => x.id === orderId);
+    if (o && o.attachments && o.attachments[idx]) {
+      const att = o.attachments[idx];
+      openFilePreview(att.dataUrl, att.name, att.type);
+    }
+  };
+
+  // ==================== 3. 오더일정표 렌더링 ====================
+  window.setTodaySchedule = () => {
+    document.getElementById('schedule-search-date').value = new Date().toISOString().slice(0, 10);
+    renderScheduleList();
+  };
+
+  window.renderScheduleList = () => {
+    const container = document.getElementById('schedule-list-container');
+    const searchDate = document.getElementById('schedule-search-date').value;
+    const list = searchDate ? state.orders.filter(o => o.date === searchDate) : state.orders;
+
+    if (list.length === 0) {
+      container.innerHTML = `<div class="text-center py-10 bg-slate-50 rounded-2xl border border-dashed border-slate-300 text-xs text-slate-400">
+        해당 날짜에 등록된 오더 일정이 없습니다.
+      </div>`;
+      return;
+    }
+
+    container.innerHTML = list.map(o => `
+      <div class="bg-white border-l-4 ${o.ampm === '오전' ? 'border-l-blue-600' : 'border-l-amber-500'} border border-slate-200 rounded-2xl p-4 shadow-xs space-y-2">
+        <div class="flex items-center justify-between">
+          <div class="flex items-center gap-2">
+            <span class="text-xs font-extrabold text-slate-500">${o.date}</span>
+            <span class="px-2.5 py-0.5 rounded-lg text-xs font-black ${o.ampm === '오전' ? 'bg-blue-600 text-white' : 'bg-amber-500 text-white'}">
+              ${o.worker} (${o.ampm})
+            </span>
+          </div>
+          <span class="text-[11px] font-bold text-slate-400">${o.pyeong || ''} · ${o.hole || ''}</span>
+        </div>
+
+        <div class="text-base font-black text-slate-900">
+          ${o.apt || '아파트명 미입력'} <span class="text-blue-600">${o.dong || ''} ${o.ho || ''}</span>
+        </div>
+
+        <div class="text-xs text-slate-600 flex items-start gap-1.5">
+          <i class="fa-solid fa-location-dot text-rose-500 mt-0.5"></i>
+          <span>${o.address || '주소 미입력'}</span>
+        </div>
+
+        <div class="bg-amber-50 border border-amber-200 rounded-xl px-3 py-2 flex items-center justify-between">
+          <div class="text-xs font-extrabold text-amber-900">
+            <i class="fa-solid fa-key text-amber-600 mr-1.5"></i>비밀번호: <span class="text-sm font-black tracking-wide">${o.doorPw || '미등록'}</span>
+          </div>
+          ${o.doorPw ? `<button type="button" onclick="copyText('${o.doorPw.replace(/'/g, "\\'")}')" class="px-2.5 py-1 rounded-lg bg-amber-500 text-white text-[11px] font-bold">복사</button>` : ''}
+        </div>
+      </div>
+    `).join('');
+  };
+
+  window.copyText = (txt) => {
+    const ta = document.createElement('textarea');
+    ta.value = txt;
+    document.body.appendChild(ta);
+    ta.select();
+    document.execCommand('copy');
+    document.body.removeChild(ta);
+    showToast(`'${txt}' 복사되었습니다.`);
+  };
+
+  // ==================== 4. 오더 달력 렌더링 ====================
+  window.changeCalendarMonth = (delta) => {
+    state.calMonth += delta;
+    if (state.calMonth < 0) {
+      state.calMonth = 11;
+      state.calYear--;
+    } else if (state.calMonth > 11) {
+      state.calMonth = 0;
+      state.calYear++;
+    }
+    renderCalendar();
+  };
+
+  window.renderCalendar = () => {
+    const y = state.calYear;
+    const m = state.calMonth;
+    document.getElementById('calendar-month-label').textContent = `${y}년 ${m + 1}월`;
+
+    const firstDay = new Date(y, m, 1).getDay();
+    const lastDate = new Date(y, m + 1, 0).getDate();
+    const grid = document.getElementById('calendar-days-grid');
+
+    let cells = '';
+    for (let i = 0; i < firstDay; i++) {
+      cells += `<div class="min-h-[68px] rounded-xl bg-slate-50/50"></div>`;
+    }
+
+    for (let d = 1; d <= lastDate; d++) {
+      const dateStr = `${y}-${String(m + 1).padStart(2, '0')}-${String(d).padStart(2, '0')}`;
+      const dayOrders = state.orders.filter(o => o.date === dateStr);
+      const isSelected = state.calSelectedDate === dateStr;
+      const dow = (firstDay + d - 1) % 7;
+      const numColor = dow === 0 ? 'text-rose-500' : dow === 6 ? 'text-blue-600' : 'text-slate-700';
+
+      const badges = dayOrders.slice(0, 3).map(o => `
+        <div class="text-[9px] leading-tight font-extrabold px-1 py-0.5 rounded truncate ${o.ampm === '오전' ? 'bg-blue-100 text-blue-800' : 'bg-amber-100 text-amber-900'}">
+          ${o.worker}(${o.ampm === '오전' ? '오전' : '오후'})
+        </div>
+      `).join('');
+
+      cells += `<button type="button" onclick="selectCalendarDate('${dateStr}')"
+        class="min-h-[68px] p-1 rounded-xl border text-left flex flex-col gap-0.5 transition ${isSelected ? 'border-emerald-600 bg-emerald-50/70 ring-2 ring-emerald-500/30' : 'border-slate-100 bg-white hover:bg-slate-50'}">
+        <span class="text-[11px] font-black ${numColor}">${d}</span>
+        ${badges}
+        ${dayOrders.length > 3 ? `<span class="text-[9px] text-slate-400 font-bold">+${dayOrders.length - 3}건</span>` : ''}
+      </button>`;
+    }
+
+    grid.innerHTML = cells;
+    renderCalendarSelectedDetails();
+  };
+
+  window.selectCalendarDate = (dateStr) => {
+    state.calSelectedDate = dateStr;
+    renderCalendar();
+  };
+
+  function renderCalendarSelectedDetails() {
+    const dStr = state.calSelectedDate;
+    document.getElementById('calendar-selected-date-title').textContent = `${dStr} 오더 현황`;
+    const items = state.orders.filter(o => o.date === dStr);
+    document.getElementById('calendar-selected-count').textContent = `${items.length}건`;
+
+    const box = document.getElementById('calendar-selected-details');
+    if (items.length === 0) {
+      box.innerHTML = `<p class="text-xs text-slate-400 py-3 text-center">선택된 날짜에 오더가 없습니다.</p>`;
+      return;
+    }
+
+    box.innerHTML = items.map(o => `
+      <div class="bg-white p-3 rounded-xl border border-slate-200 flex items-center justify-between">
+        <div>
+          <span class="text-xs font-black ${o.ampm === '오전' ? 'text-blue-600' : 'text-amber-600'}">${o.worker} (${o.ampm})</span>
+          <p class="text-xs font-bold text-slate-800 mt-0.5">${o.apt || ''} ${o.dong || ''} ${o.ho || ''}</p>
+          <p class="text-[11px] text-slate-500">${o.address || ''}</p>
+        </div>
+        <span class="text-xs font-extrabold text-amber-700 bg-amber-50 px-2.5 py-1 rounded-lg">비번: ${o.doorPw || '-'}</span>
+      </div>
+    `).join('');
+  }
+
+  // ==================== 5. 견적서 페이지 로직 ====================
+  window.toggleSupplierBox = () => {
+    document.getElementById('supplier-info-box').classList.toggle('hidden');
+  };
+
+  function fillSupplierInputs() {
+    const s = state.supplier;
+    document.getElementById('sup-biz-no').value = s.bizNo || '';
+    document.getElementById('sup-company').value = s.company || state.company || '';
+    document.getElementById('sup-ceo').value = s.ceo || '';
+    document.getElementById('sup-address').value = s.address || '';
+    document.getElementById('sup-phone').value = s.phone || '';
+    document.getElementById('sup-type').value = s.type || '';
+    document.getElementById('sup-item').value = s.item || '';
+
+    if (s.stampImg) {
+      document.getElementById('sup-stamp-preview').src = s.stampImg;
+      document.getElementById('sup-stamp-preview').classList.remove('hidden');
+      document.getElementById('sup-stamp-placeholder').classList.add('hidden');
+    }
+  }
+
+  window.handleStampUpload = async (e) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    const dataUrl = await compressImageFile(file, 300, 0.85);
+    state.supplier.stampImg = dataUrl;
+    document.getElementById('sup-stamp-preview').src = dataUrl;
+    document.getElementById('sup-stamp-preview').classList.remove('hidden');
+    document.getElementById('sup-stamp-placeholder').classList.add('hidden');
+    showToast('도장(인) 이미지가 삽입되었습니다.');
+  };
+
+  window.saveSupplierInfo = async () => {
+    const payload = {
+      bizNo: document.getElementById('sup-biz-no').value.trim(),
+      company: document.getElementById('sup-company').value.trim(),
+      ceo: document.getElementById('sup-ceo').value.trim(),
+      address: document.getElementById('sup-address').value.trim(),
+      phone: document.getElementById('sup-phone').value.trim(),
+      type: document.getElementById('sup-type').value.trim(),
+      item: document.getElementById('sup-item').value.trim(),
+      stampImg: state.supplier.stampImg || ''
+    };
+    state.supplier = payload;
+    try {
+      if (db && currentUser) {
+        await setDoc(doc(db, 'artifacts', appId, 'public', 'data', 'suppliers', state.companyKey), payload);
+      }
+      showToast('공급자 정보 및 대표자 직인이 저장되었습니다.');
+    } catch (err) {
+      showToast('공급자 정보 저장 중 오류가 발생했습니다.', 'error');
+    }
+  };
+
+  window.addEstimateRow = (name = '', qty = '1', price = '0') => {
+    const container = document.getElementById('est-items-container');
+    const row = document.createElement('div');
+    row.className = 'est-row grid grid-cols-12 gap-1.5 bg-white p-2 rounded-xl border border-slate-200 items-center';
+    row.innerHTML = `
+      <input type="text" placeholder="품명/규격" value="${name}" class="est-name col-span-5 px-2 py-1.5 bg-slate-50 rounded-lg text-xs font-bold outline-none" />
+      <input type="number" placeholder="수량" value="${qty}" oninput="recalcEstimateTotal()" class="est-qty col-span-2 px-1.5 py-1.5 bg-slate-50 rounded-lg text-xs font-bold text-center outline-none" />
+      <input type="number" placeholder="단가" value="${price}" oninput="recalcEstimateTotal()" class="est-price col-span-4 px-2 py-1.5 bg-slate-50 rounded-lg text-xs font-bold text-right outline-none" />
+      <button type="button" onclick="this.parentElement.remove(); recalcEstimateTotal();" class="col-span-1 text-rose-500 text-xs font-bold"><i class="fa-solid fa-trash"></i></button>
+    `;
+    container.appendChild(row);
+    recalcEstimateTotal();
+  };
+
+  function getEstimateItemsFromDOM() {
+    const rows = document.querySelectorAll('#est-items-container .est-row');
+    return Array.from(rows).map(r => {
+      const name = r.querySelector('.est-name').value.trim();
+      const qty = Number(r.querySelector('.est-qty').value) || 0;
+      const price = Number(r.querySelector('.est-price').value) || 0;
+      return { name, qty, price, amount: qty * price };
+    }).filter(x => x.name || x.amount > 0);
+  }
+
+  window.recalcEstimateTotal = () => {
+    const items = getEstimateItemsFromDOM();
+    const supply = items.reduce((acc, cur) => acc + cur.amount, 0);
+    const includeVat = document.getElementById('est-include-vat').checked;
+    const vat = includeVat ? Math.round(supply * 0.1) : 0;
+    const total = supply + vat;
+    document.getElementById('est-total-display').textContent = total.toLocaleString() + '원';
+    return { items, supply, vat, total };
+  };
+
+  const DOC_TYPES = {
+    estimate: { name: '견적서', title: '견 적 서', dateLabel: '견적일자', phrase: '아래와 같이 견적합니다.' },
+    contract: { name: '계약서', title: '계 약 서', dateLabel: '계약일자', phrase: '아래와 같이 계약합니다.' }
+  };
+  const docName = (t) => (DOC_TYPES[t || state.docType] || DOC_TYPES.estimate).name;
+
+  function applyDocLabels() {
+    const d = DOC_TYPES[state.docType] || DOC_TYPES.estimate;
+    const set = (id, txt) => { const el = document.getElementById(id); if (el) el.textContent = txt; };
+    set('prev-doc-title', d.title);
+    set('prev-doc-date-label', d.dateLabel);
+    set('prev-doc-phrase', d.phrase);
+    set('prev-modal-title', `${d.name} 양식 미리보기`);
+    set('est-form-title', `${d.name} 작성 폼`);
+    set('btn-save-estimate-text', `${d.name} 저장하기`);
+    const on = 'bg-white text-slate-900 shadow';
+    const off = 'text-slate-500';
+    ['estimate', 'contract'].forEach(k => {
+      const b = document.getElementById('doc-type-' + k);
+      if (!b) return;
+      b.className = 'py-2 rounded-xl text-xs font-extrabold transition ' + (state.docType === k ? on : off);
+    });
+  }
+
+  window.setDocType = (t) => {
+    state.docType = DOC_TYPES[t] ? t : 'estimate';
+    applyDocLabels();
+  };
+
+  function populateEstimatePreviewDOM() {
+    applyDocLabels();
+    const { items, supply, vat, total } = recalcEstimateTotal();
+    const s = state.supplier;
+
+    document.getElementById('prev-est-date').textContent = document.getElementById('est-date').value;
+    document.getElementById('prev-est-client').textContent = document.getElementById('est-client-name').value || '고객';
+    document.getElementById('prev-est-grand-total').textContent = total.toLocaleString() + '원 (VAT포함)';
+
+    document.getElementById('prev-sup-bizno').textContent = s.bizNo || document.getElementById('sup-biz-no').value || '-';
+    document.getElementById('prev-sup-company').textContent = s.company || document.getElementById('sup-company').value || state.company;
+    document.getElementById('prev-sup-ceo').textContent = s.ceo || document.getElementById('sup-ceo').value || '-';
+    document.getElementById('prev-sup-addr').textContent = s.address || document.getElementById('sup-address').value || '-';
+    document.getElementById('prev-sup-type').textContent = `${s.type || document.getElementById('sup-type').value || '-'} / ${s.item || document.getElementById('sup-item').value || '-'}`;
+    document.getElementById('prev-sup-phone').textContent = s.phone || document.getElementById('sup-phone').value || '-';
+
+    const stampEl = document.getElementById('prev-sup-stamp');
+    if (s.stampImg) {
+      stampEl.src = s.stampImg;
+      stampEl.classList.remove('hidden');
+    } else {
+      stampEl.classList.add('hidden');
+    }
+
+    document.getElementById('prev-est-tbody').innerHTML = items.map(it => `
+      <tr>
+        <td class="border border-slate-400 p-1.5">${it.name}</td>
+        <td class="border border-slate-400 p-1.5 text-center">${it.qty}</td>
+        <td class="border border-slate-400 p-1.5 text-right">${it.price.toLocaleString()}</td>
+        <td class="border border-slate-400 p-1.5 text-right font-bold">${it.amount.toLocaleString()}</td>
+      </tr>
+    `).join('');
+
+    document.getElementById('prev-est-supply').textContent = supply.toLocaleString();
+    document.getElementById('prev-est-vat').textContent = vat.toLocaleString();
+    document.getElementById('prev-est-total').textContent = total.toLocaleString() + '원';
+    document.getElementById('prev-est-memo').textContent = document.getElementById('est-memo').value || '시공 완료 후 정산 기준';
+  }
+
+  window.openEstimatePreviewModal = () => {
+    populateEstimatePreviewDOM();
+    document.getElementById('modal-estimate-preview').classList.remove('hidden');
+  };
+
+  async function captureEstimateCanvas() {
+    const modal = document.getElementById('modal-estimate-preview');
+    const wasHidden = modal.classList.contains('hidden');
+    populateEstimatePreviewDOM();
+    if (wasHidden) modal.classList.remove('hidden');
+    await new Promise(r => setTimeout(r, 120));
+    const target = document.getElementById('print-estimate-area');
+    const canvas = await html2canvas(target, { scale: 2, backgroundColor: '#ffffff', useCORS: true });
+    if (wasHidden) modal.classList.add('hidden');
+    return canvas;
+  }
+
+  window.downloadEstimateAsImage = async () => {
+    const canvas = await captureEstimateCanvas();
+    const link = document.createElement('a');
+    link.download = `${docName()}_${document.getElementById('est-client-name').value || '고객'}_${document.getElementById('est-date').value}.png`;
+    link.href = canvas.toDataURL('image/png');
+    link.click();
+    showToast(`${docName()} 양식이 이미지(PNG)로 저장되었습니다.`);
+  };
+
+  window.sendEstimateImageSMS = async () => {
+    const phone = document.getElementById('est-client-phone').value.replace(/[^0-9]/g, '');
+    const client = document.getElementById('est-client-name').value || '고객';
+    const { total } = recalcEstimateTotal();
+    await downloadEstimateAsImage();
+    const body = `[${state.company} 전자${docName()}]\n${client}님, 요청하신 ${docName()}(총 ${total.toLocaleString()}원)를 보내드립니다. 저장된 ${docName()} 이미지를 첨부하여 발송해주세요.`;
+    const sep = /iPhone|iPad|iPod/i.test(navigator.userAgent) ? '&' : '?';
+    setTimeout(() => {
+      window.location.href = `sms:${phone}${sep}body=${encodeURIComponent(body)}`;
+    }, 400);
+  };
+
+  window.shareEstimateKakao = async () => {
+    try {
+      const canvas = await captureEstimateCanvas();
+      const blob = await new Promise(res => canvas.toBlob(res, 'image/png'));
+      const file = new File([blob], `${docName()}_${document.getElementById('est-date').value}.png`, { type: 'image/png' });
+      if (navigator.share && navigator.canShare && navigator.canShare({ files: [file] })) {
+        await navigator.share({
+          title: `${state.company} ${docName()}`,
+          text: `${document.getElementById('est-client-name').value || '고객'}님 ${docName()}입니다.`,
+          files: [file]
+        });
+        return;
+      }
+    } catch (e) {
+      console.log(e);
+    }
+    await downloadEstimateAsImage();
+    showToast(`${docName()} 이미지가 저장되었습니다. 카카오톡에서 이미지 파일로 전송하세요.`);
+  };
+
+  window.printEstimateSheet = () => {
+    populateEstimatePreviewDOM();
+    document.getElementById('modal-estimate-preview').classList.remove('hidden');
+    setTimeout(() => window.print(), 250);
+  };
+
+  window.saveEstimate = async () => {
+    const date = document.getElementById('est-date').value;
+    const clientName = document.getElementById('est-client-name').value.trim();
+    const clientPhone = document.getElementById('est-client-phone').value.trim();
+    const memo = document.getElementById('est-memo').value.trim();
+    const includeVat = document.getElementById('est-include-vat').checked;
+    const editId = document.getElementById('edit-estimate-id').value;
+    const { items, supply, vat, total } = recalcEstimateTotal();
+
+    if (!date || !clientName) {
+      showToast('견적 날짜와 수신(고객/거래처명)을 입력해주세요.', 'error');
+      return;
+    }
+
+    const payload = {
+      docType: state.docType, date, clientName, clientPhone, memo, includeVat,
+      items, supply, vat, total,
+      updatedAt: Date.now()
+    };
+
+    try {
+      if (db && currentUser) {
+        const colRef = collection(db, 'artifacts', appId, 'public', 'data', `estimates_${state.companyKey}`);
+        if (editId) {
+          await updateDoc(doc(colRef, editId), payload);
+          showToast(`${docName()}가 수정되었습니다.`);
+        } else {
+          payload.createdAt = Date.now();
+          await addDoc(colRef, payload);
+          showToast(`${docName()}가 저장되었습니다.`);
+        }
+      }
+      resetEstimateForm();
+    } catch (err) {
+      showToast('견적서 저장 중 오류가 발생했습니다.', 'error');
+    }
+  };
+
+  window.resetEstimateForm = () => {
+    document.getElementById('edit-estimate-id').value = '';
+    document.getElementById('est-client-name').value = '';
+    document.getElementById('est-client-phone').value = '';
+    document.getElementById('est-memo').value = '';
+    document.getElementById('est-items-container').innerHTML = '';
+    addEstimateRow('단열시공 공사', '1', '350000');
+  };
+
+  window.editEstimate = (id) => {
+    const est = state.estimates.find(x => x.id === id);
+    if (!est) return;
+    document.getElementById('edit-estimate-id').value = est.id;
+    setDocType(est.docType || 'estimate');
+    document.getElementById('est-date').value = est.date || '';
+    document.getElementById('est-client-name').value = est.clientName || '';
+    document.getElementById('est-client-phone').value = est.clientPhone || '';
+    document.getElementById('est-memo').value = est.memo || '';
+    document.getElementById('est-include-vat').checked = est.includeVat !== false;
+
+    const container = document.getElementById('est-items-container');
+    container.innerHTML = '';
+    (est.items || []).forEach(it => addEstimateRow(it.name, it.qty, it.price));
+    recalcEstimateTotal();
+    document.getElementById('app-main-wrapper').scrollTop = 0;
+    showToast(`${docName()}를 수정 모드로 불러왔습니다.`);
+  };
+
+  window.deleteEstimate = async (id) => {
+    const ok = await showConfirm('이 문서를 삭제하시겠습니까?');
+    if (!ok) return;
+    if (db && currentUser) {
+      await deleteDoc(doc(db, 'artifacts', appId, 'public', 'data', `estimates_${state.companyKey}`, id));
+      showToast('문서가 삭제되었습니다.');
+    }
+  };
+
+  window.renderEstimateList = () => {
+    const container = document.getElementById('estimate-saved-list');
+    const filterDate = document.getElementById('est-filter-date').value;
+    const filterType = document.getElementById('est-filter-type').value;
+    const list = state.estimates.filter(e => (!filterDate || e.date === filterDate) && (!filterType || (e.docType || 'estimate') === filterType));
+
+    if (list.length === 0) {
+      container.innerHTML = `<div class="text-center py-6 bg-slate-50 rounded-2xl border border-dashed border-slate-300 text-xs text-slate-400">
+        저장된 문서가 없습니다.
+      </div>`;
+      return;
+    }
+
+    container.innerHTML = list.map(est => `
+      <div class="bg-white border border-slate-200 rounded-2xl p-3.5 shadow-xs space-y-2">
+        <div class="flex items-center justify-between">
+          <span class="text-xs font-bold text-slate-500"><span class="inline-block px-2 py-0.5 mr-1.5 rounded-md text-[10px] font-extrabold ${(est.docType || 'estimate') === 'contract' ? 'bg-indigo-100 text-indigo-700' : 'bg-amber-100 text-amber-700'}">${docName(est.docType || 'estimate')}</span>${est.date}</span>
+          <div class="flex items-center gap-1">
+            <button type="button" onclick="editEstimate('${est.id}')" class="px-2.5 py-1 rounded-lg bg-slate-100 text-slate-700 text-xs font-bold">수정</button>
+            <button type="button" onclick="deleteEstimate('${est.id}')" class="px-2.5 py-1 rounded-lg bg-rose-50 text-rose-600 text-xs font-bold">삭제</button>
+          </div>
+        </div>
+        <div class="flex items-center justify-between">
+          <span class="text-sm font-black text-slate-900">${est.clientName} 귀하</span>
+          <span class="text-sm font-black text-amber-600">${(est.total || 0).toLocaleString()}원</span>
+        </div>
+        <p class="text-xs text-slate-500 truncate">${(est.items || []).map(i => i.name).join(', ')}</p>
+      </div>
+    `).join('');
+  };
+
+  // ==================== 6. 공지사항 페이지 로직 ====================
+  window.handleNoticeFilesUpload = async (e) => {
+    const files = Array.from(e.target.files || []);
+    for (const file of files) {
+      const isImg = file.type.startsWith('image/');
+      let dataUrl = '';
+      if (isImg) {
+        dataUrl = await compressImageFile(file, 850, 0.72);
+      } else {
+        if (file.size > 700 * 1024) {
+          showToast(`${file.name}: 700KB 이하 문서만 첨부 가능합니다.`, 'error');
+          continue;
+        }
+        dataUrl = await readFileAsDataURL(file);
+      }
+      state.noticeDraftFiles.push({
+        name: file.name,
+        type: file.type || 'application/octet-stream',
+        dataUrl,
+        isImage: isImg
+      });
+    }
+    e.target.value = '';
+    renderNoticeDraftFiles();
+  };
+
+  function renderNoticeDraftFiles() {
+    const box = document.getElementById('notice-draft-files');
+    box.innerHTML = state.noticeDraftFiles.map((f, i) => `
+      <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-white border border-slate-300 text-xs font-bold text-slate-700">
+        <i class="fa-solid ${f.isImage ? 'fa-image text-blue-500' : 'fa-file text-rose-500'}"></i>
+        <span class="max-w-[120px] truncate">${f.name}</span>
+        <button type="button" onclick="state.noticeDraftFiles.splice(${i},1); renderNoticeDraftFiles();" class="text-rose-500"><i class="fa-solid fa-xmark"></i></button>
+      </span>
+    `).join('');
+  }
+
+  // ---------- 새 공지 알림 ----------
+  const seenKey = () => `noticeSeen_${state.companyKey}`;
+  const getSeen = () => { try { return Number(localStorage.getItem(seenKey()) || 0); } catch (e) { return 0; } };
+  const setSeen = (t) => { try { localStorage.setItem(seenKey(), String(t)); } catch (e) {} };
+  const isNoticePageOpen = () => !document.getElementById('page-notice').classList.contains('hidden');
+  const isMine = (n) => n.authorId && currentUser && n.authorId === currentUser.uid;
+  let noticeAlertTimer = null;
+  const baseTitle = document.title;
+
+  function initNoticeSeenBaseline() {
+    // 이 기기에서 처음 접속하면 기존 공지는 모두 읽은 것으로 처리 (알림 폭주 방지)
+    try { if (localStorage.getItem(seenKey()) === null) setSeen(Date.now()); } catch (e) {}
+  }
+  function countUnseenNotices() {
+    const seen = getSeen();
+    return state.notices.filter(n => (n.createdAt || 0) > seen && !isMine(n)).length;
+  }
+  window.markNoticesSeen = () => {
+    const latest = state.notices.reduce((m, n) => Math.max(m, n.createdAt || 0), 0);
+    setSeen(Math.max(Date.now(), latest));
+    updateNoticeBadge();
+  };
+  function updateNoticeBadge() {
+    const badge = document.getElementById('notice-badge');
+    const cnt = countUnseenNotices();
+    if (cnt > 0 && !isNoticePageOpen()) {
+      badge.textContent = cnt > 9 ? '9+' : String(cnt);
+      badge.classList.remove('hidden');
+    } else {
+      badge.classList.add('hidden');
+    }
+    updateNoticePermissionButton();
+  }
+
+  function updateNoticePermissionButton() {
+    const btn = document.getElementById('btn-notice-permission');
+    if (!btn) return;
+    if (!('Notification' in window) || Notification.permission === 'granted') {
+      btn.classList.add('hidden'); btn.classList.remove('inline-flex');
+      return;
+    }
+    btn.classList.remove('hidden'); btn.classList.add('inline-flex');
+    document.getElementById('btn-notice-permission-text').textContent =
+      Notification.permission === 'denied' ? '알림이 차단됨 (브라우저 설정에서 허용 필요)' : '이 기기 공지 알림 켜기';
+  }
+  window.requestNoticePermission = async () => {
+    if (!('Notification' in window)) { showToast('이 브라우저는 알림을 지원하지 않습니다. 앱 안 알림만 표시됩니다.', 'error'); return; }
+    try {
+      const r = await Notification.requestPermission();
+      showToast(r === 'granted' ? '공지 알림이 켜졌습니다.' : '알림이 허용되지 않았습니다.', r === 'granted' ? undefined : 'error');
+    } catch (e) {}
+    updateNoticePermissionButton();
+  };
+
+  function beep() {
+    try {
+      const Ctx = window.AudioContext || window.webkitAudioContext;
+      if (!Ctx) return;
+      const ctx = new Ctx();
+      const o = ctx.createOscillator(); const g = ctx.createGain();
+      o.type = 'sine'; o.frequency.value = 880;
+      g.gain.setValueAtTime(0.0001, ctx.currentTime);
+      g.gain.exponentialRampToValueAtTime(0.25, ctx.currentTime + 0.02);
+      g.gain.exponentialRampToValueAtTime(0.0001, ctx.currentTime + 0.35);
+      o.connect(g); g.connect(ctx.destination);
+      o.start(); o.stop(ctx.currentTime + 0.4);
+    } catch (e) {}
+  }
+
+  function hideNoticeAlert() {
+    document.getElementById('notice-alert-banner').classList.add('hidden');
+    clearTimeout(noticeAlertTimer);
+    document.title = baseTitle;
+  }
+  window.openNoticesFromAlert = () => {
+    const btn = document.querySelectorAll('.nav-tab-btn')[4];
+    switchTab('page-notice', btn);
+  };
+
+  function showNoticeAlert(n, withSound) {
+    document.getElementById('notice-alert-title').textContent = n.title && n.title.indexOf('새 공지') === 0 ? n.title : `📢 새 공지: ${n.title || '공지사항'}`;
+    document.getElementById('notice-alert-body').textContent = (n.content || '').replace(/\s+/g, ' ').slice(0, 60);
+    document.getElementById('notice-alert-banner').classList.remove('hidden');
+    clearTimeout(noticeAlertTimer);
+    noticeAlertTimer = setTimeout(() => document.getElementById('notice-alert-banner').classList.add('hidden'), 10000);
+    if (withSound) {
+      try { navigator.vibrate && navigator.vibrate([200, 100, 200]); } catch (e) {}
+      beep();
+    }
+    document.title = `(새 공지) ${baseTitle}`;
+    // 브라우저 알림 (앱을 다른 탭/창에 두었을 때)
+    if ('Notification' in window && Notification.permission === 'granted' && document.hidden) {
+      try {
+        const nt = new Notification(`${state.company} 새 공지`, { body: n.title || '공지사항', tag: 'notice-' + (n.id || 'summary') });
+        nt.onclick = () => { window.focus(); openNoticesFromAlert(); nt.close(); };
+      } catch (e) {}
+    }
+  }
+  document.addEventListener('visibilitychange', () => { if (!document.hidden) document.title = baseTitle; });
+
+  async function shareNoticeExternally(title, content) {
+    const text = `[${state.company} 공지] ${title}${content ? '\n' + content : ''}`;
+    try {
+      if (navigator.share) {
+        await navigator.share({ title: `[${state.company} 공지] ${title}`, text });
+        return;
+      }
+      throw new Error('no-share');
+    } catch (e) {
+      if (e && e.name === 'AbortError') return; // 사용자가 공유창을 닫음
+      try {
+        await navigator.clipboard.writeText(text);
+        showToast('공지 내용이 복사되었습니다. 카카오톡 단톡방에 붙여넣기 하세요.');
+      } catch (e2) {}
+    }
+  }
+
+  window.saveNotice = async () => {
+    const title = document.getElementById('notice-title').value.trim();
+    const content = document.getElementById('notice-content').value.trim();
+    const shareAfter = document.getElementById('notice-share-after').checked;
+    if (!title && !content && state.noticeDraftFiles.length === 0) {
+      showToast('공지 제목, 내용 또는 첨부파일을 입력해주세요.', 'error');
+      return;
+    }
+    // 등록 버튼 클릭 시 알림 권한도 함께 요청 (사용자 동작 안에서만 가능)
+    if ('Notification' in window && Notification.permission === 'default') {
+      try { Notification.requestPermission().then(updateNoticePermissionButton); } catch (e) {}
+    }
+    try {
+      if (db && currentUser) {
+        await addDoc(collection(db, 'artifacts', appId, 'public', 'data', `notices_${state.companyKey}`), {
+          title: title || '공지사항',
+          content,
+          files: state.noticeDraftFiles,
+          authorId: currentUser.uid,
+          date: new Date().toISOString().slice(0, 10),
+          createdAt: Date.now()
+        });
+      }
+      document.getElementById('notice-title').value = '';
+      document.getElementById('notice-content').value = '';
+      state.noticeDraftFiles = [];
+      renderNoticeDraftFiles();
+      markNoticesSeen();
+      showToast('공지사항이 등록되었습니다. 앱을 쓰는 팀원들에게 알림이 전송됩니다.');
+      if (shareAfter) await shareNoticeExternally(title || '공지사항', content);
+    } catch (err) {
+      showToast('공지 등록 중 오류가 발생했습니다.', 'error');
+    }
+  };
+
+  window.deleteNotice = async (id) => {
+    const ok = await showConfirm('이 공지사항을 삭제하시겠습니까?');
+    if (!ok) return;
+    if (db && currentUser) {
+      await deleteDoc(doc(db, 'artifacts', appId, 'public', 'data', `notices_${state.companyKey}`, id));
+      showToast('공지사항이 삭제되었습니다.');
+    }
+  };
+
+  window.previewNoticeFile = (noticeId, idx) => {
+    const n = state.notices.find(x => x.id === noticeId);
+    if (n && n.files && n.files[idx]) {
+      const f = n.files[idx];
+      openFilePreview(f.dataUrl, f.name, f.type);
+    }
+  };
+
+  window.renderNoticeList = () => {
+    const container = document.getElementById('notice-list-container');
+    if (state.notices.length === 0) {
+      container.innerHTML = `<div class="text-center py-8 bg-slate-50 rounded-2xl border border-dashed border-slate-300 text-xs text-slate-400">
+        등록된 공지사항이 없습니다.
+      </div>`;
+      return;
+    }
+
+    container.innerHTML = state.notices.map(n => `
+      <div class="bg-white border border-slate-200 rounded-2xl p-4 shadow-xs space-y-2.5">
+        <div class="flex items-start justify-between gap-2">
+          <div>
+            <span class="text-[11px] font-bold text-rose-600">${n.date || ''}</span>
+            <h4 class="text-base font-black text-slate-900">${n.title}</h4>
+          </div>
+          <button type="button" onclick="deleteNotice('${n.id}')" class="text-slate-400 hover:text-rose-600 p-1 text-xs">
+            <i class="fa-solid fa-trash"></i>
+          </button>
+        </div>
+        ${n.content ? `<p class="text-xs text-slate-700 whitespace-pre-line leading-relaxed">${n.content}</p>` : ''}
+        ${(n.files && n.files.length) ? `
+          <div class="grid grid-cols-2 gap-2 pt-1">
+            ${n.files.map((f, idx) => f.isImage
+              ? `<div onclick="previewNoticeFile('${n.id}', ${idx})" class="cursor-pointer rounded-xl overflow-hidden border border-slate-200 bg-slate-50">
+                  <img src="${f.dataUrl}" alt="${f.name}" class="w-full h-28 object-cover" />
+                  <div class="px-2 py-1 text-[10px] font-bold text-slate-600 truncate">${f.name}</div>
+                </div>`
+              : `<button type="button" onclick="previewNoticeFile('${n.id}', ${idx})" class="p-2.5 rounded-xl border border-slate-200 bg-slate-50 hover:bg-blue-50 flex items-center gap-2 text-left">
+                  <i class="fa-solid fa-file-lines text-lg text-blue-600 shrink-0"></i>
+                  <span class="text-xs font-bold text-slate-700 truncate">${f.name}</span>
+                </button>`
+            ).join('')}
+          </div>
+        ` : ''}
+      </div>
+    `).join('');
+  };
+</script>
+</body>
+</html>
