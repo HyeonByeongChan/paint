@@ -694,7 +694,7 @@
                 <input type="file" accept="*/*" multiple class="hidden" onchange="handleNoticeFilesUpload(event)" />
               </label>
             </div>
-            <div id="notice-draft-files" class="flex flex-wrap gap-1.5"></div>
+            <div id="notice-draft-files" class="grid grid-cols-2 gap-2 pt-1"></div>
           </div>
 
           <button type="button" onclick="addNotice()" class="w-full py-2.5 rounded-xl bg-amber-500 hover:bg-amber-600 text-white text-xs font-extrabold shadow-xs">공지 및 문서 날짜별 저장</button>
@@ -2397,16 +2397,35 @@
       const box = document.getElementById('notice-draft-files');
       if (!box) return;
       if (!state.noticeDraftFiles.length) {
-        box.innerHTML = `<span class="text-[11px] text-slate-400">첨부된 문서 파일이 없습니다.</span>`;
+        box.innerHTML = `<div class="col-span-2 text-center text-[11px] text-slate-400 py-2">파일을 선택하면 이곳에 이미지·문서 미리보기가 바로 표시됩니다.</div>`;
         return;
       }
-      box.innerHTML = state.noticeDraftFiles.map((f, idx) => `
-        <div class="flex items-center gap-1.5 bg-slate-100 border border-slate-200 rounded-lg px-2 py-1 text-[11px]">
-          <i class="fa-solid ${f.isImage ? 'fa-image text-emerald-600' : 'fa-file-lines text-blue-600'}"></i>
-          <button type="button" onclick="previewNoticeFileObj('${escHtml(f.uid)}', -1)" class="font-bold text-slate-700 hover:underline max-w-[140px] truncate">${escHtml(f.name)}</button>
-          <button type="button" onclick="removeNoticeDraftFile(${idx})" class="text-rose-500 ml-1"><i class="fa-solid fa-xmark"></i></button>
-        </div>
-      `).join('');
+      box.innerHTML = state.noticeDraftFiles.map((f, idx) => {
+        if (f.isImage) {
+          return `
+            <div class="relative rounded-xl overflow-hidden border border-emerald-300 bg-slate-50 shadow-xs">
+              <img src="${f.dataUrl}" alt="${escHtml(f.name)}" onclick="previewNoticeFileObj('${escHtml(f.uid)}', -1)" class="w-full h-28 object-cover cursor-pointer" />
+              <div class="px-2 py-1 bg-white/95 border-t border-slate-100 flex items-center justify-between gap-1">
+                <span class="text-[10px] font-bold text-slate-700 truncate">${escHtml(f.name)}</span>
+                <span class="text-[10px] font-extrabold text-emerald-600 shrink-0">미리보기</span>
+              </div>
+              <button type="button" onclick="removeNoticeDraftFile(${idx})" class="absolute top-1 right-1 w-5 h-5 rounded-full bg-rose-600 text-white text-[10px] flex items-center justify-center shadow">
+                <i class="fa-solid fa-xmark"></i>
+              </button>
+            </div>`;
+        }
+        return `
+          <div class="relative rounded-xl border border-blue-200 bg-blue-50/50 p-2.5 flex flex-col justify-between gap-1.5 cursor-pointer" onclick="previewNoticeFileObj('${escHtml(f.uid)}', -1)">
+            <div class="flex items-center gap-2 pr-5">
+              <i class="fa-solid fa-file-lines text-lg text-blue-600 shrink-0"></i>
+              <span class="text-[11px] font-bold text-slate-800 line-clamp-2 break-all">${escHtml(f.name)}</span>
+            </div>
+            <span class="text-[10px] font-extrabold text-blue-600">터치하여 미리보기</span>
+            <button type="button" onclick="event.stopPropagation(); removeNoticeDraftFile(${idx})" class="absolute top-1.5 right-1.5 w-5 h-5 rounded-full bg-rose-600 text-white text-[10px] flex items-center justify-center shadow">
+              <i class="fa-solid fa-xmark"></i>
+            </button>
+          </div>`;
+      }).join('');
     }
 
     window.previewNoticeFileObj = (uid, noticeIdx) => {
@@ -2495,12 +2514,16 @@
         const cards = groups[dateKey].map(n => {
           const origIdx = state.notices.indexOf(n);
           const filesHtml = (n.files || []).length ? `
-            <div class="flex flex-wrap gap-1.5 pt-2 border-t border-slate-100">
-              ${n.files.map(f => `
-                <button type="button" onclick="previewNoticeFileObj('${escHtml(f.uid)}', ${origIdx})" class="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl bg-blue-50 hover:bg-blue-100 border border-blue-200 text-blue-800 text-[11px] font-bold">
-                  <i class="fa-solid ${f.isImage ? 'fa-image text-emerald-600' : 'fa-file-lines text-blue-600'}"></i>
-                  <span class="max-w-[150px] truncate">${escHtml(f.name)}</span>
-                  <span class="text-[10px] text-blue-600">미리보기</span>
+            <div class="grid grid-cols-2 gap-2 pt-2 border-t border-slate-100">
+              ${n.files.map(f => f.isImage ? `
+                <div onclick="previewNoticeFileObj('${escHtml(f.uid)}', ${origIdx})" class="rounded-xl overflow-hidden border border-slate-200 bg-slate-50 cursor-pointer">
+                  <img src="${f.dataUrl}" alt="${escHtml(f.name)}" class="w-full h-24 object-cover" />
+                  <div class="px-2 py-1 text-[10px] font-bold text-slate-700 truncate bg-white">${escHtml(f.name)}</div>
+                </div>
+              ` : `
+                <button type="button" onclick="previewNoticeFileObj('${escHtml(f.uid)}', ${origIdx})" class="flex items-center gap-1.5 px-2.5 py-2 rounded-xl bg-blue-50 hover:bg-blue-100 border border-blue-200 text-blue-800 text-[11px] font-bold text-left">
+                  <i class="fa-solid fa-file-lines text-blue-600 shrink-0"></i>
+                  <span class="truncate flex-1">${escHtml(f.name)}</span>
                 </button>
               `).join('')}
             </div>
