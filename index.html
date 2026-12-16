@@ -1039,15 +1039,9 @@
 
     function saveState() {
       try {
-        const data = {
-          workers: state.workers,
-          orders: state.orders,
-          contacts: state.contacts,
-          notices: state.notices,
-          estItems: state.estItems
-        };
-        localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
+        localStorage.setItem(STORAGE_KEY, JSON.stringify({ estItems: state.estItems }));
       } catch (e) {}
+      if (window.fbSync) window.fbSync.push();
     }
 
     function loadState() {
@@ -1056,13 +1050,12 @@
         if (raw) {
           const parsed = JSON.parse(raw);
           if (Array.isArray(parsed.workers) && parsed.workers.length) state.workers = parsed.workers;
-          if (Array.isArray(parsed.orders) && parsed.orders.length) state.orders = parsed.orders;
-          if (Array.isArray(parsed.contacts) && parsed.contacts.length) state.contacts = parsed.contacts;
-          if (Array.isArray(parsed.notices) && parsed.notices.length) state.notices = parsed.notices;
           if (Array.isArray(parsed.estItems) && parsed.estItems.length) state.estItems = parsed.estItems;
         }
       } catch (e) {}
-      if (!state.orders.length) initDefaultOrders();
+      window.__legacyLocal = null;
+      try { window.__legacyLocal = JSON.parse(localStorage.getItem(STORAGE_KEY) || 'null'); } catch (e) {}
+      // 샘플 오더는 만들지 않음 (Firebase 데이터가 기준)
     }
 
     function escHtml(s) {
@@ -1141,10 +1134,31 @@
       return new Blob([arr], { type: mime });
     }
 
-    function readFileAsDataURL(file) {
+    function readFileAsDataURL(file, compress = true) {
       return new Promise((resolve, reject) => {
         const reader = new FileReader();
-        reader.onload = () => resolve(reader.result);
+        reader.onload = () => {
+          const raw = reader.result;
+          const isCompressible = compress && file.type && file.type.startsWith('image/') && !file.type.includes('svg') && !file.type.includes('gif');
+          if (!isCompressible) return resolve(raw);
+          const img = new Image();
+          img.onload = () => {
+            try {
+              const MAX = 1280;
+              const r = Math.min(1, MAX / Math.max(img.width, img.height));
+              const c = document.createElement('canvas');
+              c.width = Math.round(img.width * r);
+              c.height = Math.round(img.height * r);
+              const ctx = c.getContext('2d');
+              ctx.fillStyle = '#fff';
+              ctx.fillRect(0, 0, c.width, c.height);
+              ctx.drawImage(img, 0, 0, c.width, c.height);
+              resolve(c.toDataURL('image/jpeg', 0.72));
+            } catch (e) { resolve(raw); }
+          };
+          img.onerror = () => resolve(raw);
+          img.src = raw;
+        };
         reader.onerror = reject;
         reader.readAsDataURL(file);
       });
@@ -1830,13 +1844,14 @@
       state.supplier.bizItem = document.getElementById('est-sup-bizitem').value.trim();
       state.supplier.address = document.getElementById('est-sup-address').value.trim();
       try { localStorage.setItem('paint_est_supplier_v1', JSON.stringify(state.supplier)); } catch (e) {}
+      if (window.fbSync) window.fbSync.push();
       renderEstimateFormDoc();
     };
 
     window.handleStampUpload = async (e) => {
       const f = (e.target.files || [])[0];
       if (!f) return;
-      state.supplier.stampBase64 = await readFileAsDataURL(f);
+      state.supplier.stampBase64 = await readFileAsDataURL(f, false);
       const prev = document.getElementById('est-stamp-preview');
       prev.src = state.supplier.stampBase64;
       prev.classList.remove('hidden');
@@ -1901,7 +1916,7 @@
         state.savedEstimates.unshift(docObj);
       }
       document.getElementById('est-edit-id').value = docObj.id;
-      try { localStorage.setItem('paint_est_saved_v1', JSON.stringify(state.savedEstimates)); } catch (e) {}
+      if (window.fbSync) window.fbSync.push();
       showToast(`${DOC_TYPES[docObj.docType].name}가 목록에 저장되었습니다.`);
     };
 
@@ -1928,7 +1943,7 @@
 
     window.deleteSavedEstimate = (id) => {
       state.savedEstimates = state.savedEstimates.filter(x => x.id !== id);
-      try { localStorage.setItem('paint_est_saved_v1', JSON.stringify(state.savedEstimates)); } catch (e) {}
+      if (window.fbSync) window.fbSync.push();
       renderEstimateSavedList();
       showToast('문서가 삭제되었습니다.', 'info');
     };
@@ -2587,6 +2602,134 @@
       updateEstimateTotals();
       renderEstimateFormDoc();
     };
+  </script>
+
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js";
+    import { getFirestore, collection, doc, setDoc, deleteDoc, onSnapshot } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
+
+    const firebaseConfig = {
+      apiKey: "AIzaSyBoPd71JfYVJ13yRXxWr8nWMe0PKMLBvLM",
+      authDomain: "paint-1b615.firebaseapp.com",
+      projectId: "paint-1b615",
+      storageBucket: "paint-1b615.firebasestorage.app",
+      messagingSenderId: "622345606778",
+      appId: "1:622345606778:web:612049419ee34419fe0dc3",
+      measurementId: "G-KRFFLVHYZS"
+    };
+    const app = initializeApp(firebaseConfig);
+    const db = getFirestore(app);
+
+    const COLS = {
+      orders: () => state.orders,
+      contacts: () => state.contacts,
+      notices: () => state.notices,
+      estimates: () => state.savedEstimates
+    };
+    const SETTERS = {
+      orders: (v) => { state.orders = v; },
+      contacts: (v) => { state.contacts = v; },
+      notices: (v) => { state.notices = v; },
+      estimates: (v) => { state.savedEstimates = v; }
+    };
+    const synced = { orders: new Map(), contacts: new Map(), notices: new Map(), estimates: new Map(), meta: new Map() };
+    const got = { orders: false, contacts: false, notices: false, estimates: false, meta: false };
+    const MAX_BYTES = 950000;
+
+    const stable = (o) => JSON.stringify(o, (k, v) => (v && typeof v === 'object' && !Array.isArray(v))
+      ? Object.keys(v).sort().reduce((a, kk) => (a[kk] = v[kk], a), {}) : v);
+    const clean = (o) => JSON.parse(JSON.stringify(o));
+    const allReady = () => Object.values(got).every(Boolean);
+
+    function toast(m, t) { if (typeof showToast === 'function') showToast(m, t); }
+
+    function rerender() {
+      ['renderOrderList', 'renderScheduleList', 'renderCalendar', 'renderNotices', 'renderContactBookList', 'renderEstimateSavedList', 'renderChips'].forEach(fn => {
+        try { if (typeof window[fn] === 'function') window[fn](); } catch (e) {}
+      });
+    }
+
+    function push() {
+      if (!allReady()) return;
+      const now = Date.now();
+      Object.keys(COLS).forEach(col => {
+        const items = COLS[col]() || [];
+        const map = synced[col];
+        const ids = new Set();
+        items.forEach((it, i) => {
+          if (!it || !it.id) return;
+          ids.add(it.id);
+          if (!it._ts) {
+            const prev = map.get(it.id);
+            it._ts = prev ? (JSON.parse(prev)._ts || now - i) : now - i;
+          }
+          const data = clean(it);
+          const str = stable(data);
+          if (map.get(it.id) === str) return;
+          if (str.length > MAX_BYTES) { toast('용량이 너무 커서 클라우드 저장 실패 (사진을 줄여주세요): ' + (it.apt || it.title || it.id), 'error'); return; }
+          map.set(it.id, str);
+          setDoc(doc(db, col, String(it.id)), data).catch(e => { map.delete(it.id); toast('저장 실패: ' + e.code, 'error'); });
+        });
+        [...map.keys()].forEach(id => {
+          if (!ids.has(id)) { map.delete(id); deleteDoc(doc(db, col, String(id))).catch(() => {}); }
+        });
+      });
+      // 작업자 / 공급자 정보
+      const meta = { workers: state.workers, supplier: state.supplier };
+      const ms = stable(meta);
+      if (synced.meta.get('app') !== ms && ms.length < MAX_BYTES) {
+        synced.meta.set('app', ms);
+        setDoc(doc(db, 'meta', 'app'), clean(meta)).catch(e => toast('설정 저장 실패: ' + e.code, 'error'));
+      }
+    }
+
+    function migrateIfEmpty(col) {
+      // 클라우드가 비어 있고 예전 로컬 데이터가 있으면 1회 이전
+      const old = window.__legacyLocal;
+      if (!old) return;
+      const key = col === 'estimates' ? null : col;
+      const arr = key && Array.isArray(old[key]) ? old[key] : [];
+      const filtered = arr.filter(x => x && x.id && !/^ord_[123]$/.test(x.id) && !/^c_[123]$/.test(x.id) && x.id !== 'n_1');
+      if (filtered.length) { SETTERS[col](filtered); }
+    }
+
+    Object.keys(COLS).forEach(col => {
+      onSnapshot(collection(db, col), (snap) => {
+        const list = [];
+        synced[col].clear();
+        snap.forEach(d => { const data = d.data(); list.push(data); synced[col].set(d.id, stable(data)); });
+        list.sort((a, b) => (b._ts || 0) - (a._ts || 0));
+        const first = !got[col];
+        got[col] = true;
+        SETTERS[col](list);
+        if (first && !list.length) { migrateIfEmpty(col); }
+        rerender();
+        if (allReady() && first) { setTimeout(push, 0); }
+      }, (err) => toast('Firebase 연결 오류: ' + err.code + ' (Firestore 규칙 확인)', 'error'));
+    });
+
+    onSnapshot(doc(db, 'meta', 'app'), (d) => {
+      const first = !got.meta;
+      got.meta = true;
+      if (d.exists()) {
+        const m = d.data();
+        synced.meta.set('app', stable(m));
+        if (Array.isArray(m.workers) && m.workers.length) state.workers = m.workers;
+        if (m.supplier) {
+          Object.assign(state.supplier, m.supplier);
+          const ids = { company: 'est-sup-company', ceo: 'est-sup-ceo', bizNum: 'est-sup-biznum', phone: 'est-sup-phone', bizType: 'est-sup-biztype', bizItem: 'est-sup-bizitem', address: 'est-sup-address' };
+          const active = document.activeElement && document.activeElement.id;
+          Object.keys(ids).forEach(k => { const el = document.getElementById(ids[k]); if (el && el.id !== active && state.supplier[k] != null) el.value = state.supplier[k]; });
+          const sp = document.getElementById('est-stamp-preview');
+          if (sp && state.supplier.stampBase64) { sp.src = state.supplier.stampBase64; sp.classList.remove('hidden'); }
+          try { renderEstimateFormDoc(); } catch (e) {}
+        }
+        rerender();
+      }
+      if (allReady() && first) setTimeout(push, 0);
+    }, () => {});
+
+    window.fbSync = { push };
   </script>
 </body>
 </html>
