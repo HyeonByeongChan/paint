@@ -8,6 +8,9 @@
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
   <script src="https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-analytics-compat.js"></script>
   <style>
     @import url('https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;600;700;800;900&display=swap');
 
@@ -93,34 +96,113 @@
 <body class="text-slate-900">
   <div class="mobile-shell pb-20">
 
-    <header id="app-header" class="sticky top-0 z-30 bg-slate-900 text-white px-4 py-3 flex items-center justify-between shadow-md">
+    <header id="app-header" class="hidden sticky top-0 z-30 bg-slate-900 text-white px-4 py-3 flex items-center justify-between shadow-md">
       <div class="flex items-center gap-2.5 min-w-0">
         <div class="w-8 h-8 rounded-xl bg-blue-500 flex items-center justify-center font-black text-white shrink-0">
           <i class="fa-solid fa-clipboard-check"></i>
         </div>
         <div class="truncate">
           <div class="flex items-center gap-1.5">
-            <span id="header-company-name" class="font-bold text-base truncate">스마트 도장·단열</span>
-            <span class="text-[10px] bg-amber-400 text-slate-900 font-extrabold px-1.5 py-0.5 rounded-md shrink-0">업그레이드판</span>
+            <span id="header-company-name" class="font-bold text-base truncate">상호명</span>
+            <span id="master-badge" class="hidden text-[10px] bg-amber-400 text-slate-900 font-extrabold px-1.5 py-0.5 rounded-md shrink-0">마스터</span>
           </div>
           <p class="text-[11px] text-slate-400 flex items-center gap-1">
-            <span class="w-2 h-2 rounded-full bg-emerald-400 inline-block animate-pulse"></span>
-            <span>평면도 · 달력팝업 · 견적서 카톡/문자 미리보기 연동</span>
+            <span id="server-sync-dot" class="w-2 h-2 rounded-full bg-amber-400 inline-block"></span>
+            <button type="button" onclick="openServerSetupModal()" id="server-sync-label" class="underline decoration-dotted underline-offset-2 hover:text-white text-left">로컬 저장 모드 (서버 설정)</button>
           </p>
         </div>
       </div>
-      <div class="flex items-center gap-1.5 shrink-0">
-        <button type="button" onclick="openContactBookModal('global')" class="px-2.5 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs font-semibold flex items-center gap-1" title="연락처 주소록">
+      <div class="flex items-center gap-1 shrink-0">
+        <button type="button" onclick="openContactBookModal('global')" class="px-2 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 text-[11px] font-semibold" title="연락처 주소록">
           <i class="fa-solid fa-address-book text-blue-400"></i>
-          <span>주소록</span>
+        </button>
+        <button type="button" onclick="openAuthSettingsModal()" class="px-2.5 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 text-[11px] font-semibold flex items-center gap-1" title="계정 및 비밀번호 변경">
+          <i class="fa-solid fa-gear"></i>
+          <span>설정</span>
+        </button>
+        <button type="button" onclick="logoutApp()" class="px-2 py-2 rounded-xl bg-rose-600/90 hover:bg-rose-600 text-white text-[11px] font-semibold" title="로그아웃">
+          <i class="fa-solid fa-right-from-bracket"></i>
         </button>
       </div>
     </header>
 
     <main class="flex-1">
 
+      <!-- ==================== 1. 오더관리 메인 화면 (로그인 · 공유방 입장) ==================== -->
+      <section id="page-login" class="min-h-[92dvh] flex flex-col justify-center px-6 py-8 bg-gradient-to-b from-slate-900 via-slate-800 to-slate-900 text-white">
+        <div class="text-center space-y-3 mb-8">
+          <div class="w-16 h-16 rounded-2xl bg-blue-600 mx-auto flex items-center justify-center shadow-lg shadow-blue-500/30">
+            <i class="fa-solid fa-clipboard-check text-3xl text-white"></i>
+          </div>
+          <div class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white/10 border border-white/15 text-[11px] font-bold text-blue-200">
+            <span>1. 메인 화면</span>
+            <span>·</span>
+            <span>현장 오더 · 일정 · 견적 통합 공유</span>
+          </div>
+          <h1 class="text-2xl font-black tracking-tight">오더관리 스마트앱</h1>
+          <p class="text-xs text-slate-300 leading-relaxed">
+            동일한 <strong class="text-white">상호</strong>와 <strong class="text-white">비밀번호(4자리 + 특수문자 1개)</strong>를<br />
+            입력한 회원만 2~6페이지에 입장해 데이터를 공유할 수 있습니다.
+          </p>
+        </div>
+
+        <div class="bg-white text-slate-900 rounded-3xl p-5 shadow-2xl space-y-4">
+          <div class="space-y-1.5">
+            <label for="login-company" class="block text-xs font-extrabold text-slate-700">상호 입력 <span class="text-rose-500">*</span></label>
+            <div class="relative">
+              <i class="fa-solid fa-building absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400 text-sm"></i>
+              <input type="text" id="login-company" placeholder="예: 스마트 도장·단열" class="w-full pl-10 pr-3.5 py-3 bg-slate-50 border border-slate-300 rounded-2xl text-sm font-bold outline-none focus:border-blue-600 focus:bg-white transition" />
+            </div>
+          </div>
+
+          <div class="space-y-1.5">
+            <label for="login-pw" class="block text-xs font-extrabold text-slate-700">비밀번호 (4자리 + 특수문자 1개, 총 5자) <span class="text-rose-500">*</span></label>
+            <div class="relative">
+              <i class="fa-solid fa-lock absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400 text-sm"></i>
+              <input type="password" id="login-pw" maxlength="5" placeholder="예: 1234! 또는 ab12@" class="w-full pl-10 pr-10 py-3 bg-slate-50 border border-slate-300 rounded-2xl text-sm font-extrabold tracking-widest outline-none focus:border-blue-600 focus:bg-white transition" />
+              <button type="button" onclick="toggleLoginPwVisibility()" class="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600 text-xs p-1" aria-label="비밀번호 표시 토글">
+                <i id="login-pw-eye" class="fa-solid fa-eye"></i>
+              </button>
+            </div>
+            <p class="text-[11px] text-slate-500">영문·숫자 <strong>4자리</strong>와 특수문자 <strong>1개</strong>(예: ! @ # $ % *)를 조합하세요.</p>
+          </div>
+
+          <div id="login-error-box" class="hidden rounded-2xl bg-rose-50 border border-rose-200 px-3.5 py-2.5 text-xs font-bold text-rose-700 flex items-start gap-2">
+            <i class="fa-solid fa-shield-halved text-rose-600 mt-0.5 shrink-0"></i>
+            <span id="login-error-text"></span>
+          </div>
+
+          <button type="button" onclick="handleLoginSubmit()" class="w-full py-3.5 rounded-2xl bg-blue-600 hover:bg-blue-700 active:scale-[0.99] text-white font-black text-sm shadow-lg shadow-blue-600/25 transition flex items-center justify-center gap-2">
+            <i class="fa-solid fa-right-to-bracket"></i>
+            <span>접속 및 공유방 입장 (2~6페이지)</span>
+          </button>
+
+          <div class="pt-2 border-t border-slate-100 space-y-1.5 text-[11px] text-slate-500">
+            <div class="flex items-start gap-1.5">
+              <i class="fa-solid fa-crown text-amber-500 mt-0.5 shrink-0"></i>
+              <span><strong>최초 등록자(마스터)</strong>만 해당 상호의 비밀번호를 변경할 수 있습니다.</span>
+            </div>
+            <div class="flex items-start gap-1.5">
+              <i class="fa-solid fa-ban text-rose-500 mt-0.5 shrink-0"></i>
+              <span>상호 또는 비밀번호가 하나라도 틀리면 접근이 차단됩니다.</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="mt-5 text-center space-y-2 text-[11px] text-slate-400">
+          <div id="login-room-status">등록된 공유방 확인 중...</div>
+          <div>
+            <button type="button" onclick="openServerSetupModal()" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-white/10 hover:bg-white/20 border border-white/15 text-blue-200 font-bold transition">
+              <i class="fa-solid fa-cloud"></i>
+              <span id="login-server-btn-text">서버 실시간 공유 설정 (Firebase)</span>
+            </button>
+          </div>
+          <div>기기 ID: <span id="login-device-id" class="font-mono text-slate-300">-</span></div>
+        </div>
+      </section>
+
       <!-- ==================== 2. 오더 등록 탭 ==================== -->
-      <section id="page-order-reg" class="p-4 space-y-5">
+      <section id="page-order-reg" class="hidden p-4 space-y-5">
         <div class="flex items-center justify-between">
           <div>
             <h2 class="text-xl font-black text-slate-900 flex items-center gap-2">
@@ -713,7 +795,7 @@
 
     </main>
 
-    <nav id="app-bottom-nav" class="fixed bottom-0 left-1/2 -translate-x-1/2 w-full max-w-[480px] z-30 bg-white border-t border-slate-200 grid grid-cols-5 py-1.5 shadow-[0_-4px_20px_rgba(15,23,42,0.06)]">
+    <nav id="app-bottom-nav" class="hidden fixed bottom-0 left-1/2 -translate-x-1/2 w-full max-w-[480px] z-30 bg-white border-t border-slate-200 grid grid-cols-5 py-1.5 shadow-[0_-4px_20px_rgba(15,23,42,0.06)]">
       <button type="button" onclick="switchMainTab('order-reg')" data-tab="order-reg" class="nav-btn flex flex-col items-center justify-center py-1 text-blue-600 font-extrabold">
         <i class="fa-solid fa-pen-to-square text-base"></i>
         <span class="text-[10px] mt-0.5">2.오더등록</span>
@@ -909,7 +991,111 @@
     </div>
   </div>
 
-  <div id="toast-container" class="fixed top-16 left-1/2 -translate-x-1/2 z-[100] w-[90%] max-w-[420px] space-y-2 pointer-events-none"></div>
+  <!-- 모달 7: 계정 및 마스터 전용 비밀번호 변경 모달 -->
+  <div id="modal-auth-settings" class="fixed inset-0 bg-slate-900/60 backdrop-blur-xs z-[70] hidden items-center justify-center p-4">
+    <div class="bg-white rounded-3xl w-full max-w-sm overflow-hidden shadow-2xl">
+      <div class="p-4 border-b border-slate-100 flex items-center justify-between bg-slate-50">
+        <h3 class="font-black text-slate-900 text-base flex items-center gap-2">
+          <i class="fa-solid fa-user-shield text-blue-600"></i>
+          <span>계정 및 비밀번호 설정</span>
+        </h3>
+        <button type="button" onclick="closeModal('modal-auth-settings')" class="w-8 h-8 rounded-full bg-slate-200/70 text-slate-600 flex items-center justify-center">
+          <i class="fa-solid fa-xmark"></i>
+        </button>
+      </div>
+      <div class="p-4 space-y-3.5">
+        <div class="bg-slate-50 border border-slate-200 rounded-2xl p-3 space-y-1 text-xs">
+          <div class="flex items-center justify-between">
+            <span class="text-slate-500 font-semibold">접속 상호</span>
+            <span id="settings-company-label" class="font-black text-slate-900">-</span>
+          </div>
+          <div class="flex items-center justify-between">
+            <span class="text-slate-500 font-semibold">권한 등급</span>
+            <span id="settings-role-label" class="font-extrabold px-2 py-0.5 rounded-md text-[11px]">-</span>
+          </div>
+          <div class="flex items-center justify-between">
+            <span class="text-slate-500 font-semibold">내 기기 ID</span>
+            <span id="settings-device-id" class="font-mono text-[11px] text-slate-600">-</span>
+          </div>
+        </div>
+
+        <!-- 마스터 전용 비번 변경 폼 -->
+        <div id="master-pw-change-box" class="hidden space-y-2.5 border-t border-slate-100 pt-3">
+          <h4 class="text-xs font-black text-slate-800 flex items-center gap-1.5">
+            <i class="fa-solid fa-crown text-amber-500"></i>
+            <span>비밀번호 변경 (최초 등록 마스터 전용)</span>
+          </h4>
+          <input type="password" id="change-pw-current" maxlength="5" placeholder="현재 비밀번호 (5자리)" class="w-full px-3 py-2.5 bg-slate-50 border border-slate-300 rounded-xl text-xs font-bold outline-none focus:border-blue-500" />
+          <input type="password" id="change-pw-new" maxlength="5" placeholder="새 비밀번호 (영문/숫자 4자 + 특수문자 1개)" class="w-full px-3 py-2.5 bg-slate-50 border border-slate-300 rounded-xl text-xs font-bold outline-none focus:border-blue-500" />
+          <input type="password" id="change-pw-confirm" maxlength="5" placeholder="새 비밀번호 확인" class="w-full px-3 py-2.5 bg-slate-50 border border-slate-300 rounded-xl text-xs font-bold outline-none focus:border-blue-500" />
+          <button type="button" onclick="handleMasterChangePassword()" class="w-full py-2.5 rounded-xl bg-amber-500 hover:bg-amber-600 text-slate-900 text-xs font-black transition">
+            비밀번호 변경 저장
+          </button>
+        </div>
+
+        <!-- 일반 회원 잠금 안내 -->
+        <div id="member-pw-locked-box" class="hidden rounded-2xl bg-slate-100 border border-slate-200 p-3 text-xs text-slate-600 flex items-start gap-2">
+          <i class="fa-solid fa-lock text-slate-500 mt-0.5 shrink-0"></i>
+          <span>최초로 상호와 비밀번호를 등록한 <strong>마스터 회원</strong>만 비밀번호를 변경할 수 있습니다.</span>
+        </div>
+
+        <button type="button" onclick="closeModal('modal-auth-settings'); openServerSetupModal();" class="w-full py-2.5 rounded-xl bg-blue-50 hover:bg-blue-100 border border-blue-200 text-blue-700 text-xs font-extrabold flex items-center justify-center gap-1.5">
+          <i class="fa-solid fa-cloud"></i> 서버 실시간 공유 설정 (Firebase)
+        </button>
+        <button type="button" onclick="closeModal('modal-auth-settings')" class="w-full py-2.5 rounded-xl bg-slate-200 text-slate-700 text-xs font-bold">닫기</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 모달 8: 서버 실시간 공유 설정 (Firebase Firestore 연동) -->
+  <div id="modal-server-setup" class="fixed inset-0 bg-slate-900/65 backdrop-blur-xs z-[75] hidden items-center justify-center p-4">
+    <div class="bg-white rounded-3xl w-full max-w-md overflow-hidden shadow-2xl">
+      <div class="p-4 border-b border-slate-100 flex items-center justify-between bg-slate-900 text-white">
+        <h3 class="font-black text-base flex items-center gap-2">
+          <i class="fa-solid fa-cloud text-blue-400"></i>
+          <span>서버 실시간 공유 설정</span>
+        </h3>
+        <button type="button" onclick="closeModal('modal-server-setup')" class="w-8 h-8 rounded-full bg-slate-700 text-slate-200 flex items-center justify-center">
+          <i class="fa-solid fa-xmark"></i>
+        </button>
+      </div>
+      <div class="p-4 space-y-3 max-h-[80vh] overflow-y-auto">
+        <div id="server-status-banner" class="rounded-2xl p-3 text-xs font-bold border bg-amber-50 border-amber-200 text-amber-800">
+          현재 <strong>로컬 저장 모드</strong>입니다. 아래에 Firebase 설정(JSON)을 넣으면 여러 스마트폰/PC에서 동일 상호·비밀번호로 실시간 공유됩니다.
+        </div>
+
+        <div class="space-y-1.5">
+          <label for="firebase-config-input" class="block text-xs font-extrabold text-slate-700">Firebase Config JSON 붙여넣기</label>
+          <textarea id="firebase-config-input" rows="7" placeholder='{
+  "apiKey": "AIza...",
+  "authDomain": "your-app.firebaseapp.com",
+  "projectId": "your-app",
+  "storageBucket": "your-app.appspot.com",
+  "messagingSenderId": "123456789",
+  "appId": "1:123456789:web:abcdef"
+}' class="w-full p-3 bg-slate-50 border border-slate-300 rounded-2xl text-[11px] font-mono outline-none focus:border-blue-600"></textarea>
+        </div>
+
+        <details class="bg-slate-50 border border-slate-200 rounded-2xl p-3 text-[11px] text-slate-600 space-y-1">
+          <summary class="font-bold text-slate-800 cursor-pointer">Firebase 무료 서버 연결 방법</summary>
+          <p class="pt-1">1. Firebase 콘솔에서 프로젝트 생성 후 <strong>Firestore Database</strong>를 시작합니다.</p>
+          <p>2. 프로젝트 설정 → 웹 앱 추가에서 나온 <code>firebaseConfig</code> 객체를 위 칸에 JSON 형태로 붙여넣고 <strong>서버 연결 및 저장</strong>을 누릅니다.</p>
+          <p>3. 동일한 설정을 팀원 기기에 한 번만 입력하면 같은 상호·비밀번호로 모든 오더, 달력, 견적서, 공지사항이 실시간 동기화됩니다.</p>
+        </details>
+
+        <div class="grid grid-cols-2 gap-2 pt-1">
+          <button type="button" onclick="saveAndConnectServer()" class="py-3 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs font-black flex items-center justify-center gap-1.5">
+            <i class="fa-solid fa-plug"></i> 서버 연결 및 저장
+          </button>
+          <button type="button" onclick="disconnectServer()" class="py-3 rounded-xl bg-slate-200 hover:bg-slate-300 text-slate-700 text-xs font-bold">
+            로컬 모드로 전환
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div id="toast-container"   class="fixed top-16 left-1/2 -translate-x-1/2 z-[100] w-[90%] max-w-[420px] space-y-2 pointer-events-none"></div>
 
   <script>
     function createSampleFloorplanDataUrl() {
@@ -1037,6 +1223,453 @@
       ];
     }
 
+    // ==================== 1. 오더관리 메인(로그인 · 마스터 권한 · 공유방) ====================
+    const AUTH_ROOMS_KEY = 'paint_auth_rooms_v1';
+    const DEVICE_ID_KEY = 'paint_device_id_v1';
+    const SESSION_KEY = 'paint_active_session_v1';
+    const FIREBASE_CFG_KEY = 'paint_firebase_config_v1';
+
+    // ★ 사용자 Firebase 주소 코드 기본 내장
+    const DEFAULT_FIREBASE_CONFIG = {
+      apiKey: "AIzaSyBoPd71JfYVJ13yRXxWr8nWMe0PKMLBvLM",
+      authDomain: "paint-1b615.firebaseapp.com",
+      projectId: "paint-1b615",
+      storageBucket: "paint-1b615.firebasestorage.app",
+      messagingSenderId: "622345606778",
+      appId: "1:622345606778:web:612049419ee34419fe0dc3",
+      measurementId: "G-KRFFLVHYZS"
+    };
+
+    let fbApp = null;
+    let fbDb = null;
+    let fbAnalytics = null;
+    let fbUnsubRoom = null;
+    let isRemoteApplying = false;
+
+    function getSavedFirebaseConfig() {
+      try {
+        const raw = localStorage.getItem(FIREBASE_CFG_KEY);
+        return raw ? JSON.parse(raw) : DEFAULT_FIREBASE_CONFIG;
+      } catch (e) {
+        return DEFAULT_FIREBASE_CONFIG;
+      }
+    }
+
+    function updateServerStatusUI() {
+      const connected = !!fbDb;
+      const dot = document.getElementById('server-sync-dot');
+      const label = document.getElementById('server-sync-label');
+      const loginBtnText = document.getElementById('login-server-btn-text');
+      const banner = document.getElementById('server-status-banner');
+      if (dot) {
+        dot.className = connected
+          ? 'w-2 h-2 rounded-full bg-emerald-400 inline-block animate-pulse'
+          : 'w-2 h-2 rounded-full bg-amber-400 inline-block';
+      }
+      if (label) {
+        label.textContent = connected ? '실시간 서버 공유 연결됨' : '로컬 저장 모드 (서버 설정)';
+      }
+      if (loginBtnText) {
+        loginBtnText.textContent = connected ? '서버 연결됨 (설정 확인)' : '서버 실시간 공유 설정 (Firebase)';
+      }
+      if (banner) {
+        if (connected) {
+          banner.className = 'rounded-2xl p-3 text-xs font-bold border bg-emerald-50 border-emerald-200 text-emerald-800';
+          banner.innerHTML = '<strong>실시간 서버 공유 연결됨</strong> — 동일 상호·비밀번호를 입력한 모든 기기가 데이터를 실시간으로 공유합니다.';
+        } else {
+          banner.className = 'rounded-2xl p-3 text-xs font-bold border bg-amber-50 border-amber-200 text-amber-800';
+          banner.innerHTML = '현재 <strong>로컬 저장 모드</strong>입니다. 아래에 Firebase 설정(JSON)을 넣으면 여러 스마트폰/PC에서 동일 상호·비밀번호로 실시간 공유됩니다.';
+        }
+      }
+    }
+
+    function initFirebaseFromConfig(cfg) {
+      if (!cfg || !cfg.apiKey || !cfg.projectId) return false;
+      if (typeof window.firebase === 'undefined' || !window.firebase.firestore) return false;
+      try {
+        if (window.firebase.apps && window.firebase.apps.length > 0) {
+          fbApp = window.firebase.app();
+        } else {
+          fbApp = window.firebase.initializeApp(cfg);
+        }
+        fbDb = window.firebase.firestore();
+        if (typeof window.firebase.analytics === 'function' && cfg.measurementId) {
+          try { fbAnalytics = window.firebase.analytics(); } catch (e) {}
+        }
+        updateServerStatusUI();
+        return true;
+      } catch (e) {
+        console.warn('Firebase init failed:', e);
+        fbDb = null;
+        updateServerStatusUI();
+        return false;
+      }
+    }
+
+    function stopRoomRealtimeSync() {
+      if (typeof fbUnsubRoom === 'function') {
+        try { fbUnsubRoom(); } catch (e) {}
+        fbUnsubRoom = null;
+      }
+    }
+
+    function startRoomRealtimeSync(companyKey) {
+      stopRoomRealtimeSync();
+      if (!fbDb || !companyKey) return;
+      try {
+        fbUnsubRoom = fbDb.collection('paint_order_rooms').doc(companyKey).onSnapshot((docSnap) => {
+          if (!docSnap.exists) return;
+          const d = docSnap.data() || {};
+          isRemoteApplying = true;
+          try {
+            if (Array.isArray(d.workers) && d.workers.length) state.workers = d.workers;
+            if (Array.isArray(d.orders)) state.orders = d.orders;
+            if (Array.isArray(d.contacts)) state.contacts = d.contacts;
+            if (Array.isArray(d.notices)) state.notices = d.notices;
+            if (Array.isArray(d.estItems) && d.estItems.length) state.estItems = d.estItems;
+            if (Array.isArray(d.savedEstimates)) state.savedEstimates = d.savedEstimates;
+            if (d.supplier && typeof d.supplier === 'object') Object.assign(state.supplier, d.supplier);
+            renderChips();
+            renderOrderAlbum();
+            renderOrderList();
+            renderCalendar();
+            renderEstimateItems();
+            updateEstimateTotals();
+            renderEstimateFormDoc();
+            renderEstimateSavedList();
+            renderNotices();
+          } finally {
+            isRemoteApplying = false;
+          }
+        }, (err) => {
+          console.warn('Realtime sync error:', err);
+        });
+      } catch (e) {}
+    }
+
+    function pushStateToServer() {
+      if (!fbDb || !state.companyKey || isRemoteApplying) return;
+      try {
+        fbDb.collection('paint_order_rooms').doc(state.companyKey).set({
+          company: state.company,
+          workers: state.workers,
+          orders: state.orders,
+          contacts: state.contacts,
+          notices: state.notices,
+          estItems: state.estItems,
+          savedEstimates: state.savedEstimates || [],
+          supplier: state.supplier || {},
+          updatedAt: Date.now(),
+          updatedBy: currentDeviceId
+        }, { merge: true }).catch((e) => console.warn('pushStateToServer error:', e));
+      } catch (e) {}
+    }
+
+    window.openServerSetupModal = () => {
+      const saved = getSavedFirebaseConfig();
+      const inp = document.getElementById('firebase-config-input');
+      if (inp && saved) inp.value = JSON.stringify(saved, null, 2);
+      updateServerStatusUI();
+      openModal('modal-server-setup');
+    };
+
+    window.saveAndConnectServer = () => {
+      const raw = (document.getElementById('firebase-config-input').value || '').trim();
+      if (!raw) return showToast('Firebase Config JSON을 입력해 주세요.', 'error');
+      let cfg;
+      try {
+        cfg = JSON.parse(raw);
+      } catch (e) {
+        return showToast('올바른 JSON 형식이 아닙니다. 따옴표와 괄호를 확인해 주세요.', 'error');
+      }
+      if (!cfg.apiKey || !cfg.projectId) {
+        return showToast('apiKey와 projectId 항목이 반드시 포함되어야 합니다.', 'error');
+      }
+      try { localStorage.setItem(FIREBASE_CFG_KEY, JSON.stringify(cfg)); } catch (e) {}
+      const ok = initFirebaseFromConfig(cfg);
+      if (ok) {
+        if (state.loggedIn && state.companyKey) {
+          pushStateToServer();
+          startRoomRealtimeSync(state.companyKey);
+        }
+        closeModal('modal-server-setup');
+        showToast('실시간 서버 공유가 연결되었습니다!');
+      } else {
+        showToast('서버 SDK 연결에 실패했습니다. 네트워크 연결과 설정값을 확인해 주세요.', 'error');
+      }
+    };
+
+    window.disconnectServer = () => {
+      stopRoomRealtimeSync();
+      fbDb = null;
+      try { localStorage.removeItem(FIREBASE_CFG_KEY); } catch (e) {}
+      updateServerStatusUI();
+      closeModal('modal-server-setup');
+      showToast('로컬 저장 모드로 전환되었습니다.', 'info');
+    };
+
+    function getDeviceId() {
+      try {
+        let id = localStorage.getItem(DEVICE_ID_KEY);
+        if (!id) {
+          id = 'DEV-' + Math.random().toString(36).slice(2, 8).toUpperCase() + '-' + Date.now().toString(36).slice(-4).toUpperCase();
+          localStorage.setItem(DEVICE_ID_KEY, id);
+        }
+        return id;
+      } catch (e) {
+        return 'DEV-LOCAL';
+      }
+    }
+
+    const currentDeviceId = getDeviceId();
+    state.loggedIn = false;
+    state.companyKey = '';
+    state.isMaster = false;
+
+    function normalizeCompanyKey(name) {
+      return String(name || '').trim().toLowerCase().replace(/\s+/g, '');
+    }
+
+    function getAuthRooms() {
+      try {
+        return JSON.parse(localStorage.getItem(AUTH_ROOMS_KEY) || '{}') || {};
+      } catch (e) {
+        return {};
+      }
+    }
+
+    function saveAuthRooms(rooms) {
+      try {
+        localStorage.setItem(AUTH_ROOMS_KEY, JSON.stringify(rooms));
+      } catch (e) {}
+    }
+
+    function validateRoomPassword(pw) {
+      if (!pw || pw.length !== 5) return false;
+      const alnumMatches = pw.match(/[a-zA-Z0-9]/g) || [];
+      const specialMatches = pw.match(/[^a-zA-Z0-9\s]/g) || [];
+      return alnumMatches.length === 4 && specialMatches.length === 1;
+    }
+
+    function getActiveStorageKey() {
+      return state.companyKey ? `${STORAGE_KEY}_${state.companyKey}` : STORAGE_KEY;
+    }
+
+    function showLoginError(msg) {
+      const box = document.getElementById('login-error-box');
+      const txt = document.getElementById('login-error-text');
+      if (!box || !txt) return;
+      txt.textContent = msg;
+      box.classList.remove('hidden');
+    }
+
+    function hideLoginError() {
+      const box = document.getElementById('login-error-box');
+      if (box) box.classList.add('hidden');
+    }
+
+    function updateLoginStatusText() {
+      const rooms = getAuthRooms();
+      const count = Object.keys(rooms).length;
+      const statusEl = document.getElementById('login-room-status');
+      const devEl = document.getElementById('login-device-id');
+      if (statusEl) {
+        statusEl.textContent = count > 0
+          ? `현재 브라우저에 등록된 공유방: ${count}개 (동일 상호·비번으로 입장)`
+          : '등록된 공유방이 없습니다. 최초 입력 시 마스터로 등록됩니다.';
+      }
+      if (devEl) devEl.textContent = currentDeviceId;
+    }
+
+    window.toggleLoginPwVisibility = () => {
+      const inp = document.getElementById('login-pw');
+      const eye = document.getElementById('login-pw-eye');
+      if (!inp || !eye) return;
+      const show = inp.type === 'password';
+      inp.type = show ? 'text' : 'password';
+      eye.className = show ? 'fa-solid fa-eye-slash' : 'fa-solid fa-eye';
+    };
+
+    function enterAppWithSession(companyName, companyKey, isMaster) {
+      state.loggedIn = true;
+      state.company = companyName;
+      state.companyKey = companyKey;
+      state.isMaster = !!isMaster;
+
+      document.getElementById('page-login').classList.add('hidden');
+      document.getElementById('app-header').classList.remove('hidden');
+      document.getElementById('app-bottom-nav').classList.remove('hidden');
+      document.getElementById('header-company-name').textContent = companyName;
+      document.getElementById('master-badge').classList.toggle('hidden', !state.isMaster);
+
+      try {
+        sessionStorage.setItem(SESSION_KEY, JSON.stringify({ companyName, companyKey, isMaster: state.isMaster }));
+      } catch (e) {}
+
+      loadState();
+      renderChips();
+      renderOrderAlbum();
+      renderOrderList();
+      renderCalendar();
+      renderEstimateItems();
+      updateEstimateTotals();
+      renderEstimateFormDoc();
+      renderNotices();
+      switchMainTab('order-reg');
+    }
+
+    window.handleLoginSubmit = async () => {
+      hideLoginError();
+      const companyRaw = document.getElementById('login-company').value.trim();
+      const pw = document.getElementById('login-pw').value.trim();
+
+      if (!companyRaw) {
+        return showLoginError('상호를 입력해 주세요. 상호와 비밀번호가 모두 일치해야 입장할 수 있습니다.');
+      }
+      if (!validateRoomPassword(pw)) {
+        return showLoginError('비밀번호는 영문/숫자 4자리와 특수문자 1개(총 5자리) 조합이어야 합니다. (예: 1234!)');
+      }
+
+      const key = normalizeCompanyKey(companyRaw);
+
+      // Firebase 서버가 연결되어 있으면 서버에서 공유방 검증/생성
+      if (fbDb) {
+        try {
+          const authRef = fbDb.collection('paint_auth_rooms').doc(key);
+          const snap = await authRef.get();
+          if (!snap.exists) {
+            await authRef.set({
+              company: companyRaw,
+              password: pw,
+              masterDeviceId: currentDeviceId,
+              createdAt: Date.now()
+            });
+            enterAppWithSession(companyRaw, key, true);
+            startRoomRealtimeSync(key);
+            showToast(`'${companyRaw}' 서버 공유방이 생성되었습니다. (마스터 등록)`);
+            return;
+          }
+          const remote = snap.data() || {};
+          if (remote.password !== pw || (remote.company || '').trim() !== companyRaw) {
+            return showLoginError('상호 또는 비밀번호가 일치하지 않습니다. 서버에서 접근이 차단되었습니다.');
+          }
+          const isMaster = remote.masterDeviceId === currentDeviceId;
+          enterAppWithSession(remote.company, key, isMaster);
+          startRoomRealtimeSync(key);
+          showToast(isMaster
+            ? `'${remote.company}' 마스터 권한으로 서버 공유방에 입장했습니다.`
+            : `'${remote.company}' 서버 공유방에 입장했습니다.`);
+          return;
+        } catch (err) {
+          console.warn('Server auth error, fallback local:', err);
+          return showLoginError('서버 인증 중 오류가 발생했습니다. Firebase 설정과 Firestore 보안 규칙을 확인해 주세요.');
+        }
+      }
+
+      // 로컬 저장 모드
+      const rooms = getAuthRooms();
+      const existing = rooms[key];
+
+      if (!existing) {
+        rooms[key] = {
+          company: companyRaw,
+          password: pw,
+          masterDeviceId: currentDeviceId,
+          createdAt: Date.now()
+        };
+        saveAuthRooms(rooms);
+        enterAppWithSession(companyRaw, key, true);
+        showToast(`'${companyRaw}' 최초 마스터로 등록되었습니다. (2~6페이지 입장 완료)`);
+        return;
+      }
+
+      if (existing.password !== pw || existing.company.trim() !== companyRaw) {
+        return showLoginError('상호 또는 비밀번호가 일치하지 않습니다. 접근이 차단되었습니다.');
+      }
+
+      const isMaster = existing.masterDeviceId === currentDeviceId;
+      enterAppWithSession(existing.company, key, isMaster);
+      showToast(isMaster
+        ? `'${existing.company}' 마스터 권한으로 입장했습니다.`
+        : `'${existing.company}' 공유방에 입장했습니다.`);
+    };
+
+    window.logoutApp = () => {
+      stopRoomRealtimeSync();
+      state.loggedIn = false;
+      try { sessionStorage.removeItem(SESSION_KEY); } catch (e) {}
+      document.getElementById('app-header').classList.add('hidden');
+      document.getElementById('app-bottom-nav').classList.add('hidden');
+      ['order-reg', 'schedule', 'calendar', 'estimate', 'notice'].forEach(t => {
+        const sec = document.getElementById(`page-${t}`);
+        if (sec) sec.classList.add('hidden');
+      });
+      document.getElementById('page-login').classList.remove('hidden');
+      document.getElementById('login-pw').value = '';
+      hideLoginError();
+      const savedCfg = getSavedFirebaseConfig();
+      if (savedCfg) initFirebaseFromConfig(savedCfg);
+      updateServerStatusUI();
+      updateLoginStatusText();
+      showToast('로그아웃되어 메인 화면으로 이동했습니다.', 'info');
+    };
+
+    window.openAuthSettingsModal = () => {
+      if (!state.loggedIn) return;
+      document.getElementById('settings-company-label').textContent = state.company;
+      document.getElementById('settings-device-id').textContent = currentDeviceId;
+      const roleEl = document.getElementById('settings-role-label');
+      const masterBox = document.getElementById('master-pw-change-box');
+      const lockedBox = document.getElementById('member-pw-locked-box');
+
+      if (state.isMaster) {
+        roleEl.textContent = '마스터 (최초 등록자)';
+        roleEl.className = 'font-extrabold px-2 py-0.5 rounded-md text-[11px] bg-amber-100 text-amber-800';
+        masterBox.classList.remove('hidden');
+        lockedBox.classList.add('hidden');
+        document.getElementById('change-pw-current').value = '';
+        document.getElementById('change-pw-new').value = '';
+        document.getElementById('change-pw-confirm').value = '';
+      } else {
+        roleEl.textContent = '일반 공유 회원';
+        roleEl.className = 'font-extrabold px-2 py-0.5 rounded-md text-[11px] bg-blue-100 text-blue-700';
+        masterBox.classList.add('hidden');
+        lockedBox.classList.remove('hidden');
+      }
+      openModal('modal-auth-settings');
+    };
+
+    window.handleMasterChangePassword = () => {
+      if (!state.isMaster) return showToast('최초 등록자(마스터)만 비밀번호를 변경할 수 있습니다.', 'error');
+      const curPw = document.getElementById('change-pw-current').value.trim();
+      const newPw = document.getElementById('change-pw-new').value.trim();
+      const confPw = document.getElementById('change-pw-confirm').value.trim();
+
+      const rooms = getAuthRooms();
+      const room = rooms[state.companyKey];
+      if (!room || room.masterDeviceId !== currentDeviceId) {
+        return showToast('마스터 권한 확인에 실패했습니다.', 'error');
+      }
+      if (room.password !== curPw) {
+        return showToast('현재 비밀번호가 일치하지 않습니다.', 'error');
+      }
+      if (!validateRoomPassword(newPw)) {
+        return showToast('새 비밀번호는 영문/숫자 4자리 + 특수문자 1개(총 5자)여야 합니다.', 'error');
+      }
+      if (newPw !== confPw) {
+        return showToast('새 비밀번호 확인이 일치하지 않습니다.', 'error');
+      }
+
+      room.password = newPw;
+      rooms[state.companyKey] = room;
+      saveAuthRooms(rooms);
+      if (fbDb) {
+        fbDb.collection('paint_auth_rooms').doc(state.companyKey).update({ password: newPw }).catch((e) => console.warn(e));
+      }
+      closeModal('modal-auth-settings');
+      showToast('비밀번호가 변경되었습니다. 다음 접속부터 새 비밀번호를 사용하세요.');
+    };
+
     function saveState() {
       try {
         const data = {
@@ -1046,13 +1679,15 @@
           notices: state.notices,
           estItems: state.estItems
         };
-        localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
+        localStorage.setItem(getActiveStorageKey(), JSON.stringify(data));
       } catch (e) {}
+      pushStateToServer();
     }
 
     function loadState() {
+      state.orders = [];
       try {
-        const raw = localStorage.getItem(STORAGE_KEY);
+        const raw = localStorage.getItem(getActiveStorageKey());
         if (raw) {
           const parsed = JSON.parse(raw);
           if (Array.isArray(parsed.workers) && parsed.workers.length) state.workers = parsed.workers;
@@ -1151,6 +1786,10 @@
     }
 
     window.switchMainTab = (tab) => {
+      if (!state.loggedIn) {
+        showToast('먼저 메인 화면에서 상호와 비밀번호를 입력해 주세요.', 'error');
+        return;
+      }
       state.activeTab = tab;
       ['order-reg', 'schedule', 'calendar', 'estimate', 'notice'].forEach(t => {
         const sec = document.getElementById(`page-${t}`);
@@ -1406,8 +2045,7 @@
       const customIns = document.getElementById('order-insulation-custom').value.trim();
       const insList = [...state.selectedInsulations, ...(customIns ? [customIns] : [])].join(', ');
 
-      return `[현장 오더 공유]
-■ 일시: ${date} (${state.ampm})
+      return `■ 일시: ${date} (${state.ampm})
 ■ 담당: ${state.selectedWorker}
 ■ 현장: ${apt} ${dong} ${ho}
 ■ 주소: ${addr || '-'}
@@ -1594,7 +2232,7 @@
 
         if (navigator.share && navigator.canShare && navigator.canShare({ files })) {
           try {
-            await navigator.share({ title: `${state.company} 오더 공유`, text: msg, files });
+            await navigator.share({ title: state.company, text: msg, files });
             closeModal('modal-order-share');
             return showToast('선택한 이미지와 오더가 공유되었습니다.');
           } catch (err) {
@@ -2553,6 +3191,10 @@
     }
 
     window.onload = () => {
+      // ★ 페이지 로드 시 Firebase 자동 연결
+      const activeCfg = getSavedFirebaseConfig();
+      if (activeCfg) initFirebaseFromConfig(activeCfg);
+
       loadState();
       document.getElementById('order-date').value = todayStr;
       document.getElementById('est-date').value = todayStr;
@@ -2579,13 +3221,34 @@
         sp.classList.remove('hidden');
       }
 
-      renderChips();
-      renderOrderAlbum();
-      renderOrderList();
-      renderCalendar();
-      renderEstimateItems();
-      updateEstimateTotals();
-      renderEstimateFormDoc();
+      updateLoginStatusText();
+      const loginPwEl = document.getElementById('login-pw');
+      if (loginPwEl) {
+        loginPwEl.addEventListener('keydown', (e) => {
+          if (e.key === 'Enter') handleLoginSubmit();
+        });
+      }
+
+      // 동일 세션 유지 확인 (없으면 1. 메인 화면 표시)
+      let restored = false;
+      try {
+        const sRaw = sessionStorage.getItem(SESSION_KEY);
+        if (sRaw) {
+          const sess = JSON.parse(sRaw);
+          const rooms = getAuthRooms();
+          const room = rooms[sess.companyKey];
+          if (room && room.company === sess.companyName) {
+            enterAppWithSession(room.company, sess.companyKey, room.masterDeviceId === currentDeviceId);
+            restored = true;
+          }
+        }
+      } catch (e) {}
+
+      if (!restored) {
+        document.getElementById('page-login').classList.remove('hidden');
+        document.getElementById('app-header').classList.add('hidden');
+        document.getElementById('app-bottom-nav').classList.add('hidden');
+      }
     };
   </script>
 </body>
