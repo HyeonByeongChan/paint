@@ -1219,6 +1219,16 @@
     const DEVICE_ID_KEY = 'paint_device_id_v1';
     const SESSION_KEY = 'paint_active_session_v1';
     const FIREBASE_CFG_KEY = 'paint_firebase_config_v1';
+    const FIREBASE_DISCONNECTED_KEY = 'paint_firebase_disconnected_v1';
+    const DEFAULT_FIREBASE_CONFIG = {
+      apiKey: "AIzaSyBoPd71JfYVJ13yRXxWr8nWMe0PKMLBvLM",
+      authDomain: "paint-1b615.firebaseapp.com",
+      projectId: "paint-1b615",
+      storageBucket: "paint-1b615.firebasestorage.app",
+      messagingSenderId: "622345606778",
+      appId: "1:622345606778:web:612049419ee34419fe0dc3",
+      measurementId: "G-KRFFLVHYZS"
+    };
 
     let fbApp = null;
     let fbDb = null;
@@ -1227,10 +1237,11 @@
 
     function getSavedFirebaseConfig() {
       try {
+        if (localStorage.getItem(FIREBASE_DISCONNECTED_KEY) === '1') return null;
         const raw = localStorage.getItem(FIREBASE_CFG_KEY);
-        return raw ? JSON.parse(raw) : null;
+        return raw ? JSON.parse(raw) : DEFAULT_FIREBASE_CONFIG;
       } catch (e) {
-        return null;
+        return DEFAULT_FIREBASE_CONFIG;
       }
     }
 
@@ -1381,7 +1392,10 @@
       if (!cfg.apiKey || !cfg.projectId) {
         return showToast('apiKey와 projectId 항목이 반드시 포함되어야 합니다.', 'error');
       }
-      try { localStorage.setItem(FIREBASE_CFG_KEY, JSON.stringify(cfg)); } catch (e) {}
+      try {
+        localStorage.removeItem(FIREBASE_DISCONNECTED_KEY);
+        localStorage.setItem(FIREBASE_CFG_KEY, JSON.stringify(cfg));
+      } catch (e) {}
       const ok = initFirebaseFromConfig(cfg);
       if (ok) {
         if (state.loggedIn && state.companyKey && state.authPassword) {
@@ -1398,7 +1412,10 @@
     window.disconnectServer = () => {
       stopRoomRealtimeSync();
       fbDb = null;
-      try { localStorage.removeItem(FIREBASE_CFG_KEY); } catch (e) {}
+      try {
+        localStorage.setItem(FIREBASE_DISCONNECTED_KEY, '1');
+        localStorage.removeItem(FIREBASE_CFG_KEY);
+      } catch (e) {}
       updateServerStatusUI();
       closeModal('modal-server-setup');
       showToast('로컬 저장 모드로 전환되었습니다.', 'info');
@@ -1500,7 +1517,9 @@
       document.getElementById('master-badge').classList.toggle('hidden', !state.isMaster);
 
       try {
-        sessionStorage.setItem(SESSION_KEY, JSON.stringify({ companyName, companyKey, isMaster: state.isMaster, authPassword: state.authPassword }));
+        const sessJson = JSON.stringify({ companyName, companyKey, isMaster: state.isMaster, authPassword: state.authPassword });
+        sessionStorage.setItem(SESSION_KEY, sessJson);
+        localStorage.setItem(SESSION_KEY, sessJson);
       } catch (e) {}
 
       loadState();
@@ -1595,7 +1614,7 @@
       stopRoomRealtimeSync();
       state.loggedIn = false;
       state.authPassword = '';
-      try { sessionStorage.removeItem(SESSION_KEY); } catch (e) {}
+      try { sessionStorage.removeItem(SESSION_KEY); localStorage.removeItem(SESSION_KEY); } catch (e) {}
       document.getElementById('app-header').classList.add('hidden');
       document.getElementById('app-bottom-nav').classList.add('hidden');
       ['order-reg', 'schedule', 'calendar', 'estimate', 'notice'].forEach(t => {
@@ -1663,12 +1682,14 @@
       saveAuthRooms(rooms);
       state.authPassword = newPw;
       try {
-        sessionStorage.setItem(SESSION_KEY, JSON.stringify({
+        const sessJson = JSON.stringify({
           companyName: state.company,
           companyKey: state.companyKey,
           isMaster: state.isMaster,
           authPassword: newPw
-        }));
+        });
+        sessionStorage.setItem(SESSION_KEY, sessJson);
+        localStorage.setItem(SESSION_KEY, sessJson);
       } catch (e) {}
       if (fbDb) {
         fbDb.collection('paint_auth_rooms').doc(state.companyKey).update({ password: newPw }).catch((e) => console.warn(e));
@@ -1680,33 +1701,59 @@
     };
 
     function saveState() {
+      const storageKey = getActiveStorageKey();
+      const data = {
+        workers: state.workers,
+        orders: state.orders,
+        contacts: state.contacts,
+        notices: state.notices,
+        estItems: state.estItems
+      };
       try {
-        const data = {
-          workers: state.workers,
-          orders: state.orders,
-          contacts: state.contacts,
-          notices: state.notices,
-          estItems: state.estItems
-        };
-        localStorage.setItem(getActiveStorageKey(), JSON.stringify(data));
-      } catch (e) {}
+        localStorage.setItem(storageKey, JSON.stringify(data));
+      } catch (e) {
+        console.warn('localStorage 용량 초과 또는 저장 실패:', e);
+        // 이미지(Base64) 용량 초과로 저장이 통째로 실패하는 문제 방지: 첨부 이미지를 제외하고 핵심 오더 데이터라도 반드시 저장
+        try {
+          const slimOrders = (state.orders || []).map(o => ({
+            ...o,
+            attachments: (o.attachments || []).map(a => ({ ...a, dataUrl: a.isImage ? '' : a.dataUrl }))
+          }));
+          const slimNotices = (state.notices || []).map(n => ({
+            ...n,
+            files: (n.files || []).map(f => ({ ...f, dataUrl: f.isImage ? '' : f.dataUrl }))
+          }));
+          localStorage.setItem(storageKey, JSON.stringify({
+            workers: state.workers,
+            orders: slimOrders,
+            contacts: state.contacts,
+            notices: slimNotices,
+            estItems: state.estItems
+          }));
+          showToast('이미지 용량이 커서 첨부 사진은 제외하고 오더 텍스트 정보만 기기에 저장되었습니다.', 'info');
+        } catch (err2) {
+          showToast('브라우저 저장 공간이 부족하여 로컬 저장에 실패했습니다.', 'error');
+        }
+      }
       pushStateToServer();
     }
 
     function loadState() {
       state.orders = [];
+      let hasSavedData = false;
       try {
         const raw = localStorage.getItem(getActiveStorageKey());
         if (raw) {
+          hasSavedData = true;
           const parsed = JSON.parse(raw);
           if (Array.isArray(parsed.workers) && parsed.workers.length) state.workers = parsed.workers;
-          if (Array.isArray(parsed.orders) && parsed.orders.length) state.orders = parsed.orders;
-          if (Array.isArray(parsed.contacts) && parsed.contacts.length) state.contacts = parsed.contacts;
-          if (Array.isArray(parsed.notices) && parsed.notices.length) state.notices = parsed.notices;
+          if (Array.isArray(parsed.orders)) state.orders = parsed.orders;
+          if (Array.isArray(parsed.contacts)) state.contacts = parsed.contacts;
+          if (Array.isArray(parsed.notices)) state.notices = parsed.notices;
           if (Array.isArray(parsed.estItems) && parsed.estItems.length) state.estItems = parsed.estItems;
         }
       } catch (e) {}
-      if (!state.orders.length) initDefaultOrders();
+      if (!hasSavedData) initDefaultOrders();
     }
 
     function escHtml(s) {
@@ -3260,10 +3307,12 @@
         });
       }
 
-      // 동일 세션 유지 확인 (없으면 1. 메인 화면 표시)
+      // 동일 세션 유지 확인 (브라우저/앱을 완전히 껐다 켜도 유지되도록 localStorage 폴백 포함)
       let restored = false;
       try {
-        const sRaw = sessionStorage.getItem(SESSION_KEY);
+        const savedCfg = getSavedFirebaseConfig();
+        if (savedCfg) initFirebaseFromConfig(savedCfg);
+        const sRaw = sessionStorage.getItem(SESSION_KEY) || localStorage.getItem(SESSION_KEY);
         if (sRaw) {
           const sess = JSON.parse(sRaw);
           const rooms = getAuthRooms();
@@ -3271,6 +3320,10 @@
           if (room && room.company === sess.companyName && (!sess.authPassword || room.password === sess.authPassword)) {
             enterAppWithSession(room.company, sess.companyKey, room.masterDeviceId === currentDeviceId, room.password || sess.authPassword || '');
             startRoomRealtimeSync(sess.companyKey, room.password || sess.authPassword || '');
+            restored = true;
+          } else if (fbDb && sess.companyKey && sess.companyName && sess.authPassword) {
+            enterAppWithSession(sess.companyName, sess.companyKey, !!sess.isMaster, sess.authPassword);
+            startRoomRealtimeSync(sess.companyKey, sess.authPassword);
             restored = true;
           }
         }
