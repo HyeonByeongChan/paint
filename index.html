@@ -107,8 +107,8 @@
             <span id="master-badge" class="hidden text-[10px] bg-amber-400 text-slate-900 font-extrabold px-1.5 py-0.5 rounded-md shrink-0">마스터</span>
           </div>
           <p class="text-[11px] text-slate-400 flex items-center gap-1">
-            <span id="server-sync-dot" class="w-2 h-2 rounded-full bg-amber-400 inline-block"></span>
-            <button type="button" onclick="openServerSetupModal()" id="server-sync-label" class="underline decoration-dotted underline-offset-2 hover:text-white text-left">로컬 저장 모드 (서버 설정)</button>
+            <span id="server-sync-dot" class="w-2 h-2 rounded-full bg-emerald-400 inline-block animate-pulse"></span>
+            <button type="button" onclick="openServerSetupModal()" id="server-sync-label" class="underline decoration-dotted underline-offset-2 hover:text-white text-left">Firebase 서버 연결됨</button>
           </p>
         </div>
       </div>
@@ -137,12 +137,12 @@
           <div class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white/10 border border-white/15 text-[11px] font-bold text-blue-200">
             <span>1. 메인 화면</span>
             <span>·</span>
-            <span>현장 오더 · 일정 · 견적 통합 공유</span>
+            <span>Firebase 실시간 공유</span>
           </div>
           <h1 class="text-2xl font-black tracking-tight">오더관리 스마트앱</h1>
           <p class="text-xs text-slate-300 leading-relaxed">
             동일한 <strong class="text-white">상호</strong>와 <strong class="text-white">비밀번호(4자리 + 특수문자 1개)</strong>를<br />
-            입력한 회원만 2~6페이지에 입장해 데이터를 공유할 수 있습니다.
+            입력한 회원만 Firebase 서버 공유방에 입장할 수 있습니다.
           </p>
         </div>
 
@@ -190,11 +190,11 @@
         </div>
 
         <div class="mt-5 text-center space-y-2 text-[11px] text-slate-400">
-          <div id="login-room-status">등록된 공유방 확인 중...</div>
+          <div id="login-room-status">Firebase 서버 연결 확인 중...</div>
           <div>
             <button type="button" onclick="openServerSetupModal()" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-white/10 hover:bg-white/20 border border-white/15 text-blue-200 font-bold transition">
               <i class="fa-solid fa-cloud"></i>
-              <span id="login-server-btn-text">서버 실시간 공유 설정 (Firebase)</span>
+              <span id="login-server-btn-text">Firebase 서버 설정 확인</span>
             </button>
           </div>
           <div>기기 ID: <span id="login-device-id" class="font-mono text-slate-300">-</span></div>
@@ -261,7 +261,6 @@
             </div>
           </div>
 
-          <!-- ★ 이미지 평면도 삽입 & 즉시 미리보기 섹션 -->
           <div class="pt-2 border-t border-slate-200 space-y-2.5">
             <div class="flex items-center justify-between">
               <label class="text-xs font-bold text-slate-600 flex items-center gap-1.5">
@@ -330,7 +329,6 @@
             </div>
             <div id="order-album-grid" class="grid grid-cols-3 gap-2"></div>
 
-            <!-- ★ 선택 이미지 미리보기 & 즉시 발송 카드 -->
             <div class="bg-white border border-slate-200 rounded-2xl p-3 space-y-2.5 shadow-xs">
               <div class="flex items-center justify-between">
                 <span class="text-xs font-extrabold text-slate-700">
@@ -438,7 +436,6 @@
 
       <!-- ==================== 5. 스마트 견적서 Pro 탭 ==================== -->
       <section id="page-estimate" class="hidden p-4 space-y-4">
-        <!-- 스마트 견적서 Pro 상단 바 -->
         <div class="bg-gradient-to-r from-slate-900 to-slate-800 text-white rounded-2xl p-3.5 shadow-sm space-y-3">
           <div class="flex items-center justify-between">
             <div>
@@ -460,11 +457,8 @@
           </div>
         </div>
 
-        <!-- [1] 작성 탭 -->
         <div id="est-view-write" class="space-y-3.5">
           <input type="hidden" id="est-edit-id" value="" />
-
-          <!-- 문서 종류 & 기본 정보 -->
           <div class="bg-slate-50 border border-slate-200 rounded-2xl p-3.5 space-y-2.5">
             <div class="grid grid-cols-5 gap-1" id="est-doctype-chips">
               <button type="button" onclick="selectEstDocType('estimate')" data-dtype="estimate" class="est-dtype-btn py-2 rounded-xl text-[11px] font-extrabold bg-blue-600 text-white">견적서</button>
@@ -489,7 +483,6 @@
             </div>
           </div>
 
-          <!-- 수신처 (거래처) + 주소록 연결 -->
           <div class="bg-slate-50 border border-slate-200 rounded-2xl p-3.5 space-y-2.5">
             <div class="flex items-center justify-between">
               <span class="text-xs font-black text-slate-700">수신처 (거래처/고객)</span>
@@ -505,7 +498,6 @@
             </div>
           </div>
 
-          <!-- 견적 품목 입력 -->
           <div class="bg-slate-50 border border-slate-200 rounded-2xl p-3.5 space-y-2.5">
             <div class="flex items-center justify-between">
               <span class="text-xs font-black text-slate-700">품목 내역</span>
@@ -520,7 +512,6 @@
             </div>
           </div>
 
-          <!-- 조건 및 비고 -->
           <div class="bg-slate-50 border border-slate-200 rounded-2xl p-3.5 space-y-2">
             <div class="grid grid-cols-2 gap-2">
               <input type="text" id="est-valid" value="견적일로부터 30일" placeholder="유효기간" class="px-3 py-2 bg-white border border-slate-300 rounded-xl text-xs font-semibold" />
@@ -530,7 +521,6 @@
             <textarea id="est-notes" rows="2" placeholder="특이사항 / 비고 (예: 시공 후 1년 무상 A/S)" class="w-full px-3 py-2 bg-white border border-slate-300 rounded-xl text-xs font-semibold outline-none focus:border-blue-500"></textarea>
           </div>
 
-          <!-- 저장 & 미리보기 & 즉시 발송 버튼 -->
           <div class="grid grid-cols-2 gap-2">
             <button type="button" onclick="saveEstimateDoc()" class="py-3 rounded-2xl bg-blue-600 hover:bg-blue-700 text-white text-xs font-extrabold flex items-center justify-center gap-1.5 shadow-sm">
               <i class="fa-solid fa-floppy-disk"></i> 견적서 저장
@@ -549,7 +539,6 @@
           </div>
         </div>
 
-        <!-- [2] 저장된 견적서 목록 탭 -->
         <div id="est-view-list" class="hidden space-y-3">
           <div class="relative">
             <i class="fa-solid fa-magnifying-glass absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400 text-xs"></i>
@@ -558,7 +547,6 @@
           <div id="est-saved-list" class="space-y-2.5"></div>
         </div>
 
-        <!-- [3] 미리보기 / 발송 / 인쇄 탭 -->
         <div id="est-view-preview" class="hidden space-y-3">
           <div class="bg-white border border-slate-200 rounded-2xl p-3 space-y-2.5 shadow-xs">
             <div class="flex items-center justify-between">
@@ -591,7 +579,6 @@
             </div>
           </div>
 
-          <!-- 표준 한국식 가로형 견적서 양식 (좌우 스크롤 및 가로 이미지 생성 최적화) -->
           <div class="overflow-x-auto rounded-2xl border border-slate-300 shadow-md bg-white">
           <div id="printable-document" class="bg-white p-6 min-w-[760px]">
             <div class="text-center border-b-2 border-slate-800 pb-2.5 mb-3">
@@ -711,7 +698,6 @@
           </div>
         </div>
 
-        <!-- [4] 설정 탭 (공급자 정보 · 직인 등록 · 주소록 관리) -->
         <div id="est-view-settings" class="hidden space-y-3.5">
           <div class="bg-slate-50 border border-slate-200 rounded-2xl p-4 space-y-2.5">
             <h3 class="text-xs font-black text-slate-800 flex items-center gap-1.5">
@@ -782,7 +768,6 @@
           <button type="button" onclick="addNotice()" class="w-full py-2.5 rounded-xl bg-amber-500 hover:bg-amber-600 text-white text-xs font-extrabold shadow-xs">공지 및 문서 날짜별 저장</button>
         </div>
 
-        <!-- 날짜별 저장 목록 필터 -->
         <div class="flex items-center justify-between gap-2 pt-1">
           <h3 class="text-sm font-black text-slate-800">날짜별 저장 목록 <span id="notice-total-count" class="text-xs font-bold text-amber-600"></span></h3>
           <div class="flex items-center gap-1.5">
@@ -819,7 +804,7 @@
     </nav>
   </div>
 
-  <!-- 모달 1: 달력 오더 상세 팝업창 -->
+  <!-- 모달 1 ~ 8 -->
   <div id="modal-calendar-orders" class="fixed inset-0 bg-slate-900/60 backdrop-blur-xs z-50 hidden items-end sm:items-center justify-center sm:p-4">
     <div class="bg-white rounded-t-3xl sm:rounded-3xl w-full max-w-[460px] max-h-[88vh] flex flex-col shadow-2xl overflow-hidden">
       <div class="p-4 border-b border-slate-100 flex items-center justify-between bg-emerald-50">
@@ -844,7 +829,6 @@
     </div>
   </div>
 
-  <!-- 모달 2: 오더 문자/카톡 발송 미리보기 팝업 -->
   <div id="modal-order-share" class="fixed inset-0 bg-slate-900/60 backdrop-blur-xs z-50 hidden items-end sm:items-center justify-center sm:p-4">
     <div class="bg-white rounded-t-3xl sm:rounded-3xl w-full max-w-[460px] max-h-[90vh] flex flex-col shadow-2xl overflow-hidden">
       <div id="order-share-header" class="p-4 border-b border-slate-100 flex items-center justify-between bg-slate-50">
@@ -866,7 +850,6 @@
             <input type="tel" id="share-modal-phone" placeholder="전화번호" oninput="formatPhoneInput(this); syncRecipientFromShareModal();" class="px-3 py-2 bg-white border border-slate-300 rounded-xl text-xs font-bold" />
           </div>
         </div>
-
         <div class="space-y-2">
           <div class="flex items-center justify-between">
             <span class="text-xs font-black text-slate-700">선택된 이미지 미리보기</span>
@@ -874,8 +857,6 @@
           </div>
           <div id="share-modal-images" class="grid grid-cols-2 gap-2"></div>
         </div>
-
-
       </div>
       <div class="p-3.5 border-t border-slate-100 bg-slate-50 flex gap-2">
         <button type="button" id="btn-confirm-order-share" onclick="executeOrderShare()" class="flex-1 py-3 rounded-xl font-extrabold text-sm flex items-center justify-center gap-2 shadow-sm transition"></button>
@@ -884,7 +865,6 @@
     </div>
   </div>
 
-  <!-- 모달 3: 견적서 문자/카톡 폼 이미지 미리보기 발송 팝업 -->
   <div id="modal-est-share" class="fixed inset-0 bg-slate-900/60 backdrop-blur-xs z-50 hidden items-end sm:items-center justify-center sm:p-4">
     <div class="bg-white rounded-t-3xl sm:rounded-3xl w-full max-w-[720px] max-h-[92vh] flex flex-col shadow-2xl overflow-hidden">
       <div class="p-4 border-b border-slate-100 flex items-center justify-between bg-slate-50">
@@ -906,21 +886,13 @@
             <input type="tel" id="est-share-phone" placeholder="전화번호" oninput="formatPhoneInput(this); syncEstRecipientFromModal();" class="px-3 py-2 bg-white border border-slate-300 rounded-xl text-xs font-bold" />
           </div>
         </div>
-
         <div class="space-y-1.5">
           <div class="flex items-center justify-between">
             <span class="text-xs font-black text-slate-700">견적서 폼 이미지 미리보기</span>
             <span class="text-[10px] font-bold text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded-full">이미지 자동 변환</span>
           </div>
-          <div id="est-share-form-preview-box" class="bg-slate-100 border border-slate-300 rounded-2xl p-2 flex items-center justify-center min-h-[220px]">
-            <div class="text-xs text-slate-500 flex flex-col items-center gap-2">
-              <i class="fa-solid fa-spinner fa-spin text-xl text-blue-600"></i>
-              <span>견적서 폼 이미지를 생성하는 중...</span>
-            </div>
-          </div>
+          <div id="est-share-form-preview-box" class="bg-slate-100 border border-slate-300 rounded-2xl p-2 flex items-center justify-center min-h-[220px]"></div>
         </div>
-
-
       </div>
       <div class="p-3.5 border-t border-slate-100 bg-slate-50 flex gap-2">
         <button type="button" id="btn-confirm-est-share" onclick="executeEstimateShare()" class="flex-1 py-3 rounded-xl font-extrabold text-sm flex items-center justify-center gap-2 shadow-sm transition"></button>
@@ -929,7 +901,6 @@
     </div>
   </div>
 
-  <!-- 모달 4: 통합 연락처 주소록 모달 -->
   <div id="modal-contact-book" class="fixed inset-0 bg-slate-900/60 backdrop-blur-xs z-[60] hidden items-end sm:items-center justify-center sm:p-4">
     <div class="bg-white rounded-t-3xl sm:rounded-3xl w-full max-w-[460px] max-h-[86vh] flex flex-col shadow-2xl overflow-hidden">
       <div class="p-4 border-b border-slate-100 flex items-center justify-between bg-slate-50">
@@ -945,7 +916,6 @@
           <i class="fa-solid fa-mobile-screen-button text-sm"></i>
           <span>스마트폰 기기 주소록에서 직접 불러오기</span>
         </button>
-
         <div class="bg-slate-50 border border-slate-200 rounded-2xl p-3 space-y-2">
           <span class="text-[11px] font-bold text-slate-600">주소록에 새 연락처 추가</span>
           <div class="grid grid-cols-3 gap-1.5">
@@ -954,18 +924,15 @@
             <button type="button" onclick="addContactItem()" class="bg-teal-600 hover:bg-teal-700 text-white font-bold rounded-xl text-xs">저장</button>
           </div>
         </div>
-
         <div class="relative">
           <i class="fa-solid fa-magnifying-glass absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400 text-xs"></i>
           <input type="text" id="contact-search-input" oninput="renderContactBookList()" placeholder="이름, 거래처 또는 전화번호 검색..." class="w-full pl-9 pr-3 py-2 bg-slate-100 border border-slate-200 rounded-xl text-xs font-semibold outline-none focus:border-blue-500" />
         </div>
-
         <div id="contact-book-list" class="space-y-2"></div>
       </div>
     </div>
   </div>
 
-  <!-- 모달 5: 이미지 확대 미리보기 모달 -->
   <div id="modal-file-preview" class="fixed inset-0 bg-slate-950/80 z-[70] hidden flex-col p-3">
     <div class="flex items-center justify-between text-white pb-2">
       <span id="preview-file-title" class="text-sm font-bold truncate pr-3">미리보기</span>
@@ -979,7 +946,6 @@
     <div id="preview-file-body" class="flex-1 bg-white/95 rounded-2xl overflow-auto p-3 flex items-center justify-center"></div>
   </div>
 
-  <!-- 모달 6: 담당자 추가 모달 -->
   <div id="modal-add-worker" class="fixed inset-0 bg-slate-900/60 z-[70] hidden items-center justify-center p-4">
     <div class="bg-white rounded-2xl w-full max-w-xs p-4 space-y-3 shadow-2xl">
       <h3 class="font-black text-sm text-slate-900">오더 담당자 추가</h3>
@@ -991,7 +957,6 @@
     </div>
   </div>
 
-  <!-- 모달 7: 계정 및 마스터 전용 비밀번호 변경 모달 -->
   <div id="modal-auth-settings" class="fixed inset-0 bg-slate-900/60 backdrop-blur-xs z-[70] hidden items-center justify-center p-4">
     <div class="bg-white rounded-3xl w-full max-w-sm overflow-hidden shadow-2xl">
       <div class="p-4 border-b border-slate-100 flex items-center justify-between bg-slate-50">
@@ -1018,8 +983,6 @@
             <span id="settings-device-id" class="font-mono text-[11px] text-slate-600">-</span>
           </div>
         </div>
-
-        <!-- 마스터 전용 비번 변경 폼 -->
         <div id="master-pw-change-box" class="hidden space-y-2.5 border-t border-slate-100 pt-3">
           <h4 class="text-xs font-black text-slate-800 flex items-center gap-1.5">
             <i class="fa-solid fa-crown text-amber-500"></i>
@@ -1032,28 +995,24 @@
             비밀번호 변경 저장
           </button>
         </div>
-
-        <!-- 일반 회원 잠금 안내 -->
         <div id="member-pw-locked-box" class="hidden rounded-2xl bg-slate-100 border border-slate-200 p-3 text-xs text-slate-600 flex items-start gap-2">
           <i class="fa-solid fa-lock text-slate-500 mt-0.5 shrink-0"></i>
           <span>최초로 상호와 비밀번호를 등록한 <strong>마스터 회원</strong>만 비밀번호를 변경할 수 있습니다.</span>
         </div>
-
         <button type="button" onclick="closeModal('modal-auth-settings'); openServerSetupModal();" class="w-full py-2.5 rounded-xl bg-blue-50 hover:bg-blue-100 border border-blue-200 text-blue-700 text-xs font-extrabold flex items-center justify-center gap-1.5">
-          <i class="fa-solid fa-cloud"></i> 서버 실시간 공유 설정 (Firebase)
+          <i class="fa-solid fa-cloud"></i> Firebase 서버 설정 확인
         </button>
         <button type="button" onclick="closeModal('modal-auth-settings')" class="w-full py-2.5 rounded-xl bg-slate-200 text-slate-700 text-xs font-bold">닫기</button>
       </div>
     </div>
   </div>
 
-  <!-- 모달 8: 서버 실시간 공유 설정 (Firebase Firestore 연동) -->
   <div id="modal-server-setup" class="fixed inset-0 bg-slate-900/65 backdrop-blur-xs z-[75] hidden items-center justify-center p-4">
     <div class="bg-white rounded-3xl w-full max-w-md overflow-hidden shadow-2xl">
       <div class="p-4 border-b border-slate-100 flex items-center justify-between bg-slate-900 text-white">
         <h3 class="font-black text-base flex items-center gap-2">
           <i class="fa-solid fa-cloud text-blue-400"></i>
-          <span>서버 실시간 공유 설정</span>
+          <span>Firebase 서버 공유 설정</span>
         </h3>
         <button type="button" onclick="closeModal('modal-server-setup')" class="w-8 h-8 rounded-full bg-slate-700 text-slate-200 flex items-center justify-center">
           <i class="fa-solid fa-xmark"></i>
@@ -1061,69 +1020,55 @@
       </div>
       <div class="p-4 space-y-3 max-h-[80vh] overflow-y-auto">
         <div id="server-status-banner" class="rounded-2xl p-3 text-xs font-bold border bg-amber-50 border-amber-200 text-amber-800">
-          현재 <strong>로컬 저장 모드</strong>입니다. 아래에 Firebase 설정(JSON)을 넣으면 여러 스마트폰/PC에서 동일 상호·비밀번호로 실시간 공유됩니다.
+          Firebase 서버 연결 상태를 확인 중입니다.
         </div>
-
         <div class="space-y-1.5">
-          <label for="firebase-config-input" class="block text-xs font-extrabold text-slate-700">Firebase Config JSON 붙여넣기</label>
-          <textarea id="firebase-config-input" rows="7" placeholder='{
-  "apiKey": "AIza...",
-  "authDomain": "your-app.firebaseapp.com",
-  "projectId": "your-app",
-  "storageBucket": "your-app.appspot.com",
-  "messagingSenderId": "123456789",
-  "appId": "1:123456789:web:abcdef"
-}' class="w-full p-3 bg-slate-50 border border-slate-300 rounded-2xl text-[11px] font-mono outline-none focus:border-blue-600"></textarea>
+          <label for="firebase-config-input" class="block text-xs font-extrabold text-slate-700">Firebase Config JSON</label>
+          <textarea id="firebase-config-input" rows="7" class="w-full p-3 bg-slate-50 border border-slate-300 rounded-2xl text-[11px] font-mono outline-none focus:border-blue-600"></textarea>
         </div>
-
-        <details class="bg-slate-50 border border-slate-200 rounded-2xl p-3 text-[11px] text-slate-600 space-y-1">
-          <summary class="font-bold text-slate-800 cursor-pointer">Firebase 무료 서버 연결 방법</summary>
-          <p class="pt-1">1. Firebase 콘솔에서 프로젝트 생성 후 <strong>Firestore Database</strong>를 시작합니다.</p>
-          <p>2. 프로젝트 설정 → 웹 앱 추가에서 나온 <code>firebaseConfig</code> 객체를 위 칸에 JSON 형태로 붙여넣고 <strong>서버 연결 및 저장</strong>을 누릅니다.</p>
-          <p>3. 동일한 설정을 팀원 기기에 한 번만 입력하면 같은 상호·비밀번호로 모든 오더, 달력, 견적서, 공지사항이 실시간 동기화됩니다.</p>
-        </details>
-
         <div class="grid grid-cols-2 gap-2 pt-1">
           <button type="button" onclick="saveAndConnectServer()" class="py-3 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs font-black flex items-center justify-center gap-1.5">
             <i class="fa-solid fa-plug"></i> 서버 연결 및 저장
           </button>
-          <button type="button" onclick="disconnectServer()" class="py-3 rounded-xl bg-slate-200 hover:bg-slate-300 text-slate-700 text-xs font-bold">
-            로컬 모드로 전환
+          <button type="button" onclick="resetDefaultServerConfig()" class="py-3 rounded-xl bg-slate-200 hover:bg-slate-300 text-slate-700 text-xs font-bold">
+            기본 서버 복원
           </button>
         </div>
       </div>
     </div>
   </div>
 
-  <div id="toast-container"   class="fixed top-16 left-1/2 -translate-x-1/2 z-[100] w-[90%] max-w-[420px] space-y-2 pointer-events-none"></div>
+  <div id="toast-container" class="fixed top-16 left-1/2 -translate-x-1/2 z-[100] w-[90%] max-w-[420px] space-y-2 pointer-events-none"></div>
 
   <script>
-    function createSampleFloorplanDataUrl() {
-      const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="640" height="440" viewBox="0 0 640 440">
-        <rect width="640" height="440" fill="#ffffff"/>
-        <rect x="20" y="20" width="600" height="400" fill="#f8fafc" stroke="#1e293b" stroke-width="4"/>
-        <rect x="30" y="30" width="240" height="170" fill="#eff6ff" stroke="#334155" stroke-width="2"/>
-        <text x="150" y="115" font-family="sans-serif" font-size="18" font-weight="bold" fill="#1e3a8a" text-anchor="middle">거실 (단열시공)</text>
-        <rect x="270" y="30" width="180" height="170" fill="#fef3c7" stroke="#334155" stroke-width="2"/>
-        <text x="360" y="115" font-family="sans-serif" font-size="16" font-weight="bold" fill="#92400e" text-anchor="middle">안방 외벽</text>
-        <rect x="450" y="30" width="160" height="170" fill="#ecfdf5" stroke="#334155" stroke-width="2"/>
-        <text x="530" y="115" font-family="sans-serif" font-size="15" font-weight="bold" fill="#065f46" text-anchor="middle">베란다 1</text>
-        <rect x="30" y="200" width="240" height="210" fill="#f1f5f9" stroke="#334155" stroke-width="2"/>
-        <text x="150" y="305" font-family="sans-serif" font-size="16" font-weight="bold" fill="#334155" text-anchor="middle">주방 / 다용도실</text>
-        <rect x="270" y="200" width="340" height="210" fill="#fdf2f8" stroke="#334155" stroke-width="2"/>
-        <text x="440" y="305" font-family="sans-serif" font-size="16" font-weight="bold" fill="#9d174d" text-anchor="middle">작은방 1 · 2 (결로방지)</text>
-      </svg>`;
-      return 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg);
-    }
-
     const STORAGE_KEY = 'paint_smart_app_v3';
+    const AUTH_ROOMS_KEY = 'paint_auth_rooms_v1';
+    const DEVICE_ID_KEY = 'paint_device_id_v1';
+    const SESSION_KEY = 'paint_active_session_v1';
+    const FIREBASE_CFG_KEY = 'paint_firebase_config_v1';
+
     const todayDate = new Date();
     const pad2 = (n) => String(n).padStart(2, '0');
     const formatDateISO = (d) => `${d.getFullYear()}-${pad2(d.getMonth() + 1)}-${pad2(d.getDate())}`;
     const todayStr = formatDateISO(todayDate);
 
+    const DEFAULT_FIREBASE_CONFIG = {
+      apiKey: "AIzaSyBoPd71JfYVJ13yRXxWr8nWMe0PKMLBvLM",
+      authDomain: "paint-1b615.firebaseapp.com",
+      databaseURL: "https://paint-1b615-default-rtdb.firebaseio.com",
+      projectId: "paint-1b615",
+      storageBucket: "paint-1b615.firebasestorage.app",
+      messagingSenderId: "622345606778",
+      appId: "1:622345606778:web:612049419ee34419fe0dc3",
+      measurementId: "G-KRFFLVHYZS"
+    };
+
     const state = {
+      loggedIn: false,
       company: '스마트 도장·단열',
+      companyKey: '',
+      isMaster: false,
+      authPassword: '',
       activeTab: 'order-reg',
       ampm: '오전',
       selectedWorker: '용섭',
@@ -1132,7 +1077,6 @@
       selectedHole: '3개소',
       selectedInsulations: ['2평'],
       noticeDraftFiles: [],
-      authPassword: '',
       orderAttachments: [],
       albumSelected: new Set(),
       orders: [],
@@ -1150,6 +1094,18 @@
       estCapturedCanvas: null,
       estCapturedBlob: null,
       estCapturedFile: null,
+      estDocType: 'estimate',
+      savedEstimates: [],
+      supplier: {
+        company: '스마트 도장·단열',
+        ceo: '병찬',
+        bizNum: '123-45-67890',
+        phone: '010-9876-5432',
+        bizType: '건설업',
+        bizItem: '도장·단열시공',
+        address: '경기도 남양주시 호평동',
+        stampBase64: ''
+      },
       estItems: [
         { name: '친환경 단열페인트 시공 (거실/베란다)', spec: '30평형', qty: 1, price: 850000 },
         { name: '안방 외벽 결로방지 이보드 시공', spec: '2개소', qty: 2, price: 250000 }
@@ -1159,36 +1115,25 @@
       ]
     };
 
-    function initDefaultOrders() {
-      const d2 = new Date(todayDate);
-      d2.setDate(d2.getDate() + 2);
-      const d2Str = formatDateISO(d2);
-      state.orders = [
-      ];
-    }
-
-    // ==================== 1. 오더관리 메인(로그인 · 마스터 권한 · 공유방) ====================
-    const AUTH_ROOMS_KEY = 'paint_auth_rooms_v1';
-    const DEVICE_ID_KEY = 'paint_device_id_v1';
-    const SESSION_KEY = 'paint_active_session_v1';
-    const FIREBASE_CFG_KEY = 'paint_firebase_config_v1';
-
     let fbApp = null;
     let fbDb = null;
     let fbUnsubRoom = null;
     let isRemoteApplying = false;
     let lastLocalMutationAt = 0;
 
-    const DEFAULT_FIREBASE_CONFIG = {
-      apiKey: "AIzaSyBoPd71JfYVJ13yRXxWr8nWMe0PKMLBvLM",
-      authDomain: "paint-1b615.firebaseapp.com",
-      databaseURL: "https://paint-1b615-default-rtdb.firebaseio.com",
-      projectId: "paint-1b615",
-      storageBucket: "paint-1b615.firebasestorage.app",
-      messagingSenderId: "622345606778",
-      appId: "1:622345606778:web:612049419ee34419fe0dc3",
-      measurementId: "G-KRFFLVHYZS"
-    };
+    function getDeviceId() {
+      try {
+        let id = localStorage.getItem(DEVICE_ID_KEY);
+        if (!id) {
+          id = 'DEV-' + Math.random().toString(36).slice(2, 8).toUpperCase() + '-' + Date.now().toString(36).slice(-4).toUpperCase();
+          localStorage.setItem(DEVICE_ID_KEY, id);
+        }
+        return id;
+      } catch (e) {
+        return 'DEV-LOCAL';
+      }
+    }
+    const currentDeviceId = getDeviceId();
 
     function getSavedFirebaseConfig() {
       try {
@@ -1208,21 +1153,17 @@
       if (dot) {
         dot.className = connected
           ? 'w-2 h-2 rounded-full bg-emerald-400 inline-block animate-pulse'
-          : 'w-2 h-2 rounded-full bg-amber-400 inline-block';
+          : 'w-2 h-2 rounded-full bg-rose-400 inline-block';
       }
-      if (label) {
-        label.textContent = connected ? '실시간 서버 공유 연결됨' : '로컬 저장 모드 (서버 설정)';
-      }
-      if (loginBtnText) {
-        loginBtnText.textContent = connected ? '서버 연결됨 (설정 확인)' : '서버 실시간 공유 설정 (Firebase)';
-      }
+      if (label) label.textContent = connected ? 'Firebase 서버 연결됨' : 'Firebase 연결 안 됨';
+      if (loginBtnText) loginBtnText.textContent = connected ? 'Firebase 서버 연결됨 (설정 확인)' : 'Firebase 서버 재연결';
       if (banner) {
         if (connected) {
           banner.className = 'rounded-2xl p-3 text-xs font-bold border bg-emerald-50 border-emerald-200 text-emerald-800';
-          banner.innerHTML = '<strong>실시간 서버 공유 연결됨</strong> — 동일 상호·비밀번호를 입력한 모든 기기가 데이터를 실시간으로 공유합니다.';
+          banner.innerHTML = '<strong>Firebase 서버 연결됨</strong> — 동일 상호·비밀번호로 로그인한 팀원들과 실시간 공유됩니다.';
         } else {
-          banner.className = 'rounded-2xl p-3 text-xs font-bold border bg-amber-50 border-amber-200 text-amber-800';
-          banner.innerHTML = '현재 <strong>로컬 저장 모드</strong>입니다. 아래에 Firebase 설정(JSON)을 넣으면 여러 스마트폰/PC에서 동일 상호·비밀번호로 실시간 공유됩니다.';
+          banner.className = 'rounded-2xl p-3 text-xs font-bold border bg-rose-50 border-rose-200 text-rose-800';
+          banner.innerHTML = '<strong>Firebase 연결 실패</strong> — 네트워크 상태 또는 Config JSON을 확인해 주세요.';
         }
       }
     }
@@ -1250,6 +1191,43 @@
       }
     }
 
+    window.openServerSetupModal = () => {
+      const saved = getSavedFirebaseConfig();
+      const inp = document.getElementById('firebase-config-input');
+      if (inp && saved) inp.value = JSON.stringify(saved, null, 2);
+      updateServerStatusUI();
+      openModal('modal-server-setup');
+    };
+
+    window.saveAndConnectServer = () => {
+      const raw = (document.getElementById('firebase-config-input').value || '').trim();
+      if (!raw) return showToast('Firebase Config JSON을 입력해 주세요.', 'error');
+      let cfg;
+      try { cfg = JSON.parse(raw); } catch (e) {
+        return showToast('올바른 JSON 형식이 아닙니다.', 'error');
+      }
+      if (!cfg.apiKey || !cfg.projectId) return showToast('apiKey와 projectId가 필요합니다.', 'error');
+      try { localStorage.setItem(FIREBASE_CFG_KEY, JSON.stringify(cfg)); } catch (e) {}
+      if (initFirebaseFromConfig(cfg)) {
+        if (state.loggedIn && state.companyKey && state.authPassword) {
+          pushStateToServer();
+          startRoomRealtimeSync(state.companyKey, state.authPassword);
+        }
+        closeModal('modal-server-setup');
+        showToast('Firebase 서버가 연결되었습니다.');
+      } else {
+        showToast('Firebase 연결에 실패했습니다.', 'error');
+      }
+    };
+
+    window.resetDefaultServerConfig = () => {
+      try { localStorage.removeItem(FIREBASE_CFG_KEY); } catch (e) {}
+      initFirebaseFromConfig(DEFAULT_FIREBASE_CONFIG);
+      const inp = document.getElementById('firebase-config-input');
+      if (inp) inp.value = JSON.stringify(DEFAULT_FIREBASE_CONFIG, null, 2);
+      showToast('기본 Firebase 서버 설정으로 복원되었습니다.', 'info');
+    };
+
     function stopRoomRealtimeSync() {
       if (typeof fbUnsubRoom === 'function') {
         try { fbUnsubRoom(); } catch (e) {}
@@ -1272,6 +1250,24 @@
       return `${companyKey}__${hashHex}`;
     }
 
+    function applySupplierToInputs() {
+      document.getElementById('est-sup-company').value = state.supplier.company || '';
+      document.getElementById('est-sup-ceo').value = state.supplier.ceo || '';
+      document.getElementById('est-sup-biznum').value = state.supplier.bizNum || '';
+      document.getElementById('est-sup-phone').value = state.supplier.phone || '';
+      document.getElementById('est-sup-biztype').value = state.supplier.bizType || '';
+      document.getElementById('est-sup-bizitem').value = state.supplier.bizItem || '';
+      document.getElementById('est-sup-address').value = state.supplier.address || '';
+      const sp = document.getElementById('est-stamp-preview');
+      if (state.supplier.stampBase64) {
+        sp.src = state.supplier.stampBase64;
+        sp.classList.remove('hidden');
+      } else {
+        sp.src = '';
+        sp.classList.add('hidden');
+      }
+    }
+
     function startRoomRealtimeSync(companyKey, password) {
       stopRoomRealtimeSync();
       const targetPw = password !== undefined ? password : state.authPassword;
@@ -1282,7 +1278,6 @@
           if (!docSnap.exists) return;
           const d = docSnap.data() || {};
           if ((d.company || '').trim() !== state.company.trim() || d.password !== targetPw) return;
-          // 내 기기에서 방금 저장한 내용보다 오래된 원격 데이터는 덮어쓰지 않음
           if (d.updatedBy === currentDeviceId && d.updatedAt && d.updatedAt < lastLocalMutationAt) return;
           if (!docSnap.metadata?.hasPendingWrites && lastLocalMutationAt > 0 && d.updatedAt && d.updatedAt < lastLocalMutationAt) return;
           isRemoteApplying = true;
@@ -1293,7 +1288,11 @@
             if (Array.isArray(d.notices)) state.notices = d.notices;
             if (Array.isArray(d.estItems) && d.estItems.length) state.estItems = d.estItems;
             if (Array.isArray(d.savedEstimates)) state.savedEstimates = d.savedEstimates;
-            if (d.supplier && typeof d.supplier === 'object') Object.assign(state.supplier, d.supplier);
+            if (d.supplier && typeof d.supplier === 'object') {
+              Object.assign(state.supplier, d.supplier);
+              applySupplierToInputs();
+            }
+            saveLocalCache();
             renderChips();
             renderOrderAlbum();
             renderOrderList();
@@ -1333,99 +1332,27 @@
       try {
         const approxBytes = new Blob([JSON.stringify(payload)]).size;
         if (approxBytes > 950000) {
-          showToast('첨부 이미지 용량이 커서 서버 한도(1MB)를 초과했습니다. 이미지를 줄여 다시 첨부하거나 불필요한 사진을 삭제해 주세요.', 'error');
+          showToast('첨부 이미지 용량이 커서 서버 한도(1MB)를 초과했습니다. 사진을 줄여 주세요.', 'error');
           return;
         }
         fbDb.collection('paint_order_rooms').doc(roomDocId).set(payload, { merge: true })
           .catch((e) => {
             console.warn('pushStateToServer error:', e);
-            const msg = (e && e.code === 'permission-denied')
-              ? '서버 저장 권한이 거부되었습니다. Firestore 보안 규칙을 확인해 주세요.'
-              : '서버 저장에 실패했습니다. 이미지 용량 또는 네트워크 상태를 확인해 주세요.';
-            showToast(msg, 'error');
+            showToast(e && e.code === 'permission-denied' ? 'Firestore 권한이 거부되었습니다.' : '서버 동기화에 실패했습니다.', 'error');
           });
-      } catch (e) {
-        console.warn('pushStateToServer exception:', e);
-      }
+      } catch (e) {}
     }
-
-    window.openServerSetupModal = () => {
-      const saved = getSavedFirebaseConfig();
-      const inp = document.getElementById('firebase-config-input');
-      if (inp && saved) inp.value = JSON.stringify(saved, null, 2);
-      updateServerStatusUI();
-      openModal('modal-server-setup');
-    };
-
-    window.saveAndConnectServer = () => {
-      const raw = (document.getElementById('firebase-config-input').value || '').trim();
-      if (!raw) return showToast('Firebase Config JSON을 입력해 주세요.', 'error');
-      let cfg;
-      try {
-        cfg = JSON.parse(raw);
-      } catch (e) {
-        return showToast('올바른 JSON 형식이 아닙니다. 따옴표와 괄호를 확인해 주세요.', 'error');
-      }
-      if (!cfg.apiKey || !cfg.projectId) {
-        return showToast('apiKey와 projectId 항목이 반드시 포함되어야 합니다.', 'error');
-      }
-      try { localStorage.setItem(FIREBASE_CFG_KEY, JSON.stringify(cfg)); } catch (e) {}
-      const ok = initFirebaseFromConfig(cfg);
-      if (ok) {
-        if (state.loggedIn && state.companyKey && state.authPassword) {
-          pushStateToServer();
-          startRoomRealtimeSync(state.companyKey, state.authPassword);
-        }
-        closeModal('modal-server-setup');
-        showToast('실시간 서버 공유가 연결되었습니다!');
-      } else {
-        showToast('서버 SDK 연결에 실패했습니다. 네트워크 연결과 설정값을 확인해 주세요.', 'error');
-      }
-    };
-
-    window.disconnectServer = () => {
-      stopRoomRealtimeSync();
-      fbDb = null;
-      try { localStorage.removeItem(FIREBASE_CFG_KEY); } catch (e) {}
-      updateServerStatusUI();
-      closeModal('modal-server-setup');
-      showToast('로컬 저장 모드로 전환되었습니다.', 'info');
-    };
-
-    function getDeviceId() {
-      try {
-        let id = localStorage.getItem(DEVICE_ID_KEY);
-        if (!id) {
-          id = 'DEV-' + Math.random().toString(36).slice(2, 8).toUpperCase() + '-' + Date.now().toString(36).slice(-4).toUpperCase();
-          localStorage.setItem(DEVICE_ID_KEY, id);
-        }
-        return id;
-      } catch (e) {
-        return 'DEV-LOCAL';
-      }
-    }
-
-    const currentDeviceId = getDeviceId();
-    state.loggedIn = false;
-    state.companyKey = '';
-    state.isMaster = false;
 
     function normalizeCompanyKey(name) {
       return String(name || '').trim().toLowerCase().replace(/\s+/g, '');
     }
 
     function getAuthRooms() {
-      try {
-        return JSON.parse(localStorage.getItem(AUTH_ROOMS_KEY) || '{}') || {};
-      } catch (e) {
-        return {};
-      }
+      try { return JSON.parse(localStorage.getItem(AUTH_ROOMS_KEY) || '{}') || {}; } catch (e) { return {}; }
     }
 
     function saveAuthRooms(rooms) {
-      try {
-        localStorage.setItem(AUTH_ROOMS_KEY, JSON.stringify(rooms));
-      } catch (e) {}
+      try { localStorage.setItem(AUTH_ROOMS_KEY, JSON.stringify(rooms)); } catch (e) {}
     }
 
     function validateRoomPassword(pw) {
@@ -1453,14 +1380,12 @@
     }
 
     function updateLoginStatusText() {
-      const rooms = getAuthRooms();
-      const count = Object.keys(rooms).length;
       const statusEl = document.getElementById('login-room-status');
       const devEl = document.getElementById('login-device-id');
       if (statusEl) {
-        statusEl.textContent = count > 0
-          ? `현재 브라우저에 등록된 공유방: ${count}개 (동일 상호·비번으로 입장)`
-          : '등록된 공유방이 없습니다. 최초 입력 시 마스터로 등록됩니다.';
+        statusEl.textContent = fbDb
+          ? 'Firebase 서버 연결됨 · 동일 상호/비번 입력 시 실시간 공유방 입장'
+          : 'Firebase 서버 연결 확인 중...';
       }
       if (devEl) devEl.textContent = currentDeviceId;
     }
@@ -1491,7 +1416,8 @@
         sessionStorage.setItem(SESSION_KEY, JSON.stringify({ companyName, companyKey, isMaster: state.isMaster, authPassword: state.authPassword }));
       } catch (e) {}
 
-      loadState();
+      loadLocalCache();
+      applySupplierToInputs();
       renderChips();
       renderOrderAlbum();
       renderOrderList();
@@ -1508,75 +1434,47 @@
       const companyRaw = document.getElementById('login-company').value.trim();
       const pw = document.getElementById('login-pw').value.trim();
 
-      if (!companyRaw) {
-        return showLoginError('상호를 입력해 주세요. 상호와 비밀번호가 모두 일치해야 입장할 수 있습니다.');
-      }
+      if (!companyRaw) return showLoginError('상호를 입력해 주세요.');
       if (!validateRoomPassword(pw)) {
-        return showLoginError('비밀번호는 영문/숫자 4자리와 특수문자 1개(총 5자리) 조합이어야 합니다. (예: 1234!)');
+        return showLoginError('비밀번호는 영문/숫자 4자리 + 특수문자 1개(총 5자)여야 합니다. (예: 1234!)');
+      }
+
+      if (!fbDb) initFirebaseFromConfig(getSavedFirebaseConfig());
+      if (!fbDb) {
+        return showLoginError('Firebase 서버에 연결할 수 없습니다. 네트워크 또는 서버 설정을 확인해 주세요.');
       }
 
       const key = normalizeCompanyKey(companyRaw);
-
-      // Firebase 서버가 연결되어 있으면 서버에서 공유방 검증/생성
-      if (fbDb) {
-        try {
-          const authRef = fbDb.collection('paint_auth_rooms').doc(key);
-          const snap = await authRef.get();
-          if (!snap.exists) {
-            await authRef.set({
-              company: companyRaw,
-              password: pw,
-              masterDeviceId: currentDeviceId,
-              createdAt: Date.now()
-            });
-            enterAppWithSession(companyRaw, key, true, pw);
-            startRoomRealtimeSync(key, pw);
-            showToast(`'${companyRaw}' 서버 공유방이 생성되었습니다. (마스터 등록)`);
-            return;
-          }
-          const remote = snap.data() || {};
-          if (remote.password !== pw || (remote.company || '').trim() !== companyRaw) {
-            return showLoginError('상호 또는 비밀번호가 일치하지 않습니다. 서버에서 접근이 차단되었습니다.');
-          }
-          const isMaster = remote.masterDeviceId === currentDeviceId;
-          enterAppWithSession(remote.company, key, isMaster, pw);
+      try {
+        const authRef = fbDb.collection('paint_auth_rooms').doc(key);
+        const snap = await authRef.get();
+        if (!snap.exists) {
+          await authRef.set({
+            company: companyRaw,
+            password: pw,
+            masterDeviceId: currentDeviceId,
+            createdAt: Date.now()
+          });
+          enterAppWithSession(companyRaw, key, true, pw);
           startRoomRealtimeSync(key, pw);
-          showToast(isMaster
-            ? `'${remote.company}' 마스터 권한으로 서버 공유방에 입장했습니다.`
-            : `'${remote.company}' 서버 공유방에 입장했습니다.`);
+          pushStateToServer();
+          showToast(`'${companyRaw}' Firebase 공유방이 생성되었습니다. (마스터 등록)`);
           return;
-        } catch (err) {
-          console.warn('Server auth error, fallback local:', err);
-          return showLoginError('서버 인증 중 오류가 발생했습니다. Firebase 설정과 Firestore 보안 규칙을 확인해 주세요.');
         }
+        const remote = snap.data() || {};
+        if (remote.password !== pw || (remote.company || '').trim() !== companyRaw) {
+          return showLoginError('상호 또는 비밀번호가 일치하지 않습니다.');
+        }
+        const isMaster = remote.masterDeviceId === currentDeviceId;
+        enterAppWithSession(remote.company, key, isMaster, pw);
+        startRoomRealtimeSync(key, pw);
+        showToast(isMaster
+          ? `'${remote.company}' 마스터 권한으로 Firebase 공유방에 입장했습니다.`
+          : `'${remote.company}' Firebase 공유방에 입장했습니다.`);
+      } catch (err) {
+        console.warn('Server auth error:', err);
+        return showLoginError('Firebase 인증 중 오류가 발생했습니다. Firestore 보안 규칙을 확인해 주세요.');
       }
-
-      // 로컬 저장 모드
-      const rooms = getAuthRooms();
-      const existing = rooms[key];
-
-      if (!existing) {
-        rooms[key] = {
-          company: companyRaw,
-          password: pw,
-          masterDeviceId: currentDeviceId,
-          createdAt: Date.now()
-        };
-        saveAuthRooms(rooms);
-        enterAppWithSession(companyRaw, key, true, pw);
-        showToast(`'${companyRaw}' 최초 마스터로 등록되었습니다. (2~6페이지 입장 완료)`);
-        return;
-      }
-
-      if (existing.password !== pw || existing.company.trim() !== companyRaw) {
-        return showLoginError('상호 또는 비밀번호가 일치하지 않습니다. 접근이 차단되었습니다.');
-      }
-
-      const isMaster = existing.masterDeviceId === currentDeviceId;
-      enterAppWithSession(existing.company, key, isMaster, pw);
-      showToast(isMaster
-        ? `'${existing.company}' 마스터 권한으로 입장했습니다.`
-        : `'${existing.company}' 공유방에 입장했습니다.`);
     };
 
     window.logoutApp = () => {
@@ -1593,15 +1491,9 @@
       document.getElementById('page-login').classList.remove('hidden');
       document.getElementById('login-pw').value = '';
       hideLoginError();
-      const savedCfg = getSavedFirebaseConfig();
-      if (savedCfg) initFirebaseFromConfig(savedCfg);
-      updateServerStatusUI();
-      const initialFbCfg = getSavedFirebaseConfig();
-      if (initialFbCfg) initFirebaseFromConfig(initialFbCfg);
-      updateServerStatusUI();
-
+      initFirebaseFromConfig(getSavedFirebaseConfig());
       updateLoginStatusText();
-      showToast('로그아웃되어 메인 화면으로 이동했습니다.', 'info');
+      showToast('로그아웃되었습니다.', 'info');
     };
 
     window.openAuthSettingsModal = () => {
@@ -1611,15 +1503,11 @@
       const roleEl = document.getElementById('settings-role-label');
       const masterBox = document.getElementById('master-pw-change-box');
       const lockedBox = document.getElementById('member-pw-locked-box');
-
       if (state.isMaster) {
         roleEl.textContent = '마스터 (최초 등록자)';
         roleEl.className = 'font-extrabold px-2 py-0.5 rounded-md text-[11px] bg-amber-100 text-amber-800';
         masterBox.classList.remove('hidden');
         lockedBox.classList.add('hidden');
-        document.getElementById('change-pw-current').value = '';
-        document.getElementById('change-pw-new').value = '';
-        document.getElementById('change-pw-confirm').value = '';
       } else {
         roleEl.textContent = '일반 공유 회원';
         roleEl.className = 'font-extrabold px-2 py-0.5 rounded-md text-[11px] bg-blue-100 text-blue-700';
@@ -1629,157 +1517,105 @@
       openModal('modal-auth-settings');
     };
 
-    window.handleMasterChangePassword = () => {
-      if (!state.isMaster) return showToast('최초 등록자(마스터)만 비밀번호를 변경할 수 있습니다.', 'error');
+    window.handleMasterChangePassword = async () => {
+      if (!state.isMaster || !fbDb) return showToast('마스터 권한 및 서버 연결이 필요합니다.', 'error');
       const curPw = document.getElementById('change-pw-current').value.trim();
       const newPw = document.getElementById('change-pw-new').value.trim();
       const confPw = document.getElementById('change-pw-confirm').value.trim();
+      if (state.authPassword !== curPw) return showToast('현재 비밀번호가 일치하지 않습니다.', 'error');
+      if (!validateRoomPassword(newPw)) return showToast('새 비밀번호 형식을 확인해 주세요.', 'error');
+      if (newPw !== confPw) return showToast('새 비밀번호 확인이 일치하지 않습니다.', 'error');
 
-      const rooms = getAuthRooms();
-      const room = rooms[state.companyKey];
-      if (!room || room.masterDeviceId !== currentDeviceId) {
-        return showToast('마스터 권한 확인에 실패했습니다.', 'error');
-      }
-      if (room.password !== curPw) {
-        return showToast('현재 비밀번호가 일치하지 않습니다.', 'error');
-      }
-      if (!validateRoomPassword(newPw)) {
-        return showToast('새 비밀번호는 영문/숫자 4자리 + 특수문자 1개(총 5자)여야 합니다.', 'error');
-      }
-      if (newPw !== confPw) {
-        return showToast('새 비밀번호 확인이 일치하지 않습니다.', 'error');
-      }
-
-      room.password = newPw;
-      rooms[state.companyKey] = room;
-      saveAuthRooms(rooms);
-      state.authPassword = newPw;
       try {
-        sessionStorage.setItem(SESSION_KEY, JSON.stringify({
-          companyName: state.company,
-          companyKey: state.companyKey,
-          isMaster: state.isMaster,
-          authPassword: newPw
-        }));
-      } catch (e) {}
-      if (fbDb) {
-        fbDb.collection('paint_auth_rooms').doc(state.companyKey).update({ password: newPw }).catch((e) => console.warn(e));
+        await fbDb.collection('paint_auth_rooms').doc(state.companyKey).update({ password: newPw });
+        state.authPassword = newPw;
+        try {
+          sessionStorage.setItem(SESSION_KEY, JSON.stringify({
+            companyName: state.company,
+            companyKey: state.companyKey,
+            isMaster: state.isMaster,
+            authPassword: newPw
+          }));
+        } catch (e) {}
         pushStateToServer();
         startRoomRealtimeSync(state.companyKey, newPw);
+        closeModal('modal-auth-settings');
+        showToast('서버 공유방 비밀번호가 변경되었습니다.');
+      } catch (e) {
+        showToast('비밀번호 변경 중 오류가 발생했습니다.', 'error');
       }
-      closeModal('modal-auth-settings');
-      showToast('비밀번호가 변경되었습니다. 다음 접속부터 새 비밀번호를 사용하세요.');
     };
 
-    function saveState() {
+    function saveLocalCache() {
       const data = {
         workers: state.workers,
         orders: state.orders,
         contacts: state.contacts,
         notices: state.notices,
-        estItems: state.estItems
+        estItems: state.estItems,
+        savedEstimates: state.savedEstimates,
+        supplier: state.supplier
       };
-      try {
-        localStorage.setItem(getActiveStorageKey(), JSON.stringify(data));
-      } catch (e) {
-        console.warn('localStorage quota exceeded:', e);
-        showToast('브라우저 저장 공간이 부족합니다. 오래된 오더나 대용량 이미지를 정리해 주세요.', 'error');
-      }
+      try { localStorage.setItem(getActiveStorageKey(), JSON.stringify(data)); } catch (e) {}
+    }
+
+    function saveState() {
+      saveLocalCache();
       pushStateToServer();
     }
 
-    function loadState() {
-      state.orders = [];
+    function loadLocalCache() {
       try {
         const raw = localStorage.getItem(getActiveStorageKey());
-        if (raw) {
-          const parsed = JSON.parse(raw);
-          if (Array.isArray(parsed.workers) && parsed.workers.length) state.workers = parsed.workers;
-          if (Array.isArray(parsed.orders) && parsed.orders.length) state.orders = parsed.orders;
-          if (Array.isArray(parsed.contacts) && parsed.contacts.length) state.contacts = parsed.contacts;
-          if (Array.isArray(parsed.notices) && parsed.notices.length) state.notices = parsed.notices;
-          if (Array.isArray(parsed.estItems) && parsed.estItems.length) state.estItems = parsed.estItems;
-        }
+        if (!raw) return;
+        const parsed = JSON.parse(raw);
+        if (Array.isArray(parsed.workers) && parsed.workers.length) state.workers = parsed.workers;
+        if (Array.isArray(parsed.orders)) state.orders = parsed.orders;
+        if (Array.isArray(parsed.contacts) && parsed.contacts.length) state.contacts = parsed.contacts;
+        if (Array.isArray(parsed.notices) && parsed.notices.length) state.notices = parsed.notices;
+        if (Array.isArray(parsed.estItems) && parsed.estItems.length) state.estItems = parsed.estItems;
+        if (Array.isArray(parsed.savedEstimates)) state.savedEstimates = parsed.savedEstimates;
+        if (parsed.supplier && typeof parsed.supplier === 'object') Object.assign(state.supplier, parsed.supplier);
       } catch (e) {}
-      if (!state.orders.length) initDefaultOrders();
     }
 
     function escHtml(s) {
       return String(s || '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
     }
-
-    function formatNumber(n) {
-      return Number(n || 0).toLocaleString('ko-KR');
-    }
-
+    function formatNumber(n) { return Number(n || 0).toLocaleString('ko-KR'); }
     function formatPhoneInput(el) {
       const num = el.value.replace(/[^0-9]/g, '').slice(0, 11);
       if (num.length < 4) el.value = num;
       else if (num.length < 8) el.value = `${num.slice(0, 3)}-${num.slice(3)}`;
       else el.value = `${num.slice(0, 3)}-${num.slice(3, num.length - 4)}-${num.slice(-4)}`;
     }
-
     function showToast(msg, type = 'success') {
       const box = document.getElementById('toast-container');
-      const colors = {
-        success: 'bg-slate-900 text-white border-emerald-500',
-        info: 'bg-blue-900 text-white border-blue-400',
-        error: 'bg-rose-700 text-white border-rose-400'
-      };
+      const colors = { success: 'bg-slate-900 text-white border-emerald-500', info: 'bg-blue-900 text-white border-blue-400', error: 'bg-rose-700 text-white border-rose-400' };
       const el = document.createElement('div');
       el.className = `px-4 py-2.5 rounded-2xl text-xs font-bold shadow-lg border-l-4 transition-all duration-300 ${colors[type] || colors.success}`;
       el.textContent = msg;
       box.appendChild(el);
-      setTimeout(() => {
-        el.style.opacity = '0';
-        setTimeout(() => el.remove(), 300);
-      }, 2800);
+      setTimeout(() => { el.style.opacity = '0'; setTimeout(() => el.remove(), 300); }, 2800);
     }
-
-    function openModal(id) {
-      const m = document.getElementById(id);
-      if (!m) return;
-      m.classList.remove('hidden');
-      m.classList.add('flex');
-    }
-
-    function closeModal(id) {
-      const m = document.getElementById(id);
-      if (!m) return;
-      m.classList.add('hidden');
-      m.classList.remove('flex');
-    }
-
+    function openModal(id) { const m = document.getElementById(id); if (m) { m.classList.remove('hidden'); m.classList.add('flex'); } }
+    function closeModal(id) { const m = document.getElementById(id); if (m) { m.classList.add('hidden'); m.classList.remove('flex'); } }
     function copyTextSafe(text) {
       if (!text) return false;
       try {
-        if (navigator.clipboard && navigator.clipboard.writeText) {
-          navigator.clipboard.writeText(text).catch(() => {});
-        }
-        const ta = document.createElement('textarea');
-        ta.value = text;
-        ta.style.position = 'fixed';
-        ta.style.opacity = '0';
-        document.body.appendChild(ta);
-        ta.select();
-        document.execCommand('copy');
-        ta.remove();
-        return true;
-      } catch (e) {
-        return false;
-      }
+        if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(text).catch(() => {});
+        const ta = document.createElement('textarea'); ta.value = text; ta.style.position = 'fixed'; ta.style.opacity = '0';
+        document.body.appendChild(ta); ta.select(); document.execCommand('copy'); ta.remove(); return true;
+      } catch (e) { return false; }
     }
-
     function dataUrlToBlob(dataUrl) {
       const parts = dataUrl.split(',');
       const mime = (parts[0].match(/:(.*?);/) || [])[1] || 'application/octet-stream';
-      const isBase64 = parts[0].includes(';base64');
-      const raw = isBase64 ? atob(parts[1]) : decodeURIComponent(parts[1]);
+      const raw = parts[0].includes(';base64') ? atob(parts[1]) : decodeURIComponent(parts[1]);
       const arr = new Uint8Array(raw.length);
       for (let i = 0; i < raw.length; i++) arr[i] = raw.charCodeAt(i);
       return new Blob([arr], { type: mime });
     }
-
     function readFileAsDataURL(file) {
       return new Promise((resolve, reject) => {
         const reader = new FileReader();
@@ -1790,10 +1626,7 @@
     }
 
     window.switchMainTab = (tab) => {
-      if (!state.loggedIn) {
-        showToast('먼저 메인 화면에서 상호와 비밀번호를 입력해 주세요.', 'error');
-        return;
-      }
+      if (!state.loggedIn) return showToast('먼저 로그인해 주세요.', 'error');
       state.activeTab = tab;
       ['order-reg', 'schedule', 'calendar', 'estimate', 'notice'].forEach(t => {
         const sec = document.getElementById(`page-${t}`);
@@ -1820,92 +1653,45 @@
       state.ampm = val;
       const am = document.getElementById('btn-ampm-am');
       const pm = document.getElementById('btn-ampm-pm');
-      if (val === '오전') {
-        am.className = 'py-2 rounded-lg text-sm font-extrabold bg-blue-600 text-white shadow-sm transition';
-        pm.className = 'py-2 rounded-lg text-sm font-extrabold text-slate-600 transition';
-      } else {
-        pm.className = 'py-2 rounded-lg text-sm font-extrabold bg-amber-500 text-white shadow-sm transition';
-        am.className = 'py-2 rounded-lg text-sm font-extrabold text-slate-600 transition';
-      }
+      am.className = val === '오전' ? 'py-2 rounded-lg text-sm font-extrabold bg-blue-600 text-white shadow-sm transition' : 'py-2 rounded-lg text-sm font-extrabold text-slate-600 transition';
+      pm.className = val === '오후' ? 'py-2 rounded-lg text-sm font-extrabold bg-amber-500 text-white shadow-sm transition' : 'py-2 rounded-lg text-sm font-extrabold text-slate-600 transition';
     };
 
     function renderChips() {
-      document.getElementById('worker-chip-container').innerHTML = state.workers.map(w => {
-        const on = state.selectedWorker === w;
-        return `<button type="button" onclick="state.selectedWorker='${escHtml(w)}'; renderChips();" class="chip-btn px-3 py-1.5 rounded-xl text-xs font-extrabold border ${on ? 'bg-blue-600 text-white border-blue-600 shadow-xs' : 'bg-white text-slate-600 border-slate-300'}">${escHtml(w)}</button>`;
-      }).join('');
-
-      document.getElementById('pyeong-chips').innerHTML = PYEONG_LIST.map(p => {
-        const on = state.selectedPyeong === p;
-        return `<button type="button" onclick="state.selectedPyeong='${p}'; renderChips();" class="chip-btn py-2 rounded-xl text-[11px] font-bold border ${on ? 'bg-slate-900 text-white border-slate-900' : 'bg-white text-slate-600 border-slate-300'}">${p}</button>`;
-      }).join('');
-
-      document.getElementById('hole-chips').innerHTML = HOLE_LIST.map(h => {
-        const on = state.selectedHole === h;
-        return `<button type="button" onclick="state.selectedHole='${h}'; renderChips();" class="chip-btn py-2 rounded-xl text-[11px] font-bold border ${on ? 'bg-slate-900 text-white border-slate-900' : 'bg-white text-slate-600 border-slate-300'}">${h}</button>`;
-      }).join('');
-
-      document.getElementById('insulation-chips').innerHTML = INSULATION_LIST.map(ins => {
-        const on = state.selectedInsulations.includes(ins);
-        return `<button type="button" onclick="toggleInsulation('${ins}')" class="chip-btn py-2 rounded-xl text-[11px] font-bold border ${on ? 'bg-emerald-600 text-white border-emerald-600' : 'bg-white text-slate-600 border-slate-300'}">${ins}</button>`;
-      }).join('');
+      document.getElementById('worker-chip-container').innerHTML = state.workers.map(w => `<button type="button" onclick="state.selectedWorker='${escHtml(w)}'; renderChips();" class="chip-btn px-3 py-1.5 rounded-xl text-xs font-extrabold border ${state.selectedWorker === w ? 'bg-blue-600 text-white border-blue-600 shadow-xs' : 'bg-white text-slate-600 border-slate-300'}">${escHtml(w)}</button>`).join('');
+      document.getElementById('pyeong-chips').innerHTML = PYEONG_LIST.map(p => `<button type="button" onclick="state.selectedPyeong='${p}'; renderChips();" class="chip-btn py-2 rounded-xl text-[11px] font-bold border ${state.selectedPyeong === p ? 'bg-slate-900 text-white border-slate-900' : 'bg-white text-slate-600 border-slate-300'}">${p}</button>`).join('');
+      document.getElementById('hole-chips').innerHTML = HOLE_LIST.map(h => `<button type="button" onclick="state.selectedHole='${h}'; renderChips();" class="chip-btn py-2 rounded-xl text-[11px] font-bold border ${state.selectedHole === h ? 'bg-slate-900 text-white border-slate-900' : 'bg-white text-slate-600 border-slate-300'}">${h}</button>`).join('');
+      document.getElementById('insulation-chips').innerHTML = INSULATION_LIST.map(ins => `<button type="button" onclick="toggleInsulation('${ins}')" class="chip-btn py-2 rounded-xl text-[11px] font-bold border ${state.selectedInsulations.includes(ins) ? 'bg-emerald-600 text-white border-emerald-600' : 'bg-white text-slate-600 border-slate-300'}">${ins}</button>`).join('');
     }
-
-    window.toggleInsulation = (ins) => {
-      const idx = state.selectedInsulations.indexOf(ins);
-      if (idx >= 0) state.selectedInsulations.splice(idx, 1);
-      else state.selectedInsulations.push(ins);
-      renderChips();
-    };
-
-    window.openAddWorkerModal = () => {
-      document.getElementById('new-worker-name').value = '';
-      openModal('modal-add-worker');
-    };
-
+    window.toggleInsulation = (ins) => { const idx = state.selectedInsulations.indexOf(ins); if (idx >= 0) state.selectedInsulations.splice(idx, 1); else state.selectedInsulations.push(ins); renderChips(); };
+    window.openAddWorkerModal = () => { document.getElementById('new-worker-name').value = ''; openModal('modal-add-worker'); };
     window.confirmAddWorker = () => {
       const name = document.getElementById('new-worker-name').value.trim();
       if (!name) return showToast('담당자 이름을 입력하세요.', 'error');
       if (!state.workers.includes(name)) state.workers.push(name);
-      state.selectedWorker = name;
-      saveState();
-      renderChips();
-      closeModal('modal-add-worker');
-      showToast(`담당자 '${name}' 추가됨`);
+      state.selectedWorker = name; saveState(); renderChips(); closeModal('modal-add-worker'); showToast(`담당자 '${name}' 추가됨`);
     };
 
     function isAttImage(att) {
       if (!att) return false;
       if (att.isImage) return true;
       if (typeof att.type === 'string' && att.type.startsWith('image/')) return true;
-      if (typeof att.dataUrl === 'string' && att.dataUrl.startsWith('data:image/')) return true;
-      return false;
+      return typeof att.dataUrl === 'string' && att.dataUrl.startsWith('data:image/');
     }
 
     function compressImageDataUrl(dataUrl, maxSide = 880, quality = 0.65) {
       return new Promise((resolve) => {
-        if (!dataUrl || !dataUrl.startsWith('data:image/') || dataUrl.startsWith('data:image/svg')) {
-          return resolve(dataUrl);
-        }
+        if (!dataUrl || !dataUrl.startsWith('data:image/') || dataUrl.startsWith('data:image/svg')) return resolve(dataUrl);
         const img = new Image();
         img.onload = () => {
-          let { width, height } = img;
-          if (!width || !height) return resolve(dataUrl);
-          const ratio = Math.min(1, maxSide / Math.max(width, height));
-          const w = Math.max(1, Math.round(width * ratio));
-          const h = Math.max(1, Math.round(height * ratio));
-          try {
-            const canvas = document.createElement('canvas');
-            canvas.width = w;
-            canvas.height = h;
-            const ctx = canvas.getContext('2d');
-            ctx.fillStyle = '#ffffff';
-            ctx.fillRect(0, 0, w, h);
-            ctx.drawImage(img, 0, 0, w, h);
-            resolve(canvas.toDataURL('image/jpeg', quality));
-          } catch (err) {
-            resolve(dataUrl);
-          }
+          const ratio = Math.min(1, maxSide / Math.max(img.width || 1, img.height || 1));
+          const canvas = document.createElement('canvas');
+          canvas.width = Math.max(1, Math.round(img.width * ratio));
+          canvas.height = Math.max(1, Math.round(img.height * ratio));
+          const ctx = canvas.getContext('2d');
+          ctx.fillStyle = '#ffffff'; ctx.fillRect(0, 0, canvas.width, canvas.height);
+          ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+          resolve(canvas.toDataURL('image/jpeg', quality));
         };
         img.onerror = () => resolve(dataUrl);
         img.src = dataUrl;
@@ -1914,305 +1700,141 @@
 
     window.handleOrderFilesUpload = async (e, forceImage, category = '현장사진') => {
       const files = Array.from(e.target.files || []);
-      if (!files.length) return;
-
       for (const file of files) {
         const isImg = file.type.startsWith('image/') || forceImage;
-        try {
-          const rawUrl = await readFileAsDataURL(file);
-          const dataUrl = isImg ? await compressImageDataUrl(rawUrl, 880, 0.65) : rawUrl;
-          const uid = 'att_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6);
-          state.orderAttachments.push({
-            uid,
-            name: file.name,
-            type: isImg && !file.type.startsWith('image/svg') ? 'image/jpeg' : (file.type || (isImg ? 'image/jpeg' : 'application/octet-stream')),
-            dataUrl,
-            isImage: isImg,
-            category
-          });
-          state.albumSelected.add(uid);
-        } catch (err) {
-          console.error(err);
-        }
+        const rawUrl = await readFileAsDataURL(file);
+        const dataUrl = isImg ? await compressImageDataUrl(rawUrl, 880, 0.65) : rawUrl;
+        const uid = 'att_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6);
+        state.orderAttachments.push({ uid, name: file.name, type: isImg && !file.type.startsWith('image/svg') ? 'image/jpeg' : (file.type || 'application/octet-stream'), dataUrl, isImage: isImg, category });
+        state.albumSelected.add(uid);
       }
-      e.target.value = '';
-      renderOrderAlbum();
-      showToast(`${files.length}개 파일이 자동 압축되어 미리보기에 추가되었습니다.`);
+      e.target.value = ''; renderOrderAlbum();
     };
 
     window.pasteImageFromClipboard = async (category = '평면도') => {
       try {
-        if (!navigator.clipboard || !navigator.clipboard.read) throw new Error('unsupported');
         const items = await navigator.clipboard.read();
         let added = 0;
         for (const item of items) {
           const type = item.types.find(t => t.startsWith('image/'));
           if (!type) continue;
-          const blob = await item.getType(type);
-          const rawUrl = await readFileAsDataURL(blob);
-          const dataUrl = await compressImageDataUrl(rawUrl, 880, 0.65);
+          const dataUrl = await compressImageDataUrl(await readFileAsDataURL(await item.getType(type)), 880, 0.65);
           const uid = 'att_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6);
-          state.orderAttachments.push({
-            uid,
-            name: `평면도_붙여넣기_${state.orderAttachments.length + 1}.jpg`,
-            type: 'image/jpeg',
-            dataUrl,
-            isImage: true,
-            category
-          });
-          state.albumSelected.add(uid);
-          added++;
+          state.orderAttachments.push({ uid, name: `평면도_${state.orderAttachments.length + 1}.jpg`, type: 'image/jpeg', dataUrl, isImage: true, category });
+          state.albumSelected.add(uid); added++;
         }
-        if (added) {
-          renderOrderAlbum();
-          showToast(`클립보드 이미지 ${added}장이 평면도에 삽입되었습니다.`);
-        } else {
-          showToast('클립보드에 복사된 이미지가 없습니다.', 'error');
-        }
-      } catch (err) {
-        showToast('현재 브라우저에서는 붙여넣기가 제한되어 있습니다. "평면도 이미지 삽입" 버튼을 이용해 주세요.', 'info');
-      }
+        if (added) { renderOrderAlbum(); showToast(`이미지 ${added}장 추가됨`); }
+      } catch (e) { showToast('클립보드 이미지 붙여넣기가 지원되지 않습니다.', 'info'); }
     };
 
-    window.toggleAlbumSelect = (uid) => {
-      if (state.albumSelected.has(uid)) state.albumSelected.delete(uid);
-      else state.albumSelected.add(uid);
-      renderOrderAlbum();
-    };
-
-    window.selectAllAlbum = (on) => {
-      if (on) state.orderAttachments.forEach(a => state.albumSelected.add(a.uid));
-      else state.albumSelected.clear();
-      renderOrderAlbum();
-    };
-
-    window.removeOrderAttachment = (idx) => {
-      const removed = state.orderAttachments.splice(idx, 1)[0];
-      if (removed) state.albumSelected.delete(removed.uid);
-      renderOrderAlbum();
-    };
+    window.toggleAlbumSelect = (uid) => { if (state.albumSelected.has(uid)) state.albumSelected.delete(uid); else state.albumSelected.add(uid); renderOrderAlbum(); };
+    window.selectAllAlbum = (on) => { if (on) state.orderAttachments.forEach(a => state.albumSelected.add(a.uid)); else state.albumSelected.clear(); renderOrderAlbum(); };
+    window.removeOrderAttachment = (idx) => { const r = state.orderAttachments.splice(idx, 1)[0]; if (r) state.albumSelected.delete(r.uid); renderOrderAlbum(); };
 
     function renderOrderAlbum() {
       const fpGrid = document.getElementById('floorplan-preview-grid');
       const floorplans = state.orderAttachments.filter(a => a.category === '평면도' && isAttImage(a));
       const albumItems = state.orderAttachments.filter(a => a.category !== '평면도');
       document.getElementById('floorplan-count-badge').textContent = `${floorplans.length}장`;
+      fpGrid.innerHTML = floorplans.length ? floorplans.map((att) => {
+        const origIdx = state.orderAttachments.indexOf(att);
+        const selected = state.albumSelected.has(att.uid);
+        return `<div class="relative rounded-xl overflow-hidden border ${selected ? 'border-emerald-500 ring-2 ring-emerald-400/40' : 'border-slate-200'} bg-slate-100">
+          <img src="${att.dataUrl}" alt="${escHtml(att.name)}" onclick="openImageModal('${att.uid}')" class="w-full h-28 object-cover cursor-pointer" />
+          <div class="px-2 py-1 bg-white/95 border-t border-slate-100 flex items-center justify-between gap-1">
+            <span class="text-[10px] font-bold text-slate-700 truncate">${escHtml(att.name)}</span>
+            <button type="button" onclick="toggleAlbumSelect('${att.uid}')" class="text-[10px] font-extrabold px-1.5 py-0.5 rounded ${selected ? 'bg-blue-600 text-white' : 'bg-slate-200 text-slate-600'}">${selected ? '선택됨' : '선택'}</button>
+          </div>
+          <button type="button" onclick="removeOrderAttachment(${origIdx})" class="absolute top-1 right-1 w-5 h-5 rounded-full bg-rose-600 text-white text-[10px] flex items-center justify-center shadow"><i class="fa-solid fa-xmark"></i></button>
+        </div>`;
+      }).join('') : `<div class="col-span-2 text-center text-[11px] text-slate-400 py-3 bg-slate-50 rounded-xl">삽입된 평면도 이미지가 없습니다.</div>`;
 
-      if (floorplans.length === 0) {
-        fpGrid.innerHTML = `<div class="col-span-2 text-center text-[11px] text-slate-400 py-3 bg-slate-50 rounded-xl">삽입된 평면도 이미지가 없습니다.</div>`;
-      } else {
-        fpGrid.innerHTML = floorplans.map((att) => {
-          const origIdx = state.orderAttachments.indexOf(att);
-          const selected = state.albumSelected.has(att.uid);
-          return `
-            <div class="relative rounded-xl overflow-hidden border ${selected ? 'border-emerald-500 ring-2 ring-emerald-400/40' : 'border-slate-200'} bg-slate-100">
-              <img src="${att.dataUrl}" alt="${escHtml(att.name)}" onclick="openImageModal('${att.uid}')" class="w-full h-28 object-cover cursor-pointer" />
-              <div class="px-2 py-1 bg-white/95 border-t border-slate-100 flex items-center justify-between gap-1">
-                <span class="text-[10px] font-bold text-slate-700 truncate">${escHtml(att.name)}</span>
-                <button type="button" onclick="toggleAlbumSelect('${att.uid}')" class="text-[10px] font-extrabold px-1.5 py-0.5 rounded ${selected ? 'bg-blue-600 text-white' : 'bg-slate-200 text-slate-600'}">
-                  ${selected ? '선택됨' : '선택'}
-                </button>
-              </div>
-              <button type="button" onclick="removeOrderAttachment(${origIdx})" class="absolute top-1 right-1 w-5 h-5 rounded-full bg-rose-600 text-white text-[10px] flex items-center justify-center shadow">
-                <i class="fa-solid fa-xmark"></i>
-              </button>
-            </div>`;
-        }).join('');
-      }
-
-      const total = state.orderAttachments.length;
       const selList = state.orderAttachments.filter(a => state.albumSelected.has(a.uid));
       document.getElementById('album-count-badge').textContent = `${albumItems.length}개 첨부됨`;
       const bar = document.getElementById('album-select-bar');
-      bar.classList.toggle('hidden', total === 0);
-      bar.classList.toggle('flex', total > 0);
+      bar.classList.toggle('hidden', state.orderAttachments.length === 0);
+      bar.classList.toggle('flex', state.orderAttachments.length > 0);
       document.getElementById('album-select-count').textContent = `발송할 파일 ${selList.length}개 선택됨`;
-
-      document.getElementById('send-hint').textContent = selList.length > 0
-        ? `선택한 ${selList.length}개 이미지만 미리보기 후 발송됩니다. (문자 메시지 없음)`
-        : '발송할 이미지를 먼저 선택해 주세요.';
+      document.getElementById('send-hint').textContent = selList.length ? `선택한 ${selList.length}개 이미지만 미리보기 후 발송됩니다.` : '발송할 이미지를 먼저 선택해 주세요.';
 
       document.getElementById('order-album-grid').innerHTML = albumItems.map((att) => {
         const origIdx = state.orderAttachments.indexOf(att);
         const on = state.albumSelected.has(att.uid);
-        return `
-          <div class="relative aspect-square rounded-2xl overflow-hidden border ${on ? 'ring-2 ring-blue-500 border-blue-500' : 'border-slate-200'} bg-slate-100">
-            ${isAttImage(att)
-              ? `<img src="${att.dataUrl}" alt="${escHtml(att.name)}" onclick="openImageModal('${att.uid}')" class="w-full h-full object-cover cursor-pointer" />`
-              : `<div onclick="openImageModal('${att.uid}')" class="w-full h-full flex flex-col items-center justify-center p-2 text-center cursor-pointer bg-white"><i class="fa-solid fa-file-lines text-xl text-blue-600 mb-1"></i><span class="text-[10px] font-bold text-slate-700 line-clamp-2">${escHtml(att.name)}</span></div>`
-            }
-            <button type="button" onclick="event.stopPropagation(); toggleAlbumSelect('${att.uid}')" class="absolute top-1 left-1 w-6 h-6 rounded-full border-2 text-[10px] flex items-center justify-center shadow ${on ? 'bg-blue-600 border-blue-600 text-white' : 'bg-white/90 border-slate-300 text-transparent'}">
-              <i class="fa-solid fa-check"></i>
-            </button>
-            <button type="button" onclick="event.stopPropagation(); removeOrderAttachment(${origIdx})" class="absolute top-1 right-1 w-6 h-6 rounded-full bg-rose-600/90 text-white text-[10px] flex items-center justify-center">
-              <i class="fa-solid fa-xmark"></i>
-            </button>
-          </div>`;
+        return `<div class="relative aspect-square rounded-2xl overflow-hidden border ${on ? 'ring-2 ring-blue-500 border-blue-500' : 'border-slate-200'} bg-slate-100">
+          ${isAttImage(att) ? `<img src="${att.dataUrl}" alt="${escHtml(att.name)}" onclick="openImageModal('${att.uid}')" class="w-full h-full object-cover cursor-pointer" />` : `<div onclick="openImageModal('${att.uid}')" class="w-full h-full flex flex-col items-center justify-center p-2 text-center cursor-pointer bg-white"><i class="fa-solid fa-file-lines text-xl text-blue-600 mb-1"></i><span class="text-[10px] font-bold text-slate-700 line-clamp-2">${escHtml(att.name)}</span></div>`}
+          <button type="button" onclick="event.stopPropagation(); toggleAlbumSelect('${att.uid}')" class="absolute top-1 left-1 w-6 h-6 rounded-full border-2 text-[10px] flex items-center justify-center shadow ${on ? 'bg-blue-600 border-blue-600 text-white' : 'bg-white/90 border-slate-300 text-transparent'}"><i class="fa-solid fa-check"></i></button>
+          <button type="button" onclick="event.stopPropagation(); removeOrderAttachment(${origIdx})" class="absolute top-1 right-1 w-6 h-6 rounded-full bg-rose-600/90 text-white text-[10px] flex items-center justify-center"><i class="fa-solid fa-xmark"></i></button>
+        </div>`;
       }).join('');
 
       const selImages = selList.filter(a => isAttImage(a));
       const previewBox = document.getElementById('selected-share-preview-box');
       const strip = document.getElementById('selected-share-preview-strip');
-      if (selImages.length > 0) {
+      if (selImages.length) {
         previewBox.classList.remove('hidden');
         document.getElementById('selected-share-preview-count').textContent = `${selImages.length}장 선택됨`;
-        strip.innerHTML = selImages.map(img => `
-          <div class="shrink-0 w-16 h-16 rounded-xl overflow-hidden border border-slate-300 bg-white relative cursor-pointer" onclick="openImageModal('${img.uid}')">
-            <img src="${img.dataUrl}" alt="${escHtml(img.name)}" class="w-full h-full object-cover" />
-          </div>
-        `).join('');
-      } else {
-        previewBox.classList.add('hidden');
-        strip.innerHTML = '';
-      }
+        strip.innerHTML = selImages.map(img => `<div class="shrink-0 w-16 h-16 rounded-xl overflow-hidden border border-slate-300 bg-white cursor-pointer" onclick="openImageModal('${img.uid}')"><img src="${img.dataUrl}" alt="${escHtml(img.name)}" class="w-full h-full object-cover" /></div>`).join('');
+      } else { previewBox.classList.add('hidden'); strip.innerHTML = ''; }
     }
 
     window.openImageModal = (uid) => {
-      const att = state.orderAttachments.find(a => a.uid === uid);
-      if (!att) return;
+      const att = state.orderAttachments.find(a => a.uid === uid); if (!att) return;
       document.getElementById('preview-file-title').textContent = att.name;
-      const dl = document.getElementById('preview-file-download');
-      dl.href = att.dataUrl;
-      dl.download = att.name;
-      const body = document.getElementById('preview-file-body');
-      body.innerHTML = att.isImage
-        ? `<img src="${att.dataUrl}" alt="${escHtml(att.name)}" class="max-w-full max-h-[78vh] object-contain rounded-xl shadow" />`
-        : `<div class="text-center text-slate-600 text-xs p-6"><i class="fa-solid fa-file text-3xl text-blue-600 mb-2"></i><p class="font-bold">${escHtml(att.name)}</p></div>`;
+      const dl = document.getElementById('preview-file-download'); dl.href = att.dataUrl; dl.download = att.name;
+      document.getElementById('preview-file-body').innerHTML = att.isImage ? `<img src="${att.dataUrl}" class="max-w-full max-h-[78vh] object-contain rounded-xl shadow" />` : `<div class="text-center text-slate-600 text-xs p-6"><i class="fa-solid fa-file text-3xl text-blue-600 mb-2"></i><p class="font-bold">${escHtml(att.name)}</p></div>`;
       openModal('modal-file-preview');
     };
-
-    function buildOrderSummaryText() {
-      const date = document.getElementById('order-date').value || todayStr;
-      const addr = document.getElementById('order-address').value.trim();
-      const apt = document.getElementById('order-apt').value.trim();
-      const dong = document.getElementById('order-dong').value.trim();
-      const ho = document.getElementById('order-ho').value.trim();
-      const pw = document.getElementById('order-door-pw').value.trim();
-      const customIns = document.getElementById('order-insulation-custom').value.trim();
-      const insList = [...state.selectedInsulations, ...(customIns ? [customIns] : [])].join(', ');
-
-      return `■ 일시: ${date} (${state.ampm})
-■ 담당: ${state.selectedWorker}
-■ 현장: ${apt} ${dong} ${ho}
-■ 주소: ${addr || '-'}
-■ 비번: ${pw || '-'}
-■ 규모: ${state.selectedPyeong} / ${state.selectedHole}
-■ 단열: ${insList || '-'}`;
-    }
 
     window.saveOrder = () => {
       const date = document.getElementById('order-date').value || todayStr;
       const apt = document.getElementById('order-apt').value.trim();
       const address = document.getElementById('order-address').value.trim();
-      if (!apt && !address) {
-        return showToast('현장 주소 또는 아파트명을 입력해주세요.', 'error');
-      }
-
+      if (!apt && !address) return showToast('현장 주소 또는 아파트명을 입력해주세요.', 'error');
       const editId = document.getElementById('edit-order-id').value;
       const orderObj = {
-        id: editId || ('ord_' + Date.now()),
-        date,
-        ampm: state.ampm,
-        worker: state.selectedWorker,
-        address,
-        apt,
-        dong: document.getElementById('order-dong').value.trim(),
-        ho: document.getElementById('order-ho').value.trim(),
-        doorPw: document.getElementById('order-door-pw').value.trim(),
-        pyeong: state.selectedPyeong,
-        hole: state.selectedHole,
-        insulations: [...state.selectedInsulations],
-        insulationCustom: document.getElementById('order-insulation-custom').value.trim(),
+        id: editId || ('ord_' + Date.now()), date, ampm: state.ampm, worker: state.selectedWorker,
+        address, apt, dong: document.getElementById('order-dong').value.trim(), ho: document.getElementById('order-ho').value.trim(),
+        doorPw: document.getElementById('order-door-pw').value.trim(), pyeong: state.selectedPyeong, hole: state.selectedHole,
+        insulations: [...state.selectedInsulations], insulationCustom: document.getElementById('order-insulation-custom').value.trim(),
         attachments: state.orderAttachments.map(a => ({ ...a }))
       };
-
-      if (editId) {
-        const idx = state.orders.findIndex(o => o.id === editId);
-        if (idx >= 0) state.orders[idx] = orderObj;
-      } else {
-        state.orders.unshift(orderObj);
-      }
-      document.getElementById('edit-order-id').value = '';
-      document.getElementById('btn-save-order-text').textContent = '오더 저장 및 달력 등록';
-      saveState();
-      renderOrderList();
-      renderCalendar();
-      resetOrderForm(true);
-      showToast('오더가 저장되어 달력에 등록되고 입력창이 초기화되었습니다!');
+      if (editId) { const idx = state.orders.findIndex(o => o.id === editId); if (idx >= 0) state.orders[idx] = orderObj; }
+      else state.orders.unshift(orderObj);
+      saveState(); renderOrderList(); renderCalendar(); resetOrderForm(true);
+      showToast('오더가 Firebase 서버에 저장되었습니다!');
     };
 
     window.resetOrderForm = (silent = false) => {
       document.getElementById('edit-order-id').value = '';
       document.getElementById('order-date').value = todayStr;
-      document.getElementById('order-address').value = '';
-      document.getElementById('order-apt').value = '';
-      document.getElementById('order-dong').value = '';
-      document.getElementById('order-ho').value = '';
-      document.getElementById('order-door-pw').value = '';
-      document.getElementById('order-insulation-custom').value = '';
-      document.getElementById('order-recipient-name').value = '';
-      document.getElementById('order-recipient-phone').value = '';
+      ['order-address', 'order-apt', 'order-dong', 'order-ho', 'order-door-pw', 'order-insulation-custom', 'order-recipient-name', 'order-recipient-phone'].forEach(id => { document.getElementById(id).value = ''; });
       document.getElementById('btn-save-order-text').textContent = '오더 저장 및 달력 등록';
-      selectAmPm('오전');
-      state.selectedWorker = state.workers[0] || '용섭';
-      state.selectedPyeong = '';
-      state.selectedHole = '';
-      state.selectedInsulations = [];
-      state.orderAttachments = [];
-      state.albumSelected.clear();
-      renderChips();
-      renderOrderAlbum();
-      if (!silent) showToast('오더 입력 및 선택 항목이 모두 초기화되었습니다.', 'info');
+      selectAmPm('오전'); state.selectedWorker = state.workers[0] || '용섭'; state.selectedPyeong = ''; state.selectedHole = ''; state.selectedInsulations = []; state.orderAttachments = []; state.albumSelected.clear();
+      renderChips(); renderOrderAlbum();
+      if (!silent) showToast('초기화되었습니다.', 'info');
     };
 
     window.deleteOrder = (id) => {
-      const idx = state.orders.findIndex(o => o.id === id);
-      if (idx < 0) return;
-      state.orders.splice(idx, 1);
-      if (document.getElementById('edit-order-id').value === id) {
-        resetOrderForm(true);
-      }
-      saveState();
-      renderOrderList();
-      renderCalendar();
-      if (typeof renderScheduleList === 'function') renderScheduleList();
+      const idx = state.orders.findIndex(o => o.id === id); if (idx < 0) return;
+      state.orders.splice(idx, 1); saveState(); renderOrderList(); renderCalendar(); renderScheduleList();
       const calModal = document.getElementById('modal-calendar-orders');
-      if (calModal && !calModal.classList.contains('hidden') && state.calSelectedDate) {
-        openCalendarOrdersPopup(state.calSelectedDate);
-      }
+      if (calModal && !calModal.classList.contains('hidden') && state.calSelectedDate) openCalendarOrdersPopup(state.calSelectedDate);
       showToast('오더가 삭제되었습니다.', 'info');
     };
 
     window.loadOrderToForm = (id) => {
-      const o = state.orders.find(x => x.id === id);
-      if (!o) return;
+      const o = state.orders.find(x => x.id === id); if (!o) return;
       document.getElementById('edit-order-id').value = o.id;
       document.getElementById('order-date').value = o.date;
-      document.getElementById('order-address').value = o.address || '';
-      document.getElementById('order-apt').value = o.apt || '';
-      document.getElementById('order-dong').value = o.dong || '';
-      document.getElementById('order-ho').value = o.ho || '';
-      document.getElementById('order-door-pw').value = o.doorPw || '';
-      document.getElementById('order-insulation-custom').value = o.insulationCustom || '';
-      state.selectedWorker = o.worker;
-      state.selectedPyeong = o.pyeong;
-      state.selectedHole = o.hole;
-      state.selectedInsulations = [...(o.insulations || [])];
-      state.orderAttachments = (o.attachments || []).map((a, idx) => ({
-        ...a,
-        uid: a.uid || (`att_loaded_${Date.now()}_${idx}`),
-        isImage: isAttImage(a),
-        category: a.category || ((a.name || '').includes('평면도') ? '평면도' : (isAttImage(a) ? '현장사진' : '문서'))
-      })).filter(a => !!a.dataUrl);
+      document.getElementById('order-address').value = o.address || ''; document.getElementById('order-apt').value = o.apt || '';
+      document.getElementById('order-dong').value = o.dong || ''; document.getElementById('order-ho').value = o.ho || '';
+      document.getElementById('order-door-pw').value = o.doorPw || ''; document.getElementById('order-insulation-custom').value = o.insulationCustom || '';
+      state.selectedWorker = o.worker; state.selectedPyeong = o.pyeong; state.selectedHole = o.hole; state.selectedInsulations = [...(o.insulations || [])];
+      state.orderAttachments = (o.attachments || []).map((a, idx) => ({ ...a, uid: a.uid || `att_loaded_${Date.now()}_${idx}`, isImage: isAttImage(a), category: a.category || (isAttImage(a) ? '현장사진' : '문서') }));
       state.albumSelected = new Set(state.orderAttachments.map(a => a.uid));
-      selectAmPm(o.ampm || '오전');
-      renderChips();
-      renderOrderAlbum();
+      selectAmPm(o.ampm || '오전'); renderChips(); renderOrderAlbum();
       document.getElementById('btn-save-order-text').textContent = '오더 수정 저장';
-      closeModal('modal-calendar-orders');
-      switchMainTab('order-reg');
-      window.scrollTo({ top: 0, behavior: 'smooth' });
-      showToast('수정할 오더를 불러왔습니다.', 'info');
+      closeModal('modal-calendar-orders'); switchMainTab('order-reg'); window.scrollTo({ top: 0, behavior: 'smooth' });
     };
 
     function renderOrderList() {
@@ -2220,301 +1842,120 @@
       const list = filterDate ? state.orders.filter(o => o.date === filterDate) : state.orders;
       document.getElementById('order-total-count').textContent = `(${list.length}건)`;
       const box = document.getElementById('order-saved-list');
-      if (!list.length) {
-        box.innerHTML = `<p class="text-xs text-slate-400 text-center py-4">저장된 오더가 없습니다.</p>`;
-        return;
-      }
-      box.innerHTML = list.map(o => `
-        <div class="bg-white border border-slate-200 rounded-2xl p-3.5 shadow-xs space-y-1.5">
+      box.innerHTML = list.length ? list.map(o => {
+        const imgs = (o.attachments || []).filter(a => isAttImage(a) && a.dataUrl);
+        return `<div class="bg-white border border-slate-200 rounded-2xl p-3.5 shadow-xs space-y-1.5">
           <div class="flex items-center justify-between">
             <span class="text-xs font-black ${o.ampm === '오전' ? 'text-blue-600' : 'text-amber-600'}">${escHtml(o.date)} · ${escHtml(o.worker)} (${escHtml(o.ampm)})</span>
             <div class="flex items-center gap-1.5">
-              <button type="button" onclick="loadOrderToForm('${o.id}')" class="text-[11px] font-bold text-blue-600 bg-blue-50 border border-blue-200 px-2 py-0.5 rounded-lg hover:bg-blue-100">수정</button>
-              <button type="button" onclick="deleteOrder('${o.id}')" class="text-[11px] font-bold text-rose-600 bg-rose-50 border border-rose-200 px-2 py-0.5 rounded-lg hover:bg-rose-100">삭제</button>
+              <button type="button" onclick="loadOrderToForm('${o.id}')" class="text-[11px] font-bold text-blue-600 bg-blue-50 border border-blue-200 px-2 py-0.5 rounded-lg">수정</button>
+              <button type="button" onclick="deleteOrder('${o.id}')" class="text-[11px] font-bold text-rose-600 bg-rose-50 border border-rose-200 px-2 py-0.5 rounded-lg">삭제</button>
             </div>
           </div>
           <p class="text-sm font-extrabold text-slate-900">${escHtml(o.apt)} ${escHtml(o.dong)} ${escHtml(o.ho)}</p>
           <p class="text-xs text-slate-500">${escHtml(o.address || '-')}</p>
-          ${(() => {
-            const imgs = (o.attachments || []).filter(a => isAttImage(a) && a.dataUrl);
-            if (!imgs.length) return '';
-            return `<div class="flex gap-1.5 overflow-x-auto pt-1 pb-0.5">${imgs.map((img, i) => `
-              <img src="${img.dataUrl}" alt="${escHtml(img.name || '첨부이미지')}" onclick="openSavedOrderImage('${o.id}', ${i})" class="w-14 h-14 shrink-0 rounded-lg object-cover border border-slate-200 cursor-pointer bg-slate-100" />
-            `).join('')}</div>`;
-          })()}
+          ${imgs.length ? `<div class="flex gap-1.5 overflow-x-auto pt-1">${imgs.map((img, i) => `<img src="${img.dataUrl}" onclick="openSavedOrderImage('${o.id}', ${i})" class="w-14 h-14 shrink-0 rounded-lg object-cover border border-slate-200 cursor-pointer" />`).join('')}</div>` : ''}
           <div class="flex items-center justify-between pt-1">
             <span class="text-[11px] font-bold text-amber-700 bg-amber-50 px-2 py-0.5 rounded-lg">비번: ${escHtml(o.doorPw || '-')}</span>
             <span class="text-[11px] font-bold text-slate-500">첨부 ${(o.attachments || []).length}개</span>
           </div>
-        </div>
-      `).join('');
+        </div>`;
+      }).join('') : `<p class="text-xs text-slate-400 text-center py-4">저장된 오더가 없습니다.</p>`;
     }
 
     window.openSavedOrderImage = (orderId, imgIdx) => {
       const o = state.orders.find(x => x.id === orderId);
-      if (!o) return;
-      const imgs = (o.attachments || []).filter(a => isAttImage(a) && a.dataUrl);
-      const att = imgs[imgIdx];
-      if (!att) return;
+      const imgs = (o?.attachments || []).filter(a => isAttImage(a) && a.dataUrl);
+      const att = imgs[imgIdx]; if (!att) return;
       document.getElementById('preview-file-title').textContent = att.name || '저장된 이미지';
-      const dl = document.getElementById('preview-file-download');
-      dl.href = att.dataUrl;
-      dl.download = att.name || 'order_image.jpg';
-      document.getElementById('preview-file-body').innerHTML = `<img src="${att.dataUrl}" alt="${escHtml(att.name || '')}" class="max-w-full max-h-[65vh] mx-auto rounded-xl object-contain" />`;
+      const dl = document.getElementById('preview-file-download'); dl.href = att.dataUrl; dl.download = att.name || 'order_image.jpg';
+      document.getElementById('preview-file-body').innerHTML = `<img src="${att.dataUrl}" class="max-w-full max-h-[65vh] mx-auto rounded-xl object-contain" />`;
       openModal('modal-file-preview');
     };
 
     window.openOrderSharePreview = (mode) => {
       state.orderShareMode = mode;
-      const name = document.getElementById('order-recipient-name').value.trim();
-      const phone = document.getElementById('order-recipient-phone').value.trim();
-      document.getElementById('share-modal-name').value = name;
-      document.getElementById('share-modal-phone').value = phone;
-
+      document.getElementById('share-modal-name').value = document.getElementById('order-recipient-name').value.trim();
+      document.getElementById('share-modal-phone').value = document.getElementById('order-recipient-phone').value.trim();
       const titleEl = document.getElementById('order-share-title');
       const headerEl = document.getElementById('order-share-header');
       const btnEl = document.getElementById('btn-confirm-order-share');
-
       if (mode === 'kakao') {
         headerEl.className = 'p-4 border-b border-yellow-200 flex items-center justify-between bg-[#FEE500]/30';
         titleEl.innerHTML = `<i class="fa-solid fa-comment text-[#3C1E1E]"></i> <span>카카오톡 이미지 공유 미리보기</span>`;
-        btnEl.className = 'flex-1 py-3 rounded-xl font-extrabold text-sm flex items-center justify-center gap-2 shadow-sm bg-[#FEE500] hover:bg-[#f5dc00] text-[#191919]';
+        btnEl.className = 'flex-1 py-3 rounded-xl font-extrabold text-sm flex items-center justify-center gap-2 shadow-sm bg-[#FEE500] text-[#191919]';
         btnEl.innerHTML = `<i class="fa-solid fa-comment"></i> <span>미리보기 이미지만 카카오톡 공유</span>`;
       } else {
         headerEl.className = 'p-4 border-b border-emerald-100 flex items-center justify-between bg-emerald-50';
         titleEl.innerHTML = `<i class="fa-solid fa-comment-sms text-emerald-600"></i> <span>문자(SMS) 이미지 미리보기</span>`;
-        btnEl.className = 'flex-1 py-3 rounded-xl font-extrabold text-sm flex items-center justify-center gap-2 shadow-sm bg-emerald-600 hover:bg-emerald-700 text-white';
+        btnEl.className = 'flex-1 py-3 rounded-xl font-extrabold text-sm flex items-center justify-center gap-2 shadow-sm bg-emerald-600 text-white';
         btnEl.innerHTML = `<i class="fa-solid fa-paper-plane"></i> <span>미리보기 이미지만 문자로 발송</span>`;
       }
-
       const selImgs = state.orderAttachments.filter(a => state.albumSelected.has(a.uid) && a.isImage);
       document.getElementById('share-modal-img-count').textContent = `${selImgs.length}장 선택됨`;
-      const imgBox = document.getElementById('share-modal-images');
-      if (selImgs.length === 0) {
-        imgBox.innerHTML = `<div class="col-span-2 py-4 text-center text-xs text-rose-500 bg-rose-50 rounded-xl border border-dashed border-rose-300">선택된 이미지가 없습니다. 평면도·이미지를 첨부하고 선택해 주세요.</div>`;
-      } else {
-        imgBox.innerHTML = selImgs.map(img => `
-          <div class="rounded-xl overflow-hidden border border-slate-200 bg-slate-50">
-            <img src="${img.dataUrl}" alt="${escHtml(img.name)}" class="w-full h-32 object-cover cursor-pointer" onclick="openImageModal('${img.uid}')" />
-            <div class="px-2 py-1 text-[10px] font-bold text-slate-600 truncate bg-white">${escHtml(img.name)}</div>
-          </div>
-        `).join('');
-      }
-
+      document.getElementById('share-modal-images').innerHTML = selImgs.length
+        ? selImgs.map(img => `<div class="rounded-xl overflow-hidden border border-slate-200 bg-slate-50"><img src="${img.dataUrl}" class="w-full h-32 object-cover cursor-pointer" onclick="openImageModal('${img.uid}')" /><div class="px-2 py-1 text-[10px] font-bold text-slate-600 truncate bg-white">${escHtml(img.name)}</div></div>`).join('')
+        : `<div class="col-span-2 py-4 text-center text-xs text-rose-500 bg-rose-50 rounded-xl border border-dashed border-rose-300">선택된 이미지가 없습니다.</div>`;
       openModal('modal-order-share');
     };
-
     window.syncRecipientFromShareModal = () => {
       document.getElementById('order-recipient-name').value = document.getElementById('share-modal-name').value;
       document.getElementById('order-recipient-phone').value = document.getElementById('share-modal-phone').value;
     };
-
     window.executeOrderShare = async () => {
-      const mode = state.orderShareMode;
-      const phoneRaw = document.getElementById('share-modal-phone').value.trim();
-      const phone = phoneRaw.replace(/[^0-9]/g, '');
+      const phone = document.getElementById('share-modal-phone').value.replace(/[^0-9]/g, '');
       const selImgs = state.orderAttachments.filter(a => state.albumSelected.has(a.uid) && a.isImage);
-
-      if (selImgs.length === 0) {
-        return showToast('발송할 이미지를 먼저 선택해 주세요.', 'error');
-      }
-
-      const files = selImgs.map((att, i) => {
-        const blob = dataUrlToBlob(att.dataUrl);
-        return new File([blob], att.name || `현장사진_${i + 1}.png`, { type: blob.type || 'image/png' });
-      });
-
+      if (!selImgs.length) return showToast('발송할 이미지를 먼저 선택해 주세요.', 'error');
+      const files = selImgs.map((att, i) => new File([dataUrlToBlob(att.dataUrl)], att.name || `현장사진_${i + 1}.png`, { type: 'image/png' }));
       if (navigator.share && navigator.canShare && navigator.canShare({ files })) {
-        try {
-          await navigator.share({ files });
-          closeModal('modal-order-share');
-          return showToast('미리보기 이미지만 발송(공유)되었습니다.');
-        } catch (err) {
-          if (err && err.name === 'AbortError') return;
-        }
+        try { await navigator.share({ files }); closeModal('modal-order-share'); return showToast('공유되었습니다.'); } catch (err) { if (err?.name === 'AbortError') return; }
       }
-
-      files.forEach((f, idx) => {
-        setTimeout(() => {
-          const url = URL.createObjectURL(f);
-          const a = document.createElement('a');
-          a.href = url; a.download = f.name;
-          document.body.appendChild(a); a.click(); a.remove();
-          setTimeout(() => URL.revokeObjectURL(url), 4000);
-        }, idx * 300);
-      });
-
+      files.forEach((f, idx) => setTimeout(() => { const url = URL.createObjectURL(f); const a = document.createElement('a'); a.href = url; a.download = f.name; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(url), 4000); }, idx * 300));
       closeModal('modal-order-share');
-      if (mode === 'sms') {
-        showToast('미리보기 이미지가 저장되었습니다. 문자앱에서 이미지만 첨부해 발송해 주세요.', 'info');
-        setTimeout(() => {
-          try { window.location.href = `sms:${phone}`; } catch (e) {}
-        }, 500);
-      } else {
-        showToast('미리보기 이미지가 저장되었습니다. 카카오톡에 이미지만 첨부해 주세요!', 'info');
-      }
+      if (state.orderShareMode === 'sms') { showToast('이미지가 저장되었습니다. 문자앱에서 첨부해 주세요.', 'info'); setTimeout(() => { try { window.location.href = `sms:${phone}`; } catch (e) {} }, 500); }
+      else showToast('이미지가 저장되었습니다. 카카오톡에 첨부해 주세요!', 'info');
     };
 
     function renderScheduleList() {
-      const filterDate = document.getElementById('schedule-filter-date') ? document.getElementById('schedule-filter-date').value : '';
-      const filtered = filterDate ? state.orders.filter(o => o.date === filterDate) : state.orders;
-      const sorted = [...filtered].sort((a, b) => a.date.localeCompare(b.date));
-      const box = document.getElementById('schedule-list');
-      if (!sorted.length) {
-        box.innerHTML = `<p class="text-xs text-slate-400 text-center py-6">${filterDate ? `${escHtml(filterDate)} 날짜에 등록된 일정이 없습니다.` : '등록된 일정이 없습니다.'}</p>`;
-        return;
-      }
-      box.innerHTML = sorted.map(o => `
-        <div onclick="openCalendarOrdersPopup('${o.date}')" class="bg-white border border-slate-200 rounded-2xl p-3.5 shadow-xs cursor-pointer hover:border-indigo-400 transition">
-          <div class="flex items-center justify-between mb-1">
-            <span class="text-xs font-black text-indigo-700">${escHtml(o.date)}</span>
-            <span class="text-[11px] font-extrabold px-2 py-0.5 rounded-full ${o.ampm === '오전' ? 'bg-blue-100 text-blue-700' : 'bg-amber-100 text-amber-800'}">${escHtml(o.worker)} (${escHtml(o.ampm)})</span>
-          </div>
-          <p class="text-sm font-extrabold text-slate-900">${escHtml(o.apt)} ${escHtml(o.dong)} ${escHtml(o.ho)}</p>
-          <p class="text-xs text-slate-500 mt-0.5">${escHtml(o.address || '-')}</p>
-        </div>
-      `).join('');
+      const filterDate = document.getElementById('schedule-filter-date')?.value || '';
+      const sorted = [...(filterDate ? state.orders.filter(o => o.date === filterDate) : state.orders)].sort((a, b) => a.date.localeCompare(b.date));
+      document.getElementById('schedule-list').innerHTML = sorted.length ? sorted.map(o => `<div onclick="openCalendarOrdersPopup('${o.date}')" class="bg-white border border-slate-200 rounded-2xl p-3.5 shadow-xs cursor-pointer hover:border-indigo-400 transition"><div class="flex items-center justify-between mb-1"><span class="text-xs font-black text-indigo-700">${escHtml(o.date)}</span><span class="text-[11px] font-extrabold px-2 py-0.5 rounded-full ${o.ampm === '오전' ? 'bg-blue-100 text-blue-700' : 'bg-amber-100 text-amber-800'}">${escHtml(o.worker)} (${escHtml(o.ampm)})</span></div><p class="text-sm font-extrabold text-slate-900">${escHtml(o.apt)} ${escHtml(o.dong)} ${escHtml(o.ho)}</p><p class="text-xs text-slate-500 mt-0.5">${escHtml(o.address || '-')}</p></div>`).join('') : `<p class="text-xs text-slate-400 text-center py-6">등록된 일정이 없습니다.</p>`;
     }
 
-    window.changeCalendarMonth = (delta) => {
-      state.calMonth += delta;
-      if (state.calMonth < 0) { state.calMonth = 11; state.calYear--; }
-      else if (state.calMonth > 11) { state.calMonth = 0; state.calYear++; }
-      renderCalendar();
-    };
-
-    window.selectCalendarDate = (dateStr, openPopup = true) => {
-      state.calSelectedDate = dateStr;
-      renderCalendar();
-      if (openPopup) openCalendarOrdersPopup(dateStr);
-    };
-
+    window.changeCalendarMonth = (delta) => { state.calMonth += delta; if (state.calMonth < 0) { state.calMonth = 11; state.calYear--; } else if (state.calMonth > 11) { state.calMonth = 0; state.calYear++; } renderCalendar(); };
+    window.selectCalendarDate = (dateStr, openPopup = true) => { state.calSelectedDate = dateStr; renderCalendar(); if (openPopup) openCalendarOrdersPopup(dateStr); };
     window.openCalendarOrdersPopup = (dateStr) => {
       state.calSelectedDate = dateStr;
       const items = state.orders.filter(o => o.date === dateStr);
       document.getElementById('cal-modal-title').innerHTML = `<i class="fa-solid fa-calendar-check text-emerald-600"></i> <span>${escHtml(dateStr)} 등록 오더</span>`;
       document.getElementById('cal-modal-subtitle').textContent = `총 ${items.length}건의 오더가 등록되어 있습니다.`;
-
-      const body = document.getElementById('cal-modal-body');
-      if (items.length === 0) {
-        body.innerHTML = `
-          <div class="text-center py-8 space-y-2">
-            <i class="fa-regular fa-calendar-xmark text-3xl text-slate-300"></i>
-            <p class="text-sm font-bold text-slate-500">이 날짜에는 등록된 오더가 없습니다.</p>
-            <p class="text-xs text-slate-400">아래 버튼을 눌러 새 오더를 바로 등록할 수 있습니다.</p>
-          </div>
-        `;
-      } else {
-        body.innerHTML = items.map(o => {
-          const ins = [...(o.insulations || []), ...(o.insulationCustom ? [o.insulationCustom] : [])].join(', ');
-          const imgs = (o.attachments || []).filter(a => a.isImage);
-          return `
-            <div class="bg-slate-50 border border-slate-200 rounded-2xl p-3.5 space-y-2.5">
-              <div class="flex items-center justify-between">
-                <span class="text-xs font-extrabold px-2.5 py-1 rounded-lg ${o.ampm === '오전' ? 'bg-blue-600 text-white' : 'bg-amber-500 text-white'}">
-                  ${escHtml(o.worker)} · ${escHtml(o.ampm)}
-                </span>
-                <div class="flex items-center gap-1.5">
-                  <button type="button" onclick="loadOrderToForm('${o.id}')" class="text-xs font-bold text-blue-700 bg-blue-50 border border-blue-200 px-2.5 py-1 rounded-lg hover:bg-blue-100">
-                    <i class="fa-solid fa-pen mr-1"></i>수정
-                  </button>
-                  <button type="button" onclick="deleteOrder('${o.id}')" class="text-xs font-bold text-rose-700 bg-rose-50 border border-rose-200 px-2.5 py-1 rounded-lg hover:bg-rose-100">
-                    <i class="fa-solid fa-trash mr-1"></i>삭제
-                  </button>
-                </div>
-              </div>
-              <div>
-                <h4 class="text-base font-black text-slate-900">${escHtml(o.apt)} ${escHtml(o.dong)} ${escHtml(o.ho)}</h4>
-                <p class="text-xs text-slate-600 mt-0.5"><i class="fa-solid fa-location-dot text-rose-500 mr-1"></i>${escHtml(o.address || '-')}</p>
-              </div>
-              <div class="grid grid-cols-2 gap-2 text-xs">
-                <div class="bg-amber-50 border border-amber-200 rounded-xl p-2">
-                  <span class="text-[10px] font-bold text-amber-700 block">현관/세대 비번</span>
-                  <span class="font-extrabold text-slate-900">${escHtml(o.doorPw || '-')}</span>
-                </div>
-                <div class="bg-white border border-slate-200 rounded-xl p-2">
-                  <span class="text-[10px] font-bold text-slate-500 block">평수 / 개소</span>
-                  <span class="font-extrabold text-slate-900">${escHtml(o.pyeong || '-')} / ${escHtml(o.hole || '-')}</span>
-                </div>
-              </div>
-              <div class="bg-white border border-slate-200 rounded-xl p-2 text-xs">
-                <span class="text-[10px] font-bold text-slate-500 block">단열시공 내역</span>
-                <span class="font-bold text-emerald-700">${escHtml(ins || '-')}</span>
-              </div>
-              ${imgs.length ? `
-                <div class="space-y-1">
-                  <span class="text-[10px] font-bold text-slate-500">첨부 평면도·현장 사진 (${imgs.length}장)</span>
-                  <div class="flex gap-2 overflow-x-auto no-scrollbar">
-                    ${imgs.map(im => `<img src="${im.dataUrl}" alt="${escHtml(im.name)}" class="w-20 h-20 object-cover rounded-xl border border-slate-300 shrink-0" />`).join('')}
-                  </div>
-                </div>
-              ` : ''}
-            </div>
-          `;
-        }).join('');
-      }
+      document.getElementById('cal-modal-body').innerHTML = items.length ? items.map(o => {
+        const ins = [...(o.insulations || []), ...(o.insulationCustom ? [o.insulationCustom] : [])].join(', ');
+        const imgs = (o.attachments || []).filter(a => a.isImage);
+        return `<div class="bg-slate-50 border border-slate-200 rounded-2xl p-3.5 space-y-2.5"><div class="flex items-center justify-between"><span class="text-xs font-extrabold px-2.5 py-1 rounded-lg ${o.ampm === '오전' ? 'bg-blue-600 text-white' : 'bg-amber-500 text-white'}">${escHtml(o.worker)} · ${escHtml(o.ampm)}</span><div class="flex items-center gap-1.5"><button type="button" onclick="loadOrderToForm('${o.id}')" class="text-xs font-bold text-blue-700 bg-blue-50 border border-blue-200 px-2.5 py-1 rounded-lg">수정</button><button type="button" onclick="deleteOrder('${o.id}')" class="text-xs font-bold text-rose-700 bg-rose-50 border border-rose-200 px-2.5 py-1 rounded-lg">삭제</button></div></div><div><h4 class="text-base font-black text-slate-900">${escHtml(o.apt)} ${escHtml(o.dong)} ${escHtml(o.ho)}</h4><p class="text-xs text-slate-600 mt-0.5">${escHtml(o.address || '-')}</p></div><div class="grid grid-cols-2 gap-2 text-xs"><div class="bg-amber-50 border border-amber-200 rounded-xl p-2"><span class="text-[10px] font-bold text-amber-700 block">현관/세대 비번</span><span class="font-extrabold text-slate-900">${escHtml(o.doorPw || '-')}</span></div><div class="bg-white border border-slate-200 rounded-xl p-2"><span class="text-[10px] font-bold text-slate-500 block">평수 / 개소</span><span class="font-extrabold text-slate-900">${escHtml(o.pyeong || '-')} / ${escHtml(o.hole || '-')}</span></div></div><div class="bg-white border border-slate-200 rounded-xl p-2 text-xs"><span class="text-[10px] font-bold text-slate-500 block">단열시공 내역</span><span class="font-bold text-emerald-700">${escHtml(ins || '-')}</span></div>${imgs.length ? `<div class="flex gap-2 overflow-x-auto no-scrollbar">${imgs.map(im => `<img src="${im.dataUrl}" class="w-20 h-20 object-cover rounded-xl border border-slate-300 shrink-0" />`).join('')}</div>` : ''}</div>`;
+      }).join('') : `<div class="text-center py-8 text-sm font-bold text-slate-500">이 날짜에는 등록된 오더가 없습니다.</div>`;
       openModal('modal-calendar-orders');
     };
-
-    window.createNewOrderOnSelectedCalDate = () => {
-      document.getElementById('order-date').value = state.calSelectedDate || todayStr;
-      closeModal('modal-calendar-orders');
-      switchMainTab('order-reg');
-      showToast(`${state.calSelectedDate} 날짜로 새 오더를 작성합니다.`, 'info');
-    };
-
+    window.createNewOrderOnSelectedCalDate = () => { document.getElementById('order-date').value = state.calSelectedDate || todayStr; closeModal('modal-calendar-orders'); switchMainTab('order-reg'); };
     window.renderCalendar = () => {
-      const y = state.calYear;
-      const m = state.calMonth;
+      const y = state.calYear, m = state.calMonth;
       document.getElementById('calendar-month-label').textContent = `${y}년 ${m + 1}월`;
-      const firstDay = new Date(y, m, 1).getDay();
-      const lastDate = new Date(y, m + 1, 0).getDate();
-      const grid = document.getElementById('calendar-days-grid');
-
+      const firstDay = new Date(y, m, 1).getDay(), lastDate = new Date(y, m + 1, 0).getDate();
       let cells = '';
       for (let i = 0; i < firstDay; i++) cells += `<div class="min-h-[68px] rounded-xl bg-slate-50/50"></div>`;
-
       for (let d = 1; d <= lastDate; d++) {
         const dateStr = `${y}-${pad2(m + 1)}-${pad2(d)}`;
         const dayOrders = state.orders.filter(o => o.date === dateStr);
         const isSelected = state.calSelectedDate === dateStr;
         const dow = (firstDay + d - 1) % 7;
         const numColor = dow === 0 ? 'text-rose-500' : dow === 6 ? 'text-blue-600' : 'text-slate-700';
-
-        const badges = dayOrders.slice(0, 3).map(o => `
-          <div class="text-[9px] leading-tight font-extrabold px-1 py-0.5 rounded truncate ${o.ampm === '오전' ? 'bg-blue-100 text-blue-800' : 'bg-amber-100 text-amber-900'}">
-            ${escHtml(o.worker)}(${escHtml(o.ampm)})
-          </div>
-        `).join('');
-
-        cells += `
-          <button type="button" onclick="selectCalendarDate('${dateStr}', true)"
-            class="min-h-[68px] p-1 rounded-xl border text-left flex flex-col gap-0.5 transition ${isSelected ? 'border-emerald-600 bg-emerald-50/70 ring-2 ring-emerald-500/30' : 'border-slate-100 bg-white hover:bg-slate-50'}">
-            <span class="text-[11px] font-black ${numColor}">${d}</span>
-            ${badges}
-            ${dayOrders.length > 3 ? `<span class="text-[9px] text-slate-400 font-bold">+${dayOrders.length - 3}건</span>` : ''}
-          </button>`;
+        cells += `<button type="button" onclick="selectCalendarDate('${dateStr}', true)" class="min-h-[68px] p-1 rounded-xl border text-left flex flex-col gap-0.5 transition ${isSelected ? 'border-emerald-600 bg-emerald-50/70 ring-2 ring-emerald-500/30' : 'border-slate-100 bg-white hover:bg-slate-50'}"><span class="text-[11px] font-black ${numColor}">${d}</span>${dayOrders.slice(0, 3).map(o => `<div class="text-[9px] leading-tight font-extrabold px-1 py-0.5 rounded truncate ${o.ampm === '오전' ? 'bg-blue-100 text-blue-800' : 'bg-amber-100 text-amber-900'}">${escHtml(o.worker)}(${escHtml(o.ampm)})</div>`).join('')}</button>`;
       }
-      grid.innerHTML = cells;
-
-      const dStr = state.calSelectedDate;
-      document.getElementById('calendar-selected-date-title').textContent = `${dStr} 오더 현황`;
-      const items = state.orders.filter(o => o.date === dStr);
+      document.getElementById('calendar-days-grid').innerHTML = cells;
+      const items = state.orders.filter(o => o.date === state.calSelectedDate);
+      document.getElementById('calendar-selected-date-title').textContent = `${state.calSelectedDate} 오더 현황`;
       document.getElementById('calendar-selected-count').textContent = `${items.length}건`;
-      const box = document.getElementById('calendar-selected-details');
-      if (!items.length) {
-        box.innerHTML = `<p class="text-xs text-slate-400 py-3 text-center">선택된 날짜에 오더가 없습니다.</p>`;
-      } else {
-        box.innerHTML = items.map(o => `
-          <div onclick="openCalendarOrdersPopup('${o.date}')" class="bg-white p-3 rounded-xl border border-slate-200 flex items-center justify-between cursor-pointer hover:border-emerald-400">
-            <div>
-              <span class="text-xs font-black ${o.ampm === '오전' ? 'text-blue-600' : 'text-amber-600'}">${escHtml(o.worker)} (${escHtml(o.ampm)})</span>
-              <p class="text-xs font-bold text-slate-800 mt-0.5">${escHtml(o.apt)} ${escHtml(o.dong)} ${escHtml(o.ho)}</p>
-            </div>
-            <span class="text-xs font-extrabold text-emerald-700 bg-emerald-50 px-2.5 py-1 rounded-lg">상세 팝업 <i class="fa-solid fa-up-right-from-square ml-0.5"></i></span>
-          </div>
-        `).join('');
-      }
+      document.getElementById('calendar-selected-details').innerHTML = items.length ? items.map(o => `<div onclick="openCalendarOrdersPopup('${o.date}')" class="bg-white p-3 rounded-xl border border-slate-200 flex items-center justify-between cursor-pointer hover:border-emerald-400"><div><span class="text-xs font-black ${o.ampm === '오전' ? 'text-blue-600' : 'text-amber-600'}">${escHtml(o.worker)} (${escHtml(o.ampm)})</span><p class="text-xs font-bold text-slate-800 mt-0.5">${escHtml(o.apt)} ${escHtml(o.dong)} ${escHtml(o.ho)}</p></div><span class="text-xs font-extrabold text-emerald-700 bg-emerald-50 px-2.5 py-1 rounded-lg">상세 팝업</span></div>`).join('') : `<p class="text-xs text-slate-400 py-3 text-center">선택된 날짜에 오더가 없습니다.</p>`;
     };
 
     const DOC_TYPES = {
@@ -2524,298 +1965,89 @@
       receipt: { name: '영수증', title: '영 수 증', phrase: '위 금액을 정히 영수함.' },
       contract: { name: '계약서', title: '계 약 서', phrase: '아래와 같이 시공(거래) 계약을 체결합니다.' }
     };
-    state.estDocType = state.estDocType || 'estimate';
-    state.savedEstimates = state.savedEstimates || [];
-    state.supplier = state.supplier || {
-      company: '스마트 도장·단열',
-      ceo: '병찬',
-      bizNum: '123-45-67890',
-      phone: '010-9876-5432',
-      bizType: '건설업',
-      bizItem: '도장·단열시공',
-      address: '경기도 남양주시 호평동',
-      stampBase64: ''
-    };
-
-    window.selectEstDocType = (dtype) => {
-      state.estDocType = dtype;
-      document.querySelectorAll('.est-dtype-btn').forEach(btn => {
-        const on = btn.dataset.dtype === dtype;
-        btn.className = `est-dtype-btn py-2 rounded-xl text-[11px] ${on ? 'font-extrabold bg-blue-600 text-white' : 'font-bold bg-white border border-slate-300 text-slate-600'}`;
-      });
-      renderEstimateFormDoc();
-    };
-
-    window.switchEstSubTab = (sub) => {
-      ['write', 'list', 'preview', 'settings'].forEach(t => {
-        const el = document.getElementById(`est-view-${t}`);
-        if (el) el.classList.toggle('hidden', t !== sub);
-        const btn = document.getElementById(`est-subtab-${t}`);
-        if (btn) btn.className = `py-1.5 rounded-lg text-xs ${t === sub ? 'font-extrabold bg-white text-slate-900 shadow-xs' : 'font-bold text-slate-300'}`;
-      });
-      if (sub === 'preview') renderEstimateFormDoc();
-      if (sub === 'list') renderEstimateSavedList();
-    };
-
+    window.selectEstDocType = (dtype) => { state.estDocType = dtype; document.querySelectorAll('.est-dtype-btn').forEach(btn => { const on = btn.dataset.dtype === dtype; btn.className = `est-dtype-btn py-2 rounded-xl text-[11px] ${on ? 'font-extrabold bg-blue-600 text-white' : 'font-bold bg-white border border-slate-300 text-slate-600'}`; }); renderEstimateFormDoc(); };
+    window.switchEstSubTab = (sub) => { ['write', 'list', 'preview', 'settings'].forEach(t => { document.getElementById(`est-view-${t}`)?.classList.toggle('hidden', t !== sub); const btn = document.getElementById(`est-subtab-${t}`); if (btn) btn.className = `py-1.5 rounded-lg text-xs ${t === sub ? 'font-extrabold bg-white text-slate-900 shadow-xs' : 'font-bold text-slate-300'}`; }); if (sub === 'preview') renderEstimateFormDoc(); if (sub === 'list') renderEstimateSavedList(); };
     window.saveSupplierSettings = () => {
-      state.supplier.company = document.getElementById('est-sup-company').value.trim();
-      state.supplier.ceo = document.getElementById('est-sup-ceo').value.trim();
-      state.supplier.bizNum = document.getElementById('est-sup-biznum').value.trim();
-      state.supplier.phone = document.getElementById('est-sup-phone').value.trim();
-      state.supplier.bizType = document.getElementById('est-sup-biztype').value.trim();
-      state.supplier.bizItem = document.getElementById('est-sup-bizitem').value.trim();
-      state.supplier.address = document.getElementById('est-sup-address').value.trim();
-      try { localStorage.setItem('paint_est_supplier_v1', JSON.stringify(state.supplier)); } catch (e) {}
-      renderEstimateFormDoc();
+      state.supplier = {
+        company: document.getElementById('est-sup-company').value.trim(),
+        ceo: document.getElementById('est-sup-ceo').value.trim(),
+        bizNum: document.getElementById('est-sup-biznum').value.trim(),
+        phone: document.getElementById('est-sup-phone').value.trim(),
+        bizType: document.getElementById('est-sup-biztype').value.trim(),
+        bizItem: document.getElementById('est-sup-bizitem').value.trim(),
+        address: document.getElementById('est-sup-address').value.trim(),
+        stampBase64: state.supplier.stampBase64 || ''
+      };
+      saveState(); renderEstimateFormDoc();
     };
-
-    window.handleStampUpload = async (e) => {
-      const f = (e.target.files || [])[0];
-      if (!f) return;
-      state.supplier.stampBase64 = await readFileAsDataURL(f);
-      const prev = document.getElementById('est-stamp-preview');
-      prev.src = state.supplier.stampBase64;
-      prev.classList.remove('hidden');
-      saveSupplierSettings();
-      showToast('직인(도장) 이미지가 등록되었습니다.');
-    };
-
-    window.clearStampImage = () => {
-      state.supplier.stampBase64 = '';
-      const prev = document.getElementById('est-stamp-preview');
-      prev.src = '';
-      prev.classList.add('hidden');
-      saveSupplierSettings();
-      showToast('직인이 삭제되었습니다.', 'info');
-    };
-
-    window.resetEstimateForm = () => {
-      document.getElementById('est-edit-id').value = '';
-      document.getElementById('est-date').value = todayStr;
-      document.getElementById('est-client-name').value = '';
-      document.getElementById('est-client-manager').value = '';
-      document.getElementById('est-client-phone').value = '';
-      document.getElementById('est-client-email').value = '';
-      document.getElementById('est-valid').value = '견적일로부터 30일';
-      document.getElementById('est-delivery').value = '';
-      document.getElementById('est-payment').value = '';
-      document.getElementById('est-notes').value = '';
-      state.estItems = [{ name: '', spec: '', qty: 1, price: 0 }];
-      renderEstimateItems();
-      updateEstimateTotals();
-      switchEstSubTab('write');
-      showToast('새 문서를 작성합니다.', 'info');
-    };
-
+    window.handleStampUpload = async (e) => { const f = e.target.files?.[0]; if (!f) return; state.supplier.stampBase64 = await readFileAsDataURL(f); applySupplierToInputs(); saveState(); renderEstimateFormDoc(); };
+    window.clearStampImage = () => { state.supplier.stampBase64 = ''; applySupplierToInputs(); saveState(); renderEstimateFormDoc(); };
+    window.resetEstimateForm = () => { document.getElementById('est-edit-id').value = ''; document.getElementById('est-date').value = todayStr; ['est-client-name', 'est-client-manager', 'est-client-phone', 'est-client-email', 'est-delivery', 'est-payment', 'est-notes'].forEach(id => { document.getElementById(id).value = ''; }); document.getElementById('est-valid').value = '견적일로부터 30일'; state.estItems = [{ name: '', spec: '', qty: 1, price: 0 }]; renderEstimateItems(); updateEstimateTotals(); switchEstSubTab('write'); };
     window.saveEstimateDoc = () => {
       const clientName = document.getElementById('est-client-name').value.trim();
       if (!clientName) return showToast('거래처 / 고객명을 입력해주세요.', 'error');
       const { totalSupply, totalVat, grandTotal, vatMode } = calcEstimateTotals();
       const editId = document.getElementById('est-edit-id').value;
-      const docObj = {
-        id: editId || ('est_' + Date.now()),
-        docType: state.estDocType,
-        date: document.getElementById('est-date').value || todayStr,
-        clientName,
-        clientManager: document.getElementById('est-client-manager').value.trim(),
-        clientPhone: document.getElementById('est-client-phone').value.trim(),
-        clientEmail: document.getElementById('est-client-email').value.trim(),
-        validPeriod: document.getElementById('est-valid').value.trim(),
-        deliveryDate: document.getElementById('est-delivery').value.trim(),
-        paymentTerms: document.getElementById('est-payment').value.trim(),
-        notes: document.getElementById('est-notes').value.trim(),
-        vatMode,
-        items: state.estItems.map(i => ({ ...i })),
-        totalSupply,
-        totalVat,
-        grandTotal
-      };
-      if (editId) {
-        const idx = state.savedEstimates.findIndex(x => x.id === editId);
-        if (idx >= 0) state.savedEstimates[idx] = docObj;
-      } else {
-        state.savedEstimates.unshift(docObj);
-      }
-      document.getElementById('est-edit-id').value = docObj.id;
-      try { localStorage.setItem('paint_est_saved_v1', JSON.stringify(state.savedEstimates)); } catch (e) {}
-      showToast(`${DOC_TYPES[docObj.docType].name}가 목록에 저장되었습니다.`);
+      const docObj = { id: editId || ('est_' + Date.now()), docType: state.estDocType, date: document.getElementById('est-date').value || todayStr, clientName, clientManager: document.getElementById('est-client-manager').value.trim(), clientPhone: document.getElementById('est-client-phone').value.trim(), clientEmail: document.getElementById('est-client-email').value.trim(), validPeriod: document.getElementById('est-valid').value.trim(), deliveryDate: document.getElementById('est-delivery').value.trim(), paymentTerms: document.getElementById('est-payment').value.trim(), notes: document.getElementById('est-notes').value.trim(), vatMode, items: state.estItems.map(i => ({ ...i })), totalSupply, totalVat, grandTotal };
+      if (editId) { const idx = state.savedEstimates.findIndex(x => x.id === editId); if (idx >= 0) state.savedEstimates[idx] = docObj; } else state.savedEstimates.unshift(docObj);
+      document.getElementById('est-edit-id').value = docObj.id; saveState(); showToast(`${DOC_TYPES[docObj.docType].name}가 서버에 저장되었습니다.`);
     };
-
     window.loadSavedEstimate = (id, goPreview = false) => {
-      const est = state.savedEstimates.find(x => x.id === id);
-      if (!est) return;
-      document.getElementById('est-edit-id').value = est.id;
-      document.getElementById('est-date').value = est.date || todayStr;
-      document.getElementById('est-client-name').value = est.clientName || '';
-      document.getElementById('est-client-manager').value = est.clientManager || '';
-      document.getElementById('est-client-phone').value = est.clientPhone || '';
-      document.getElementById('est-client-email').value = est.clientEmail || '';
-      document.getElementById('est-valid').value = est.validPeriod || '';
-      document.getElementById('est-delivery').value = est.deliveryDate || '';
-      document.getElementById('est-payment').value = est.paymentTerms || '';
-      document.getElementById('est-notes').value = est.notes || '';
-      document.getElementById('est-vat-mode').value = est.vatMode || 'included';
-      state.estItems = (est.items || []).map(i => ({ ...i }));
-      selectEstDocType(est.docType || 'estimate');
-      renderEstimateItems();
-      updateEstimateTotals();
-      switchEstSubTab(goPreview ? 'preview' : 'write');
+      const est = state.savedEstimates.find(x => x.id === id); if (!est) return;
+      document.getElementById('est-edit-id').value = est.id; document.getElementById('est-date').value = est.date || todayStr; document.getElementById('est-client-name').value = est.clientName || ''; document.getElementById('est-client-manager').value = est.clientManager || ''; document.getElementById('est-client-phone').value = est.clientPhone || ''; document.getElementById('est-client-email').value = est.clientEmail || ''; document.getElementById('est-valid').value = est.validPeriod || ''; document.getElementById('est-delivery').value = est.deliveryDate || ''; document.getElementById('est-payment').value = est.paymentTerms || ''; document.getElementById('est-notes').value = est.notes || ''; document.getElementById('est-vat-mode').value = est.vatMode || 'included';
+      state.estItems = (est.items || []).map(i => ({ ...i })); selectEstDocType(est.docType || 'estimate'); renderEstimateItems(); updateEstimateTotals(); switchEstSubTab(goPreview ? 'preview' : 'write');
     };
-
-    window.deleteSavedEstimate = (id) => {
-      state.savedEstimates = state.savedEstimates.filter(x => x.id !== id);
-      try { localStorage.setItem('paint_est_saved_v1', JSON.stringify(state.savedEstimates)); } catch (e) {}
-      renderEstimateSavedList();
-      showToast('문서가 삭제되었습니다.', 'info');
-    };
-
+    window.deleteSavedEstimate = (id) => { state.savedEstimates = state.savedEstimates.filter(x => x.id !== id); saveState(); renderEstimateSavedList(); };
     function renderEstimateSavedList() {
       const q = (document.getElementById('est-list-search').value || '').trim().toLowerCase();
-      const filtered = state.savedEstimates.filter(e =>
-        (e.clientName || '').toLowerCase().includes(q) || (e.date || '').includes(q) ||
-        (e.items || []).some(i => (i.name || '').toLowerCase().includes(q))
-      );
-      const box = document.getElementById('est-saved-list');
-      if (!filtered.length) {
-        box.innerHTML = `<p class="text-xs text-slate-400 text-center py-8">저장된 견적서가 없습니다. 작성 탭에서 [견적서 저장]을 눌러보세요.</p>`;
-        return;
-      }
-      box.innerHTML = filtered.map(e => `
-        <div class="bg-white border border-slate-200 rounded-2xl p-3.5 shadow-xs space-y-2">
-          <div class="flex items-center justify-between">
-            <span class="text-[11px] font-extrabold px-2 py-0.5 rounded-lg bg-blue-50 text-blue-700">${escHtml((DOC_TYPES[e.docType] || DOC_TYPES.estimate).name)} · ${escHtml(e.date)}</span>
-            <button type="button" onclick="deleteSavedEstimate('${e.id}')" class="text-slate-400 hover:text-rose-600 text-xs"><i class="fa-solid fa-trash-can"></i></button>
-          </div>
-          <div class="flex items-center justify-between">
-            <span class="text-sm font-black text-slate-900">${escHtml(e.clientName)} 귀하</span>
-            <span class="text-sm font-black text-blue-700">${formatNumber(e.grandTotal)}원</span>
-          </div>
-          <div class="grid grid-cols-2 gap-2 pt-1">
-            <button type="button" onclick="loadSavedEstimate('${e.id}', false)" class="py-1.5 rounded-xl bg-slate-100 text-slate-700 text-xs font-bold">수정</button>
-            <button type="button" onclick="loadSavedEstimate('${e.id}', true)" class="py-1.5 rounded-xl bg-blue-600 text-white text-xs font-bold">미리보기·발송</button>
-          </div>
-        </div>
-      `).join('');
+      const filtered = state.savedEstimates.filter(e => (e.clientName || '').toLowerCase().includes(q) || (e.date || '').includes(q) || (e.items || []).some(i => (i.name || '').toLowerCase().includes(q)));
+      document.getElementById('est-saved-list').innerHTML = filtered.length ? filtered.map(e => `<div class="bg-white border border-slate-200 rounded-2xl p-3.5 shadow-xs space-y-2"><div class="flex items-center justify-between"><span class="text-[11px] font-extrabold px-2 py-0.5 rounded-lg bg-blue-50 text-blue-700">${escHtml((DOC_TYPES[e.docType] || DOC_TYPES.estimate).name)} · ${escHtml(e.date)}</span><button type="button" onclick="deleteSavedEstimate('${e.id}')" class="text-slate-400 hover:text-rose-600 text-xs"><i class="fa-solid fa-trash-can"></i></button></div><div class="flex items-center justify-between"><span class="text-sm font-black text-slate-900">${escHtml(e.clientName)} 귀하</span><span class="text-sm font-black text-blue-700">${formatNumber(e.grandTotal)}원</span></div><div class="grid grid-cols-2 gap-2 pt-1"><button type="button" onclick="loadSavedEstimate('${e.id}', false)" class="py-1.5 rounded-xl bg-slate-100 text-slate-700 text-xs font-bold">수정</button><button type="button" onclick="loadSavedEstimate('${e.id}', true)" class="py-1.5 rounded-xl bg-blue-600 text-white text-xs font-bold">미리보기·발송</button></div></div>`).join('') : `<p class="text-xs text-slate-400 text-center py-8">저장된 견적서가 없습니다.</p>`;
     }
-
-    window.addEstimateItem = () => {
-      state.estItems.push({ name: '', spec: '', qty: 1, price: 0 });
-      renderEstimateItems();
-      updateEstimateTotals();
-    };
-
-    window.removeEstimateItem = (idx) => {
-      state.estItems.splice(idx, 1);
-      renderEstimateItems();
-      updateEstimateTotals();
-      saveState();
-    };
-
-    window.updateEstItemField = (idx, field, val) => {
-      if (!state.estItems[idx]) return;
-      state.estItems[idx][field] = (field === 'qty' || field === 'price') ? Number(val || 0) : val;
-      updateEstimateTotals();
-      saveState();
-    };
-
+    window.addEstimateItem = () => { state.estItems.push({ name: '', spec: '', qty: 1, price: 0 }); renderEstimateItems(); updateEstimateTotals(); };
+    window.removeEstimateItem = (idx) => { state.estItems.splice(idx, 1); renderEstimateItems(); updateEstimateTotals(); saveState(); };
+    window.updateEstItemField = (idx, field, val) => { if (!state.estItems[idx]) return; state.estItems[idx][field] = (field === 'qty' || field === 'price') ? Number(val || 0) : val; updateEstimateTotals(); saveState(); };
     function renderEstimateItems() {
-      const box = document.getElementById('est-items-list');
-      box.innerHTML = state.estItems.map((it, idx) => `
-        <div class="bg-white border border-slate-200 rounded-xl p-2.5 space-y-1.5">
-          <div class="flex items-center gap-1.5">
-            <input type="text" value="${escHtml(it.name)}" oninput="updateEstItemField(${idx}, 'name', this.value)" placeholder="품명 (예: 단열페인트 시공)" class="flex-1 px-2.5 py-1.5 bg-slate-50 border border-slate-200 rounded-lg text-xs font-bold" />
-            <button type="button" onclick="removeEstimateItem(${idx})" class="text-rose-500 hover:bg-rose-50 px-2 py-1.5 rounded-lg text-xs"><i class="fa-solid fa-trash-can"></i></button>
-          </div>
-          <div class="grid grid-cols-3 gap-1.5">
-            <input type="text" value="${escHtml(it.spec)}" oninput="updateEstItemField(${idx}, 'spec', this.value)" placeholder="규격" class="px-2 py-1.5 bg-slate-50 border border-slate-200 rounded-lg text-xs" />
-            <input type="number" value="${it.qty}" oninput="updateEstItemField(${idx}, 'qty', this.value)" placeholder="수량" class="px-2 py-1.5 bg-slate-50 border border-slate-200 rounded-lg text-xs text-right font-bold" />
-            <input type="number" value="${it.price}" oninput="updateEstItemField(${idx}, 'price', this.value)" placeholder="단가" class="px-2 py-1.5 bg-slate-50 border border-slate-200 rounded-lg text-xs text-right font-bold" />
-          </div>
-        </div>
-      `).join('');
+      document.getElementById('est-items-list').innerHTML = state.estItems.map((it, idx) => `<div class="bg-white border border-slate-200 rounded-xl p-2.5 space-y-1.5"><div class="flex items-center gap-1.5"><input type="text" value="${escHtml(it.name)}" oninput="updateEstItemField(${idx}, 'name', this.value)" placeholder="품명" class="flex-1 px-2.5 py-1.5 bg-slate-50 border border-slate-200 rounded-lg text-xs font-bold" /><button type="button" onclick="removeEstimateItem(${idx})" class="text-rose-500 px-2 py-1.5 rounded-lg text-xs"><i class="fa-solid fa-trash-can"></i></button></div><div class="grid grid-cols-3 gap-1.5"><input type="text" value="${escHtml(it.spec)}" oninput="updateEstItemField(${idx}, 'spec', this.value)" placeholder="규격" class="px-2 py-1.5 bg-slate-50 border border-slate-200 rounded-lg text-xs" /><input type="number" value="${it.qty}" oninput="updateEstItemField(${idx}, 'qty', this.value)" class="px-2 py-1.5 bg-slate-50 border border-slate-200 rounded-lg text-xs text-right font-bold" /><input type="number" value="${it.price}" oninput="updateEstItemField(${idx}, 'price', this.value)" class="px-2 py-1.5 bg-slate-50 border border-slate-200 rounded-lg text-xs text-right font-bold" /></div></div>`).join('');
     }
-
     function calcEstimateTotals() {
       const vatMode = document.getElementById('est-vat-mode').value;
-      let totalSupply = 0;
-      let totalVat = 0;
+      let totalSupply = 0, totalVat = 0;
       const rows = state.estItems.map(it => {
         const line = (Number(it.qty) || 0) * (Number(it.price) || 0);
         let supply = line, vat = 0;
-        if (vatMode === 'included') {
-          supply = Math.round(line / 1.1);
-          vat = line - supply;
-        } else if (vatMode === 'separate') {
-          supply = line;
-          vat = Math.round(line * 0.1);
-        }
-        totalSupply += supply;
-        totalVat += vat;
+        if (vatMode === 'included') { supply = Math.round(line / 1.1); vat = line - supply; }
+        else if (vatMode === 'separate') { supply = line; vat = Math.round(line * 0.1); }
+        totalSupply += supply; totalVat += vat;
         return { ...it, supply, vat };
       });
       return { rows, totalSupply, totalVat, grandTotal: totalSupply + totalVat, vatMode };
     }
-
-    function updateEstimateTotals() {
-      const { grandTotal } = calcEstimateTotals();
-      document.getElementById('est-write-grand-total').textContent = `${formatNumber(grandTotal)}원`;
-    }
-
+    function updateEstimateTotals() { document.getElementById('est-write-grand-total').textContent = `${formatNumber(calcEstimateTotals().grandTotal)}원`; }
     function numberToKorean(num) {
       if (!num) return '일금 영원정';
-      const units = ['', '만', '억', '조'];
-      const nums = ['', '일', '이', '삼', '사', '오', '육', '칠', '팔', '구'];
-      const subUnits = ['', '십', '백', '천'];
-      let n = Math.floor(num);
-      let res = '', uIdx = 0;
-      while (n > 0) {
-        let part = n % 10000;
-        if (part > 0) {
-          let partStr = '', sIdx = 0;
-          while (part > 0) {
-            const d = part % 10;
-            if (d > 0) partStr = nums[d] + subUnits[sIdx] + partStr;
-            part = Math.floor(part / 10);
-            sIdx++;
-          }
-          res = partStr + units[uIdx] + res;
-        }
-        n = Math.floor(n / 10000);
-        uIdx++;
-      }
+      const units = ['', '만', '억', '조'], nums = ['', '일', '이', '삼', '사', '오', '육', '칠', '팔', '구'], subUnits = ['', '십', '백', '천'];
+      let n = Math.floor(num), res = '', uIdx = 0;
+      while (n > 0) { const part = n % 10000; if (part > 0) { let partStr = '', sIdx = 0, p = part; while (p > 0) { const d = p % 10; if (d > 0) partStr = nums[d] + subUnits[sIdx] + partStr; p = Math.floor(p / 10); sIdx++; } res = partStr + units[uIdx] + res; } n = Math.floor(n / 10000); uIdx++; }
       return `일금 ${res}원정`;
     }
-
     function renderEstimateFormDoc() {
       const dt = DOC_TYPES[state.estDocType] || DOC_TYPES.estimate;
-      document.getElementById('doc-title').textContent = dt.title;
-      document.getElementById('doc-phrase').textContent = dt.phrase;
-
-      const dateVal = document.getElementById('est-date').value || todayStr;
-      const parts = dateVal.split('-');
+      document.getElementById('doc-title').textContent = dt.title; document.getElementById('doc-phrase').textContent = dt.phrase;
+      const dateVal = document.getElementById('est-date').value || todayStr, parts = dateVal.split('-');
       document.getElementById('doc-date').textContent = parts.length === 3 ? `${parts[0]}년 ${parseInt(parts[1], 10)}월 ${parseInt(parts[2], 10)}일` : dateVal;
       document.getElementById('doc-client-name').textContent = document.getElementById('est-client-name').value.trim() || '고객님';
       document.getElementById('doc-client-manager').textContent = document.getElementById('est-client-manager').value.trim() || '-';
       document.getElementById('doc-client-phone').textContent = document.getElementById('est-client-phone').value.trim() || '-';
       document.getElementById('doc-client-email').textContent = document.getElementById('est-client-email').value.trim() || '-';
-
-      document.getElementById('doc-sup-company').textContent = document.getElementById('est-sup-company').value.trim() || state.supplier.company;
-      document.getElementById('doc-sup-ceo').textContent = document.getElementById('est-sup-ceo').value.trim() || state.supplier.ceo;
-      document.getElementById('doc-sup-biznum').textContent = document.getElementById('est-sup-biznum').value.trim() || state.supplier.bizNum;
-      document.getElementById('doc-sup-phone').textContent = document.getElementById('est-sup-phone').value.trim() || state.supplier.phone;
-      document.getElementById('doc-sup-biztype').textContent = document.getElementById('est-sup-biztype').value.trim() || state.supplier.bizType;
-      document.getElementById('doc-sup-bizitem').textContent = document.getElementById('est-sup-bizitem').value.trim() || state.supplier.bizItem;
-      document.getElementById('doc-sup-address').textContent = document.getElementById('est-sup-address').value.trim() || state.supplier.address;
-
+      document.getElementById('doc-sup-company').textContent = state.supplier.company || '-';
+      document.getElementById('doc-sup-ceo').textContent = state.supplier.ceo || '-';
+      document.getElementById('doc-sup-biznum').textContent = state.supplier.bizNum || '-';
+      document.getElementById('doc-sup-phone').textContent = state.supplier.phone || '-';
+      document.getElementById('doc-sup-biztype').textContent = state.supplier.bizType || '-';
+      document.getElementById('doc-sup-bizitem').textContent = state.supplier.bizItem || '-';
+      document.getElementById('doc-sup-address').textContent = state.supplier.address || '-';
       const stampEl = document.getElementById('doc-stamp-img');
-      if (state.supplier.stampBase64) {
-        stampEl.src = state.supplier.stampBase64;
-        stampEl.classList.remove('hidden');
-      } else {
-        stampEl.src = '';
-        stampEl.classList.add('hidden');
-      }
-
+      if (state.supplier.stampBase64) { stampEl.src = state.supplier.stampBase64; stampEl.classList.remove('hidden'); } else { stampEl.src = ''; stampEl.classList.add('hidden'); }
       const { rows, totalSupply, totalVat, grandTotal, vatMode } = calcEstimateTotals();
       const vatLabels = { included: '(부가세 포함)', separate: '(부가세 별도)', exempt: '(면세)' };
       document.getElementById('doc-vat-label').textContent = vatLabels[vatMode] || '(부가세 포함)';
@@ -2827,27 +2059,13 @@
       document.getElementById('doc-delivery').textContent = document.getElementById('est-delivery').value.trim() || '-';
       document.getElementById('doc-payment').textContent = document.getElementById('est-payment').value.trim() || '-';
       document.getElementById('doc-notes').textContent = document.getElementById('est-notes').value.trim() || '-';
-
-      const tbody = document.getElementById('doc-items-tbody');
       const minRows = Math.max(8, rows.length);
       let html = '';
       for (let i = 0; i < minRows; i++) {
         const r = rows[i];
-        if (r && (r.name || r.price > 0)) {
-          html += `<tr>
-            <td class="text-center">${i + 1}</td>
-            <td class="font-medium">${escHtml(r.name)}</td>
-            <td class="text-center">${escHtml(r.spec)}</td>
-            <td class="text-right">${formatNumber(r.qty)}</td>
-            <td class="text-right">${formatNumber(r.price)}</td>
-            <td class="text-right">${formatNumber(r.supply)}</td>
-            <td class="text-right">${formatNumber(r.vat)}</td>
-          </tr>`;
-        } else {
-          html += `<tr><td class="text-center text-slate-300">${i + 1}</td><td>&nbsp;</td><td></td><td></td><td></td><td></td><td></td></tr>`;
-        }
+        html += (r && (r.name || r.price > 0)) ? `<tr><td class="text-center">${i + 1}</td><td class="font-medium">${escHtml(r.name)}</td><td class="text-center">${escHtml(r.spec)}</td><td class="text-right">${formatNumber(r.qty)}</td><td class="text-right">${formatNumber(r.price)}</td><td class="text-right">${formatNumber(r.supply)}</td><td class="text-right">${formatNumber(r.vat)}</td></tr>` : `<tr><td class="text-center text-slate-300">${i + 1}</td><td>&nbsp;</td><td></td><td></td><td></td><td></td><td></td></tr>`;
       }
-      tbody.innerHTML = html;
+      document.getElementById('doc-items-tbody').innerHTML = html;
     }
 
     async function captureEstimateFormImage() {
@@ -2855,485 +2073,116 @@
       const wasHidden = prevView.classList.contains('hidden');
       if (wasHidden) prevView.classList.remove('hidden');
       renderEstimateFormDoc();
-
-      const docEl = document.getElementById('printable-document');
-      const canvas = await html2canvas(docEl, {
-        scale: 2,
-        backgroundColor: '#ffffff',
-        useCORS: true,
-        logging: false,
-        windowWidth: 1120,
-        onclone: (clonedDoc) => {
-          const el = clonedDoc.getElementById('printable-document');
-          if (!el) return;
-          el.style.width = '1040px';
-          el.style.minWidth = '1040px';
-          el.style.maxWidth = '1040px';
-          el.style.padding = '36px 44px';
-          el.style.backgroundColor = '#ffffff';
-          el.style.fontFamily = "'Noto Sans KR', sans-serif";
-          el.querySelectorAll('th, td').forEach(cell => {
-            cell.style.fontSize = '12px';
-            cell.style.padding = '7px 10px';
-          });
-          const stamp = el.querySelector('#doc-stamp-img');
-          if (stamp) {
-            stamp.style.width = '48px';
-            stamp.style.height = '48px';
-          }
-        }
-      });
-
+      const canvas = await html2canvas(document.getElementById('printable-document'), { scale: 2, backgroundColor: '#ffffff', useCORS: true, logging: false, windowWidth: 1120 });
       if (wasHidden) prevView.classList.add('hidden');
       return canvas;
     }
-
-    window.downloadEstimatePng = async () => {
-      try {
-        showToast('견적서 이미지를 생성 중입니다...', 'info');
-        const canvas = await captureEstimateFormImage();
-        canvas.toBlob(blob => {
-          const url = URL.createObjectURL(blob);
-          const a = document.createElement('a');
-          a.href = url;
-          a.download = `${(DOC_TYPES[state.estDocType] || DOC_TYPES.estimate).name}_${document.getElementById('est-client-name').value || '고객'}_${todayStr}.png`;
-          document.body.appendChild(a); a.click(); a.remove();
-          setTimeout(() => URL.revokeObjectURL(url), 4000);
-          showToast('이미지(PNG)가 저장되었습니다.');
-        });
-      } catch (e) {
-        showToast('이미지 생성 중 오류가 발생했습니다.', 'error');
-      }
-    };
-
-    window.downloadEstimatePdf = async () => {
-      try {
-        if (!window.jspdf || !window.jspdf.jsPDF) return showToast('PDF 라이브러리를 불러오는 중입니다.', 'error');
-        showToast('PDF 문서를 생성 중입니다...', 'info');
-        const canvas = await captureEstimateFormImage();
-        const imgData = canvas.toDataURL('image/png');
-        const { jsPDF } = window.jspdf;
-        const pdf = new jsPDF({ orientation: 'landscape', unit: 'mm', format: 'a4' });
-        const pageW = pdf.internal.pageSize.getWidth();
-        const margin = 10;
-        const w = pageW - margin * 2;
-        const h = (canvas.height * w) / canvas.width;
-        pdf.addImage(imgData, 'PNG', margin, margin, w, h);
-        pdf.save(`${(DOC_TYPES[state.estDocType] || DOC_TYPES.estimate).name}_${document.getElementById('est-client-name').value || '고객'}_${todayStr}.pdf`);
-        showToast('PDF 문서가 저장되었습니다.');
-      } catch (e) {
-        showToast('PDF 생성 중 오류가 발생했습니다.', 'error');
-      }
-    };
-
+    window.downloadEstimatePng = async () => { const canvas = await captureEstimateFormImage(); canvas.toBlob(blob => { const url = URL.createObjectURL(blob); const a = document.createElement('a'); a.href = url; a.download = `${(DOC_TYPES[state.estDocType] || DOC_TYPES.estimate).name}_${todayStr}.png`; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(url), 4000); }); };
+    window.downloadEstimatePdf = async () => { if (!window.jspdf?.jsPDF) return; const canvas = await captureEstimateFormImage(); const pdf = new window.jspdf.jsPDF({ orientation: 'landscape', unit: 'mm', format: 'a4' }); const w = pdf.internal.pageSize.getWidth() - 20; pdf.addImage(canvas.toDataURL('image/png'), 'PNG', 10, 10, w, (canvas.height * w) / canvas.width); pdf.save(`${(DOC_TYPES[state.estDocType] || DOC_TYPES.estimate).name}_${todayStr}.pdf`); };
     window.openEstimateSharePreview = async (mode) => {
       state.estShareMode = mode;
-      const clientName = document.getElementById('est-client-name').value.trim() || '고객님';
-      const clientPhone = document.getElementById('est-client-phone').value.trim();
-      document.getElementById('est-share-name').value = clientName;
-      document.getElementById('est-share-phone').value = clientPhone;
-
+      document.getElementById('est-share-name').value = document.getElementById('est-client-name').value.trim() || '고객님';
+      document.getElementById('est-share-phone').value = document.getElementById('est-client-phone').value.trim();
       const dtName = (DOC_TYPES[state.estDocType] || DOC_TYPES.estimate).name;
-      const titleEl = document.getElementById('est-share-title');
       const btnEl = document.getElementById('btn-confirm-est-share');
-      if (mode === 'kakao') {
-        titleEl.innerHTML = `<i class="fa-solid fa-comment text-[#3C1E1E]"></i> <span>카카오톡 이미지 ${dtName} 폼 미리보기</span>`;
-        btnEl.className = 'flex-1 py-3 rounded-xl font-extrabold text-sm flex items-center justify-center gap-2 shadow-sm bg-[#FEE500] hover:bg-[#f5dc00] text-[#191919]';
-        btnEl.innerHTML = `<i class="fa-solid fa-comment"></i> <span>카카오톡으로 ${dtName} 이미지 보내기</span>`;
-      } else {
-        titleEl.innerHTML = `<i class="fa-solid fa-comment-sms text-emerald-600"></i> <span>문자(SMS) ${dtName} 폼 미리보기</span>`;
-        btnEl.className = 'flex-1 py-3 rounded-xl font-extrabold text-sm flex items-center justify-center gap-2 shadow-sm bg-emerald-600 hover:bg-emerald-700 text-white';
-        btnEl.innerHTML = `<i class="fa-solid fa-paper-plane"></i> <span>문자로 ${dtName} 폼 발송하기</span>`;
-      }
-
-      const previewBox = document.getElementById('est-share-form-preview-box');
-      previewBox.innerHTML = `<div class="text-xs text-slate-500 flex flex-col items-center gap-2 py-8"><i class="fa-solid fa-spinner fa-spin text-xl text-blue-600"></i><span>${dtName} 폼 이미지를 생성 중...</span></div>`;
+      btnEl.className = mode === 'kakao' ? 'flex-1 py-3 rounded-xl font-extrabold text-sm flex items-center justify-center gap-2 shadow-sm bg-[#FEE500] text-[#191919]' : 'flex-1 py-3 rounded-xl font-extrabold text-sm flex items-center justify-center gap-2 shadow-sm bg-emerald-600 text-white';
+      btnEl.innerHTML = mode === 'kakao' ? `<span>카카오톡으로 ${dtName} 이미지 보내기</span>` : `<span>문자로 ${dtName} 폼 발송하기</span>`;
+      document.getElementById('est-share-form-preview-box').innerHTML = `<div class="text-xs text-slate-500 py-8">이미지 생성 중...</div>`;
       openModal('modal-est-share');
-
-      try {
-        const canvas = await captureEstimateFormImage();
-        state.estCapturedCanvas = canvas;
-        const dataUrl = canvas.toDataURL('image/png');
-        previewBox.innerHTML = `<div class="w-full space-y-1.5"><img src="${dataUrl}" alt="${dtName} 폼 미리보기" onclick="openEstImageZoom()" class="w-full h-auto rounded-xl border border-slate-300 shadow-sm cursor-pointer bg-white" /><p class="text-[10px] text-center text-slate-500">이미지를 터치하면 전체 화면으로 크게 볼 수 있습니다.</p></div>`;
-        canvas.toBlob(blob => {
-          state.estCapturedBlob = blob;
-          state.estCapturedFile = new File([blob], `${dtName}_${clientName}_${todayStr}.png`, { type: 'image/png' });
-        }, 'image/png');
-      } catch (e) {
-        previewBox.innerHTML = `<div class="text-xs text-rose-500 p-4">미리보기 이미지 생성에 실패했습니다.</div>`;
-      }
+      const canvas = await captureEstimateFormImage();
+      state.estCapturedCanvas = canvas;
+      document.getElementById('est-share-form-preview-box').innerHTML = `<img src="${canvas.toDataURL('image/png')}" class="w-full h-auto rounded-xl border border-slate-300 bg-white" />`;
+      canvas.toBlob(blob => { state.estCapturedBlob = blob; state.estCapturedFile = new File([blob], `${dtName}_${todayStr}.png`, { type: 'image/png' }); }, 'image/png');
     };
-
-    window.openEstImageZoom = () => {
-      if (!state.estCapturedCanvas) return;
-      const dataUrl = state.estCapturedCanvas.toDataURL('image/png');
-      const dtName = (DOC_TYPES[state.estDocType] || DOC_TYPES.estimate).name;
-      document.getElementById('preview-file-title').textContent = `${dtName} 폼 이미지 미리보기`;
-      const dl = document.getElementById('preview-file-download');
-      dl.href = dataUrl;
-      dl.download = `${dtName}_${document.getElementById('est-share-name').value || '고객'}_${todayStr}.png`;
-      document.getElementById('preview-file-body').innerHTML = `<img src="${dataUrl}" alt="${dtName}" class="w-full max-w-4xl h-auto object-contain rounded-xl shadow" />`;
-      openModal('modal-file-preview');
-    };
-
-    window.syncEstRecipientFromModal = () => {
-      document.getElementById('est-client-name').value = document.getElementById('est-share-name').value;
-      document.getElementById('est-client-phone').value = document.getElementById('est-share-phone').value;
-    };
-
+    window.syncEstRecipientFromModal = () => { document.getElementById('est-client-name').value = document.getElementById('est-share-name').value; document.getElementById('est-client-phone').value = document.getElementById('est-share-phone').value; };
     window.executeEstimateShare = async () => {
-      const mode = state.estShareMode;
       const phone = document.getElementById('est-share-phone').value.replace(/[^0-9]/g, '');
       const clientName = document.getElementById('est-share-name').value.trim() || '고객님';
-      const { grandTotal } = calcEstimateTotals();
-      const sup = document.getElementById('est-sup-company').value.trim() || state.supplier.company;
       const dtName = (DOC_TYPES[state.estDocType] || DOC_TYPES.estimate).name;
-      const text = `[${dtName} 안내] ${clientName} 귀하\n총 합계금액: ${formatNumber(grandTotal)}원\n- ${sup} 드림`;
-      const file = state.estCapturedFile;
+      const text = `[${dtName} 안내] ${clientName} 귀하\n총 합계금액: ${formatNumber(calcEstimateTotals().grandTotal)}원`;
       copyTextSafe(text);
-
-      if (file && navigator.share && navigator.canShare && navigator.canShare({ files: [file] })) {
-        try {
-          await navigator.share({ title: `${dtName} 발송`, text, files: [file] });
-          closeModal('modal-est-share');
-          return showToast(`${dtName} 폼 이미지가 공유되었습니다.`);
-        } catch (err) {
-          if (err && err.name === 'AbortError') return;
-        }
+      if (state.estCapturedFile && navigator.share && navigator.canShare?.({ files: [state.estCapturedFile] })) {
+        try { await navigator.share({ title: dtName, text, files: [state.estCapturedFile] }); closeModal('modal-est-share'); return; } catch (err) { if (err?.name === 'AbortError') return; }
       }
-
-      if (state.estCapturedBlob) {
-        const url = URL.createObjectURL(state.estCapturedBlob);
-        const a = document.createElement('a');
-        a.href = url;
-        a.download = `${dtName}_${clientName}_${todayStr}.png`;
-        document.body.appendChild(a); a.click(); a.remove();
-        setTimeout(() => URL.revokeObjectURL(url), 4000);
-      }
-
+      if (state.estCapturedBlob) { const url = URL.createObjectURL(state.estCapturedBlob); const a = document.createElement('a'); a.href = url; a.download = `${dtName}_${clientName}_${todayStr}.png`; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(url), 4000); }
       closeModal('modal-est-share');
-      if (mode === 'sms') {
-        const sep = /iPhone|iPad|iPod/i.test(navigator.userAgent) ? '&' : '?';
-        showToast(`${dtName} 폼 이미지가 저장되었습니다. 문자앱에서 사진을 첨부해 발송하세요.`, 'info');
-        setTimeout(() => {
-          try { window.location.href = `sms:${phone}${sep}body=${encodeURIComponent(text)}`; } catch (e) {}
-        }, 500);
-      } else {
-        showToast(`${dtName} 폼 이미지가 저장되었습니다. 카카오톡 대화창에 이미지를 첨부해 전송해 주세요!`, 'info');
-      }
+      if (state.estShareMode === 'sms') { const sep = /iPhone|iPad|iPod/i.test(navigator.userAgent) ? '&' : '?'; try { window.location.href = `sms:${phone}${sep}body=${encodeURIComponent(text)}`; } catch (e) {} }
     };
 
-    window.openContactBookModal = (target) => {
-      state.contactTarget = target;
-      document.getElementById('contact-search-input').value = '';
-      renderContactBookList();
-      openModal('modal-contact-book');
-    };
-
+    window.openContactBookModal = (target) => { state.contactTarget = target; document.getElementById('contact-search-input').value = ''; renderContactBookList(); openModal('modal-contact-book'); };
     window.pickDeviceContact = async () => {
       if ('contacts' in navigator && 'ContactsManager' in window) {
-        try {
-          const contacts = await navigator.contacts.select(['name', 'tel'], { multiple: false });
-          if (contacts && contacts.length > 0) {
-            const c = contacts[0];
-            const name = (c.name && c.name[0]) || '';
-            const phone = (c.tel && c.tel[0]) || '';
-            applySelectedContact(name, phone);
-            return;
-          }
-        } catch (e) {}
+        try { const contacts = await navigator.contacts.select(['name', 'tel'], { multiple: false }); if (contacts?.[0]) { applySelectedContact(contacts[0].name?.[0] || '', contacts[0].tel?.[0] || ''); return; } } catch (e) {}
       }
-      showToast('모바일 크롬 등 기기 주소록 지원 환경이 아니므로 아래 저장된 주소록을 이용하거나 새 연락처를 추가해 주세요.', 'info');
+      showToast('아래 주소록을 이용해 주세요.', 'info');
     };
-
-    window.addContactItem = () => {
-      const name = document.getElementById('new-contact-name').value.trim();
-      const phone = document.getElementById('new-contact-phone').value.trim();
-      if (!name || !phone) return showToast('이름과 전화번호를 모두 입력해주세요.', 'error');
-      state.contacts.unshift({ id: 'c_' + Date.now(), name, phone, memo: '' });
-      document.getElementById('new-contact-name').value = '';
-      document.getElementById('new-contact-phone').value = '';
-      saveState();
-      renderContactBookList();
-      showToast(`'${name}' 연락처가 주소록에 저장되었습니다.`);
-    };
-
-    window.deleteContactItem = (id) => {
-      state.contacts = state.contacts.filter(c => c.id !== id);
-      saveState();
-      renderContactBookList();
-    };
-
+    window.addContactItem = () => { const name = document.getElementById('new-contact-name').value.trim(); const phone = document.getElementById('new-contact-phone').value.trim(); if (!name || !phone) return; state.contacts.unshift({ id: 'c_' + Date.now(), name, phone, memo: '' }); document.getElementById('new-contact-name').value = ''; document.getElementById('new-contact-phone').value = ''; saveState(); renderContactBookList(); };
+    window.deleteContactItem = (id) => { state.contacts = state.contacts.filter(c => c.id !== id); saveState(); renderContactBookList(); };
     window.applySelectedContact = (name, phone) => {
-      if (state.contactTarget === 'estimate') {
-        document.getElementById('est-client-name').value = name;
-        document.getElementById('est-client-phone').value = phone;
-        document.getElementById('est-share-name').value = name;
-        document.getElementById('est-share-phone').value = phone;
-      } else {
-        document.getElementById('order-recipient-name').value = name;
-        document.getElementById('order-recipient-phone').value = phone;
-        document.getElementById('share-modal-name').value = name;
-        document.getElementById('share-modal-phone').value = phone;
-      }
+      if (state.contactTarget === 'estimate') { document.getElementById('est-client-name').value = name; document.getElementById('est-client-phone').value = phone; document.getElementById('est-share-name').value = name; document.getElementById('est-share-phone').value = phone; }
+      else { document.getElementById('order-recipient-name').value = name; document.getElementById('order-recipient-phone').value = phone; document.getElementById('share-modal-name').value = name; document.getElementById('share-modal-phone').value = phone; }
       closeModal('modal-contact-book');
-      showToast(`'${name}' 연락처가 연결되었습니다.`);
     };
-
     function renderContactBookList() {
       const q = document.getElementById('contact-search-input').value.trim().toLowerCase();
-      const filtered = state.contacts.filter(c =>
-        (c.name || '').toLowerCase().includes(q) || (c.phone || '').includes(q) || (c.memo || '').toLowerCase().includes(q)
-      );
-      const box = document.getElementById('contact-book-list');
-      if (!filtered.length) {
-        box.innerHTML = `<p class="text-xs text-slate-400 text-center py-6">검색 결과가 없습니다.</p>`;
-        return;
-      }
-      box.innerHTML = filtered.map(c => `
-        <div class="flex items-center justify-between p-3 bg-slate-50 hover:bg-blue-50 border border-slate-200 rounded-xl transition">
-          <button type="button" onclick="applySelectedContact('${escHtml(c.name)}', '${escHtml(c.phone)}')" class="flex-1 text-left">
-            <div class="text-xs font-extrabold text-slate-900">${escHtml(c.name)}</div>
-            <div class="text-[11px] font-semibold text-blue-700 mt-0.5">${escHtml(c.phone)}</div>
-          </button>
-          <button type="button" onclick="deleteContactItem('${c.id}')" class="p-2 text-slate-400 hover:text-rose-600 text-xs">
-            <i class="fa-solid fa-trash-can"></i>
-          </button>
-        </div>
-      `).join('');
+      const filtered = state.contacts.filter(c => (c.name || '').toLowerCase().includes(q) || (c.phone || '').includes(q));
+      document.getElementById('contact-book-list').innerHTML = filtered.map(c => `<div class="flex items-center justify-between p-3 bg-slate-50 border border-slate-200 rounded-xl"><button type="button" onclick="applySelectedContact('${escHtml(c.name)}', '${escHtml(c.phone)}')" class="flex-1 text-left"><div class="text-xs font-extrabold text-slate-900">${escHtml(c.name)}</div><div class="text-[11px] font-semibold text-blue-700 mt-0.5">${escHtml(c.phone)}</div></button><button type="button" onclick="deleteContactItem('${c.id}')" class="p-2 text-slate-400 hover:text-rose-600 text-xs"><i class="fa-solid fa-trash-can"></i></button></div>`).join('');
     }
 
-    window.handleNoticeFilesUpload = async (e) => {
-      const files = Array.from(e.target.files || []);
-      if (!files.length) return;
-      for (const file of files) {
-        try {
-          const dataUrl = await readFileAsDataURL(file);
-          state.noticeDraftFiles.push({
-            uid: 'nf_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
-            name: file.name,
-            type: file.type || 'application/octet-stream',
-            size: file.size,
-            dataUrl,
-            isImage: file.type.startsWith('image/')
-          });
-        } catch (err) {}
-      }
-      e.target.value = '';
-      renderNoticeDraftFiles();
-      showToast(`${files.length}개 문서가 첨부되었습니다.`);
-    };
-
-    window.removeNoticeDraftFile = (idx) => {
-      state.noticeDraftFiles.splice(idx, 1);
-      renderNoticeDraftFiles();
-    };
-
+    window.handleNoticeFilesUpload = async (e) => { for (const file of Array.from(e.target.files || [])) { state.noticeDraftFiles.push({ uid: 'nf_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6), name: file.name, type: file.type || 'application/octet-stream', size: file.size, dataUrl: await readFileAsDataURL(file), isImage: file.type.startsWith('image/') }); } e.target.value = ''; renderNoticeDraftFiles(); };
+    window.removeNoticeDraftFile = (idx) => { state.noticeDraftFiles.splice(idx, 1); renderNoticeDraftFiles(); };
     function renderNoticeDraftFiles() {
-      const box = document.getElementById('notice-draft-files');
-      if (!box) return;
-      if (!state.noticeDraftFiles.length) {
-        box.innerHTML = `<div class="col-span-2 text-center text-[11px] text-slate-400 py-2">파일을 선택하면 이곳에 이미지·문서 미리보기가 바로 표시됩니다.</div>`;
-        return;
-      }
-      box.innerHTML = state.noticeDraftFiles.map((f, idx) => {
-        if (f.isImage) {
-          return `
-            <div class="relative rounded-xl overflow-hidden border border-emerald-300 bg-slate-50 shadow-xs">
-              <img src="${f.dataUrl}" alt="${escHtml(f.name)}" onclick="previewNoticeFileObj('${escHtml(f.uid)}', -1)" class="w-full h-28 object-cover cursor-pointer" />
-              <div class="px-2 py-1 bg-white/95 border-t border-slate-100 flex items-center justify-between gap-1">
-                <span class="text-[10px] font-bold text-slate-700 truncate">${escHtml(f.name)}</span>
-                <span class="text-[10px] font-extrabold text-emerald-600 shrink-0">미리보기</span>
-              </div>
-              <button type="button" onclick="removeNoticeDraftFile(${idx})" class="absolute top-1 right-1 w-5 h-5 rounded-full bg-rose-600 text-white text-[10px] flex items-center justify-center shadow">
-                <i class="fa-solid fa-xmark"></i>
-              </button>
-            </div>`;
-        }
-        return `
-          <div class="relative rounded-xl border border-blue-200 bg-blue-50/50 p-2.5 flex flex-col justify-between gap-1.5 cursor-pointer" onclick="previewNoticeFileObj('${escHtml(f.uid)}', -1)">
-            <div class="flex items-center gap-2 pr-5">
-              <i class="fa-solid fa-file-lines text-lg text-blue-600 shrink-0"></i>
-              <span class="text-[11px] font-bold text-slate-800 line-clamp-2 break-all">${escHtml(f.name)}</span>
-            </div>
-            <span class="text-[10px] font-extrabold text-blue-600">터치하여 미리보기</span>
-            <button type="button" onclick="event.stopPropagation(); removeNoticeDraftFile(${idx})" class="absolute top-1.5 right-1.5 w-5 h-5 rounded-full bg-rose-600 text-white text-[10px] flex items-center justify-center shadow">
-              <i class="fa-solid fa-xmark"></i>
-            </button>
-          </div>`;
-      }).join('');
+      const box = document.getElementById('notice-draft-files'); if (!box) return;
+      box.innerHTML = state.noticeDraftFiles.length ? state.noticeDraftFiles.map((f, idx) => f.isImage ? `<div class="relative rounded-xl overflow-hidden border border-emerald-300 bg-slate-50"><img src="${f.dataUrl}" onclick="previewNoticeFileObj('${escHtml(f.uid)}', -1)" class="w-full h-28 object-cover cursor-pointer" /><div class="px-2 py-1 text-[10px] font-bold text-slate-700 truncate bg-white">${escHtml(f.name)}</div><button type="button" onclick="removeNoticeDraftFile(${idx})" class="absolute top-1 right-1 w-5 h-5 rounded-full bg-rose-600 text-white text-[10px]"><i class="fa-solid fa-xmark"></i></button></div>` : `<div class="relative rounded-xl border border-blue-200 bg-blue-50/50 p-2.5 cursor-pointer" onclick="previewNoticeFileObj('${escHtml(f.uid)}', -1)"><span class="text-[11px] font-bold text-slate-800 line-clamp-2">${escHtml(f.name)}</span><button type="button" onclick="event.stopPropagation(); removeNoticeDraftFile(${idx})" class="absolute top-1.5 right-1.5 w-5 h-5 rounded-full bg-rose-600 text-white text-[10px]"><i class="fa-solid fa-xmark"></i></button></div>`).join('') : `<div class="col-span-2 text-center text-[11px] text-slate-400 py-2">첨부된 파일이 없습니다.</div>`;
     }
-
     window.previewNoticeFileObj = (uid, noticeIdx) => {
-      let fileObj = null;
-      if (noticeIdx === -1) {
-        fileObj = state.noticeDraftFiles.find(f => f.uid === uid);
-      } else if (state.notices[noticeIdx]) {
-        fileObj = (state.notices[noticeIdx].files || []).find(f => f.uid === uid);
-      }
+      const fileObj = noticeIdx === -1 ? state.noticeDraftFiles.find(f => f.uid === uid) : (state.notices[noticeIdx]?.files || []).find(f => f.uid === uid);
       if (!fileObj) return;
       document.getElementById('preview-file-title').textContent = fileObj.name;
-      const dl = document.getElementById('preview-file-download');
-      dl.href = fileObj.dataUrl;
-      dl.download = fileObj.name;
-      const body = document.getElementById('preview-file-body');
-      const isPdf = fileObj.type === 'application/pdf' || /\.pdf$/i.test(fileObj.name);
-      const isText = fileObj.type.startsWith('text/') || /\.(txt|csv|json|md|log)$/i.test(fileObj.name);
-      if (fileObj.isImage) {
-        body.innerHTML = `<img src="${fileObj.dataUrl}" alt="${escHtml(fileObj.name)}" class="max-w-full max-h-[78vh] object-contain rounded-xl shadow" />`;
-      } else if (isPdf) {
-        body.innerHTML = `<iframe src="${fileObj.dataUrl}" class="w-full h-[76vh] rounded-xl border-0"></iframe>`;
-      } else if (isText) {
-        try {
-          const b64 = fileObj.dataUrl.split(',')[1] || '';
-          const txt = decodeURIComponent(escape(atob(b64)));
-          body.innerHTML = `<pre class="w-full p-3 text-xs text-slate-800 whitespace-pre-wrap break-words">${escHtml(txt)}</pre>`;
-        } catch (e) {
-          body.innerHTML = `<div class="text-center text-slate-600 text-xs p-6"><i class="fa-solid fa-file text-3xl text-blue-600 mb-2"></i><p class="font-bold">${escHtml(fileObj.name)}</p><p class="text-[11px] text-slate-400 mt-1">상단 저장 버튼으로 다운로드할 수 있습니다.</p></div>`;
-        }
-      } else {
-        body.innerHTML = `<div class="text-center text-slate-600 text-xs p-6"><i class="fa-solid fa-file-lines text-4xl text-blue-600 mb-2"></i><p class="font-bold">${escHtml(fileObj.name)}</p><p class="text-[11px] text-slate-400 mt-1">상단 [저장] 버튼을 눌러 파일을 열어보세요.</p></div>`;
-      }
+      const dl = document.getElementById('preview-file-download'); dl.href = fileObj.dataUrl; dl.download = fileObj.name;
+      document.getElementById('preview-file-body').innerHTML = fileObj.isImage ? `<img src="${fileObj.dataUrl}" class="max-w-full max-h-[78vh] object-contain rounded-xl shadow" />` : `<div class="text-center text-slate-600 text-xs p-6"><i class="fa-solid fa-file-lines text-4xl text-blue-600 mb-2"></i><p class="font-bold">${escHtml(fileObj.name)}</p></div>`;
       openModal('modal-file-preview');
     };
-
     window.addNotice = () => {
-      const title = document.getElementById('notice-title').value.trim();
-      const body = document.getElementById('notice-body').value.trim();
-      const dateVal = document.getElementById('notice-date').value || todayStr;
-      if (!title && state.noticeDraftFiles.length === 0) return showToast('공지 제목 또는 문서를 첨부해 주세요.', 'error');
-      state.notices.unshift({
-        id: 'n_' + Date.now(),
-        title: title || state.noticeDraftFiles[0].name,
-        body,
-        date: dateVal,
-        files: state.noticeDraftFiles.map(f => ({ ...f }))
-      });
-      document.getElementById('notice-title').value = '';
-      document.getElementById('notice-body').value = '';
-      state.noticeDraftFiles = [];
-      renderNoticeDraftFiles();
-      saveState();
-      renderNotices();
-      showToast(`${dateVal} 날짜로 공지·문서가 저장되었습니다.`);
+      const title = document.getElementById('notice-title').value.trim(), body = document.getElementById('notice-body').value.trim(), dateVal = document.getElementById('notice-date').value || todayStr;
+      if (!title && !state.noticeDraftFiles.length) return showToast('공지 제목 또는 문서를 첨부해 주세요.', 'error');
+      state.notices.unshift({ id: 'n_' + Date.now(), title: title || state.noticeDraftFiles[0].name, body, date: dateVal, files: state.noticeDraftFiles.map(f => ({ ...f })) });
+      document.getElementById('notice-title').value = ''; document.getElementById('notice-body').value = ''; state.noticeDraftFiles = [];
+      renderNoticeDraftFiles(); saveState(); renderNotices();
     };
-
-    window.deleteNoticeItem = (id) => {
-      state.notices = state.notices.filter(n => n.id !== id);
-      saveState();
-      renderNotices();
-      showToast('삭제되었습니다.', 'info');
-    };
-
+    window.deleteNoticeItem = (id) => { state.notices = state.notices.filter(n => n.id !== id); saveState(); renderNotices(); };
     function renderNotices() {
-      const filterDate = document.getElementById('notice-filter-date') ? document.getElementById('notice-filter-date').value : '';
-      const filtered = filterDate ? state.notices.filter(n => n.date === filterDate) : state.notices;
-      const sorted = [...filtered].sort((a, b) => (b.date || '').localeCompare(a.date || ''));
-      const countEl = document.getElementById('notice-total-count');
-      if (countEl) countEl.textContent = `(${sorted.length}건)`;
-
-      const box = document.getElementById('notice-list');
-      if (!sorted.length) {
-        box.innerHTML = `<p class="text-xs text-slate-400 text-center py-6">저장된 공지사항 및 문서가 없습니다.</p>`;
-        return;
-      }
-
-      // 날짜별 그룹화
+      const filterDate = document.getElementById('notice-filter-date')?.value || '';
+      const sorted = [...(filterDate ? state.notices.filter(n => n.date === filterDate) : state.notices)].sort((a, b) => (b.date || '').localeCompare(a.date || ''));
+      document.getElementById('notice-total-count').textContent = `(${sorted.length}건)`;
       const groups = {};
-      sorted.forEach(n => {
-        const d = n.date || todayStr;
-        if (!groups[d]) groups[d] = [];
-        groups[d].push(n);
-      });
-
-      box.innerHTML = Object.keys(groups).sort((a, b) => b.localeCompare(a)).map(dateKey => {
-        const cards = groups[dateKey].map(n => {
-          const origIdx = state.notices.indexOf(n);
-          const filesHtml = (n.files || []).length ? `
-            <div class="grid grid-cols-2 gap-2 pt-2 border-t border-slate-100">
-              ${n.files.map(f => f.isImage ? `
-                <div onclick="previewNoticeFileObj('${escHtml(f.uid)}', ${origIdx})" class="rounded-xl overflow-hidden border border-slate-200 bg-slate-50 cursor-pointer">
-                  <img src="${f.dataUrl}" alt="${escHtml(f.name)}" class="w-full h-24 object-cover" />
-                  <div class="px-2 py-1 text-[10px] font-bold text-slate-700 truncate bg-white">${escHtml(f.name)}</div>
-                </div>
-              ` : `
-                <button type="button" onclick="previewNoticeFileObj('${escHtml(f.uid)}', ${origIdx})" class="flex items-center gap-1.5 px-2.5 py-2 rounded-xl bg-blue-50 hover:bg-blue-100 border border-blue-200 text-blue-800 text-[11px] font-bold text-left">
-                  <i class="fa-solid fa-file-lines text-blue-600 shrink-0"></i>
-                  <span class="truncate flex-1">${escHtml(f.name)}</span>
-                </button>
-              `).join('')}
-            </div>
-          ` : '';
-          return `
-            <div class="bg-white border border-slate-200 rounded-2xl p-3.5 shadow-xs space-y-1.5">
-              <div class="flex items-center justify-between gap-2">
-                <h4 class="text-sm font-black text-slate-900 truncate">${escHtml(n.title)}</h4>
-                <button type="button" onclick="deleteNoticeItem('${n.id}')" class="text-slate-400 hover:text-rose-600 text-xs shrink-0"><i class="fa-solid fa-trash-can"></i></button>
-              </div>
-              ${n.body ? `<p class="text-xs text-slate-600 leading-relaxed whitespace-pre-line">${escHtml(n.body)}</p>` : ''}
-              ${filesHtml}
-            </div>
-          `;
-        }).join('');
-
-        return `
-          <div class="space-y-2">
-            <div class="flex items-center gap-2">
-              <span class="text-xs font-black text-amber-700 bg-amber-100 px-2.5 py-0.5 rounded-full">${escHtml(dateKey)}</span>
-              <span class="text-[11px] font-bold text-slate-400">${groups[dateKey].length}건</span>
-            </div>
-            <div class="space-y-2">${cards}</div>
-          </div>
-        `;
-      }).join('');
+      sorted.forEach(n => { const d = n.date || todayStr; (groups[d] = groups[d] || []).push(n); });
+      document.getElementById('notice-list').innerHTML = Object.keys(groups).sort((a, b) => b.localeCompare(a)).map(dateKey => `<div class="space-y-2"><span class="text-xs font-black text-amber-700 bg-amber-100 px-2.5 py-0.5 rounded-full">${escHtml(dateKey)}</span>${groups[dateKey].map(n => { const origIdx = state.notices.indexOf(n); return `<div class="bg-white border border-slate-200 rounded-2xl p-3.5 shadow-xs space-y-1.5"><div class="flex items-center justify-between"><h4 class="text-sm font-black text-slate-900 truncate">${escHtml(n.title)}</h4><button type="button" onclick="deleteNoticeItem('${n.id}')" class="text-slate-400 hover:text-rose-600 text-xs"><i class="fa-solid fa-trash-can"></i></button></div>${n.body ? `<p class="text-xs text-slate-600 whitespace-pre-line">${escHtml(n.body)}</p>` : ''}${(n.files || []).length ? `<div class="grid grid-cols-2 gap-2 pt-2 border-t border-slate-100">${n.files.map(f => f.isImage ? `<div onclick="previewNoticeFileObj('${escHtml(f.uid)}', ${origIdx})" class="rounded-xl overflow-hidden border border-slate-200 cursor-pointer"><img src="${f.dataUrl}" class="w-full h-24 object-cover" /></div>` : `<button type="button" onclick="previewNoticeFileObj('${escHtml(f.uid)}', ${origIdx})" class="px-2.5 py-2 rounded-xl bg-blue-50 text-blue-800 text-[11px] font-bold truncate">${escHtml(f.name)}</button>`).join('')}</div>` : ''}</div>`; }).join('')}</div>`).join('') || `<p class="text-xs text-slate-400 text-center py-6">저장된 공지사항이 없습니다.</p>`;
     }
 
     window.onload = () => {
-      loadState();
+      initFirebaseFromConfig(getSavedFirebaseConfig());
       document.getElementById('order-date').value = todayStr;
       document.getElementById('est-date').value = todayStr;
-      if (document.getElementById('notice-date')) document.getElementById('notice-date').value = todayStr;
+      document.getElementById('notice-date').value = todayStr;
       renderNoticeDraftFiles();
       document.getElementById('est-client-name').value = '김철수 고객님';
       document.getElementById('est-client-phone').value = '010-2345-6789';
-      try {
-        const supRaw = localStorage.getItem('paint_est_supplier_v1');
-        if (supRaw) Object.assign(state.supplier, JSON.parse(supRaw));
-        const estRaw = localStorage.getItem('paint_est_saved_v1');
-        if (estRaw) state.savedEstimates = JSON.parse(estRaw);
-      } catch (e) {}
-      document.getElementById('est-sup-company').value = state.supplier.company || '스마트 도장·단열';
-      document.getElementById('est-sup-ceo').value = state.supplier.ceo || '병찬';
-      document.getElementById('est-sup-biznum').value = state.supplier.bizNum || '123-45-67890';
-      document.getElementById('est-sup-phone').value = state.supplier.phone || '010-9876-5432';
-      document.getElementById('est-sup-biztype').value = state.supplier.bizType || '건설업';
-      document.getElementById('est-sup-bizitem').value = state.supplier.bizItem || '도장·단열시공';
-      document.getElementById('est-sup-address').value = state.supplier.address || '경기도 남양주시 호평동';
-      if (state.supplier.stampBase64) {
-        const sp = document.getElementById('est-stamp-preview');
-        sp.src = state.supplier.stampBase64;
-        sp.classList.remove('hidden');
-      }
-
+      applySupplierToInputs();
       updateLoginStatusText();
-      const loginPwEl = document.getElementById('login-pw');
-      if (loginPwEl) {
-        loginPwEl.addEventListener('keydown', (e) => {
-          if (e.key === 'Enter') handleLoginSubmit();
-        });
-      }
 
-      // 동일 세션 유지 확인 (없으면 1. 메인 화면 표시)
+      document.getElementById('login-pw')?.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter') handleLoginSubmit();
+      });
+
       let restored = false;
       try {
         const sRaw = sessionStorage.getItem(SESSION_KEY);
         if (sRaw) {
           const sess = JSON.parse(sRaw);
-          const rooms = getAuthRooms();
-          const room = rooms[sess.companyKey];
-          if (room && room.company === sess.companyName && (!sess.authPassword || room.password === sess.authPassword)) {
-            enterAppWithSession(room.company, sess.companyKey, room.masterDeviceId === currentDeviceId, room.password || sess.authPassword || '');
-            startRoomRealtimeSync(sess.companyKey, room.password || sess.authPassword || '');
+          if (sess?.companyKey && sess?.authPassword) {
+            enterAppWithSession(sess.companyName, sess.companyKey, !!sess.isMaster, sess.authPassword);
+            startRoomRealtimeSync(sess.companyKey, sess.authPassword);
             restored = true;
           }
         }
