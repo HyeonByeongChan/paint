@@ -296,8 +296,8 @@
             <div id="hole-chips" class="grid grid-cols-4 gap-1.5"></div>
           </div>
           <div class="pt-2 border-t border-slate-200">
-            <label class="block text-xs font-bold text-slate-600 mb-2">세라믹 선택</label>
-            <div id="ceramic-chips" class="grid grid-cols-3 gap-1.5"></div>
+            <label class="block text-xs font-bold text-slate-600 mb-2" for="order-color">시공색상</label>
+            <input type="text" id="order-color" placeholder="시공색상 직접 입력 (예: 화이트, 아이보리)" class="w-full px-3.5 py-2 bg-white border border-slate-300 rounded-xl text-xs font-semibold outline-none focus:border-blue-500" />
           </div>
           <div class="pt-2 border-t border-slate-200 space-y-2">
             <label class="block text-xs font-bold text-slate-600">단열시공 선택 (중복/직접 입력 가능)</label>
@@ -1134,7 +1134,6 @@
       workers: ['용섭', '병찬'],
       selectedPyeong: '30평대',
       selectedHole: '3개소',
-      selectedCeramic: '',
       selectedInsulations: ['2평'],
       noticeDraftFiles: [],
       authPassword: '',
@@ -1819,7 +1818,6 @@
 
     const PYEONG_LIST = ['20평대', '25평대', '30평대', '35평대', '40평대', '45평대', '50평대', '55평대', '60평대', '65평대'];
     const HOLE_LIST = ['1개소', '2개소', '3개소', '4개소', '5개소', '6개소', '7개소'];
-    const CERAMIC_LIST = ['세라믹 A', '세라믹 B', '세라믹 C'];
     const INSULATION_LIST = ['1평', '2평', '3평', '4평', '5평', '6평', '7평', '8평', '9평', '10평'];
 
     window.selectAmPm = (val) => {
@@ -1849,11 +1847,6 @@
       document.getElementById('hole-chips').innerHTML = HOLE_LIST.map(h => {
         const on = state.selectedHole === h;
         return `<button type="button" onclick="state.selectedHole='${h}'; renderChips();" class="chip-btn py-2 rounded-xl text-[11px] font-bold border ${on ? 'bg-slate-900 text-white border-slate-900' : 'bg-white text-slate-600 border-slate-300'}">${h}</button>`;
-      }).join('');
-
-      document.getElementById('ceramic-chips').innerHTML = CERAMIC_LIST.map(c => {
-        const on = state.selectedCeramic === c;
-        return `<button type="button" onclick="state.selectedCeramic='${on ? '' : c}'; renderChips();" class="chip-btn py-2 rounded-xl text-[11px] font-bold border ${on ? 'bg-slate-900 text-white border-slate-900' : 'bg-white text-slate-600 border-slate-300'}">${c}</button>`;
       }).join('');
 
       document.getElementById('insulation-chips').innerHTML = INSULATION_LIST.map(ins => {
@@ -2108,7 +2101,7 @@
 ■ 주소: ${addr || '-'}
 ■ 비번: ${pw || '-'}
 ■ 규모: ${state.selectedPyeong} / ${state.selectedHole}
-■ 세라믹: ${state.selectedCeramic || '-'}
+■ 시공색상: ${document.getElementById('order-color').value.trim() || '-'}
 ■ 단열: ${insList || '-'}`;
     }
 
@@ -2133,7 +2126,7 @@
         doorPw: document.getElementById('order-door-pw').value.trim(),
         pyeong: state.selectedPyeong,
         hole: state.selectedHole,
-        ceramic: state.selectedCeramic,
+        ceramic: document.getElementById('order-color').value.trim(),
         insulations: [...state.selectedInsulations],
         insulationCustom: document.getElementById('order-insulation-custom').value.trim(),
         attachments: state.orderAttachments.map(a => ({ ...a }))
@@ -2170,7 +2163,7 @@
       state.selectedWorker = state.workers[0] || '용섭';
       state.selectedPyeong = '';
       state.selectedHole = '';
-      state.selectedCeramic = '';
+      document.getElementById('order-color').value = '';
       state.selectedInsulations = [];
       state.orderAttachments = [];
       state.albumSelected.clear();
@@ -2211,7 +2204,7 @@
       state.selectedWorker = o.worker;
       state.selectedPyeong = o.pyeong;
       state.selectedHole = o.hole;
-      state.selectedCeramic = o.ceramic || '';
+      document.getElementById('order-color').value = o.ceramic || '';
       state.selectedInsulations = [...(o.insulations || [])];
       state.orderAttachments = (o.attachments || []).map((a, idx) => ({
         ...a,
@@ -2250,7 +2243,7 @@
           </div>
           <p class="text-sm font-extrabold text-slate-900">${escHtml(o.apt)} ${escHtml(o.dong)} ${escHtml(o.ho)}</p>
           <p class="text-xs text-slate-500">${escHtml(o.address || '-')}</p>
-          ${o.ceramic ? `<p class="text-xs font-bold text-indigo-700">${escHtml(o.ceramic)}</p>` : ''}
+          ${o.ceramic ? `<p class="text-xs font-bold text-indigo-700">시공색상: ${escHtml(o.ceramic)}</p>` : ''}
           ${(() => {
             const imgs = (o.attachments || []).filter(a => isAttImage(a) && a.dataUrl);
             if (!imgs.length) return '';
@@ -2388,7 +2381,7 @@
           </div>
           <p class="text-sm font-extrabold text-slate-900">${escHtml(o.apt)} ${escHtml(o.dong)} ${escHtml(o.ho)}</p>
           <p class="text-xs text-slate-500 mt-0.5">${escHtml(o.address || '-')}</p>
-          ${o.ceramic ? `<p class="text-xs font-bold text-indigo-700 mt-0.5">${escHtml(o.ceramic)}</p>` : ''}
+          ${o.ceramic ? `<p class="text-xs font-bold text-indigo-700 mt-0.5">시공색상: ${escHtml(o.ceramic)}</p>` : ''}
         </div>
       `).join('');
     }
@@ -2455,7 +2448,7 @@
                 </div>
               </div>
               <div class="bg-white border border-slate-200 rounded-xl p-2 text-xs">
-                <span class="text-[10px] font-bold text-slate-500 block">세라믹</span>
+                <span class="text-[10px] font-bold text-slate-500 block">시공색상</span>
                 <span class="font-extrabold text-slate-900">${escHtml(o.ceramic || '-')}</span>
               </div>
               <div class="bg-white border border-slate-200 rounded-xl p-2 text-xs">
@@ -2531,7 +2524,7 @@
             <div>
               <span class="text-xs font-black ${o.ampm === '오전' ? 'text-blue-600' : 'text-amber-600'}">${escHtml(o.worker)} (${escHtml(o.ampm)})</span>
               <p class="text-xs font-bold text-slate-800 mt-0.5">${escHtml(o.apt)} ${escHtml(o.dong)} ${escHtml(o.ho)}</p>
-              ${o.ceramic ? `<p class="text-xs font-bold text-indigo-700 mt-0.5">${escHtml(o.ceramic)}</p>` : ''}
+              ${o.ceramic ? `<p class="text-xs font-bold text-indigo-700 mt-0.5">시공색상: ${escHtml(o.ceramic)}</p>` : ''}
             </div>
             <span class="text-xs font-extrabold text-emerald-700 bg-emerald-50 px-2.5 py-1 rounded-lg">상세 팝업 <i class="fa-solid fa-up-right-from-square ml-0.5"></i></span>
           </div>
