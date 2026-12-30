@@ -445,7 +445,7 @@
           <!-- 조건 및 비고 -->
           <div class="bg-slate-50 border border-slate-200 rounded-2xl p-3.5 space-y-2">
             <div class="grid grid-cols-2 gap-2">
-              <input type="text" id="est-valid" value="견적일로부터 30일" placeholder="유효기간" class="px-3 py-2 bg-white border border-slate-300 rounded-xl text-xs font-semibold" />
+              <input type="text" id="est-valid" value="" placeholder="유효기간" class="px-3 py-2 bg-white border border-slate-300 rounded-xl text-xs font-semibold" />
               <input type="text" id="est-delivery" placeholder="납기/시공일" class="px-3 py-2 bg-white border border-slate-300 rounded-xl text-xs font-semibold" />
             </div>
             <input type="text" id="est-payment" placeholder="결제조건 (예: 시공 완료 후 당일 계좌이체)" class="w-full px-3 py-2 bg-white border border-slate-300 rounded-xl text-xs font-semibold" />
@@ -965,10 +965,7 @@
       estCapturedCanvas: null,
       estCapturedBlob: null,
       estCapturedFile: null,
-      estItems: [
-        { name: '친환경 단열페인트 시공 (거실/베란다)', spec: '30평형', qty: 1, price: 850000 },
-        { name: '안방 외벽 결로방지 이보드 시공', spec: '2개소', qty: 2, price: 250000 }
-      ],
+      estItems: [{ name: '', spec: '', qty: 1, price: 0 }],
       notices: [
         { id: 'n_1', title: '현장 평면도 및 견적서 발송 안내', body: '오더 등록 시 평면도 이미지를 첨부하면 즉시 미리보기가 표시되며, 달력 날짜를 터치해 팝업창에서 오더 내역을 바로 확인할 수 있습니다.', date: todayStr }
       ]
@@ -1028,7 +1025,19 @@
       });
     }
 
+    function clearOldEstimateDefaults(d) {
+      const old = { company: '스마트 도장·단열', ceo: '병찬', bizNum: '123-45-67890', phone: '010-9876-5432', bizType: '건설업', bizItem: '도장·단열시공', address: '경기도 남양주시 호평동' };
+      Object.keys(old).forEach(k => { if (d.supplier && d.supplier[k] === old[k]) d.supplier[k] = ''; });
+      const samples = ['친환경 단열페인트 시공 (거실/베란다)', '안방 외벽 결로방지 이보드 시공'];
+      if (d.estItems) {
+        d.estItems = d.estItems.filter(i => !samples.includes(i.name));
+        if (!d.estItems.length) d.estItems = [{ name: '', spec: '', qty: 1, price: 0 }];
+      }
+    }
+
     function applyServerData(d) {
+      const needsClean = !d.defaultsCleared;
+      if (needsClean) clearOldEstimateDefaults(d);
       isRemoteApplying = true;
       try {
         ['workers', 'orders', 'contacts', 'notices', 'estItems', 'savedEstimates'].forEach(k => {
@@ -1050,6 +1059,7 @@
       } finally {
         isRemoteApplying = false;
       }
+      if (needsClean) pushStateToServer();
     }
 
     // 예전 버전에서 이 기기로 사용하던 데이터를 한 번만 새 위치로 복사
@@ -1115,6 +1125,7 @@
         estItems: state.estItems,
         savedEstimates: state.savedEstimates || [],
         supplier: state.supplier || {},
+        defaultsCleared: true,
         updatedAt: now,
         updatedBy: currentDeviceId
       };
@@ -1968,13 +1979,13 @@
     state.estDocType = state.estDocType || 'estimate';
     state.savedEstimates = state.savedEstimates || [];
     state.supplier = state.supplier || {
-      company: '스마트 도장·단열',
-      ceo: '병찬',
-      bizNum: '123-45-67890',
-      phone: '010-9876-5432',
-      bizType: '건설업',
-      bizItem: '도장·단열시공',
-      address: '경기도 남양주시 호평동',
+      company: '',
+      ceo: '',
+      bizNum: '',
+      phone: '',
+      bizType: '',
+      bizItem: '',
+      address: '',
       stampBase64: ''
     };
 
@@ -2041,7 +2052,7 @@
       document.getElementById('est-client-manager').value = '';
       document.getElementById('est-client-phone').value = '';
       document.getElementById('est-client-email').value = '';
-      document.getElementById('est-valid').value = '견적일로부터 30일';
+      document.getElementById('est-valid').value = '';
       document.getElementById('est-delivery').value = '';
       document.getElementById('est-payment').value = '';
       document.getElementById('est-notes').value = '';
@@ -2738,8 +2749,6 @@
       document.getElementById('est-date').value = todayStr;
       if (document.getElementById('notice-date')) document.getElementById('notice-date').value = todayStr;
       renderNoticeDraftFiles();
-      document.getElementById('est-client-name').value = '김철수 고객님';
-      document.getElementById('est-client-phone').value = '010-2345-6789';
       fillSupplierInputs();
       renderChips();
       renderOrderAlbum();
@@ -2755,13 +2764,13 @@
     };
 
     function fillSupplierInputs() {
-      document.getElementById('est-sup-company').value = state.supplier.company || '스마트 도장·단열';
-      document.getElementById('est-sup-ceo').value = state.supplier.ceo || '병찬';
-      document.getElementById('est-sup-biznum').value = state.supplier.bizNum || '123-45-67890';
-      document.getElementById('est-sup-phone').value = state.supplier.phone || '010-9876-5432';
-      document.getElementById('est-sup-biztype').value = state.supplier.bizType || '건설업';
-      document.getElementById('est-sup-bizitem').value = state.supplier.bizItem || '도장·단열시공';
-      document.getElementById('est-sup-address').value = state.supplier.address || '경기도 남양주시 호평동';
+      document.getElementById('est-sup-company').value = state.supplier.company || '';
+      document.getElementById('est-sup-ceo').value = state.supplier.ceo || '';
+      document.getElementById('est-sup-biznum').value = state.supplier.bizNum || '';
+      document.getElementById('est-sup-phone').value = state.supplier.phone || '';
+      document.getElementById('est-sup-biztype').value = state.supplier.bizType || '';
+      document.getElementById('est-sup-bizitem').value = state.supplier.bizItem || '';
+      document.getElementById('est-sup-address').value = state.supplier.address || '';
       if (state.supplier.stampBase64) {
         const sp = document.getElementById('est-stamp-preview');
         sp.src = state.supplier.stampBase64;
